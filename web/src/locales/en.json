@@ -1,0 +1,114 @@
+{
+  "nav": {
+    "home": "Home",
+    "test": "Take Test",
+    "dashboard": "Dashboard",
+    "admin": "Admin",
+    "login": "Login",
+    "logout": "Logout"
+  },
+  "landing": {
+    "title": "inVision U — Leadership Assessment",
+    "subtitle": "Answer 100 situational judgment questions and discover your leadership profile",
+    "cta": "Start Test",
+    "features": {
+      "ai": "AI Analysis",
+      "aiDesc": "Claude AI analyzes your answers across 10 leadership dimensions",
+      "multilang": "3 Languages",
+      "multilangDesc": "Available in Russian, English and Kazakh",
+      "radar": "Leader Profile",
+      "radarDesc": "Get a detailed radar profile with interview recommendations"
+    }
+  },
+  "test": {
+    "question": "Question",
+    "of": "of",
+    "dimension": "Dimension",
+    "technique": "Technique",
+    "rankLabel": "Rank each option",
+    "mostMe": "① Most Me",
+    "leastMe": "④ Least Me",
+    "next": "Next",
+    "prev": "Back",
+    "submit": "Complete Test",
+    "validation": "Each option must have a unique rank (1-4)",
+    "progress": "Progress",
+    "autosaved": "Auto-saved",
+    "saving": "Saving..."
+  },
+  "complete": {
+    "title": "Analyzing results...",
+    "subtitle": "Claude AI is processing your answers. This usually takes 10-30 seconds.",
+    "done": "Analysis complete!",
+    "viewResults": "View Results"
+  },
+  "dashboard": {
+    "title": "Candidates",
+    "noData": "No data",
+    "candidate": "Candidate",
+    "score": "Score",
+    "status": "Status",
+    "viewProfile": "Profile",
+    "dimensions": {
+      "1": "Challenge Injustice",
+      "2": "Growth Mindset",
+      "3": "Community Impact",
+      "4": "Teamwork",
+      "5": "Initiative",
+      "6": "Integrity",
+      "7": "Resilience",
+      "8": "Leadership w/o Status",
+      "9": "Interdisciplinary Thinking",
+      "10": "Access & Equity"
+    }
+  },
+  "profile": {
+    "title": "Candidate Profile",
+    "radar": "Radar Profile",
+    "redFlags": "Red Flags",
+    "interviewRecs": "Interview Questions",
+    "consistency": "Consistency",
+    "downloadPdf": "Download PDF",
+    "severity": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "invites": "Invites",
+    "createInvite": "Create Invite",
+    "export": "Export CSV",
+    "stats": "Statistics",
+    "totalCandidates": "Total Candidates",
+    "totalQuestions": "Questions",
+    "totalInvites": "Invites"
+  },
+  "login": {
+    "title": "Login",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Login",
+    "register": "Register",
+    "noAccount": "No account?"
+  },
+  "profileStep": {
+    "title": "Tell us about yourself",
+    "school_label": "School name",
+    "school_placeholder": "e.g. School #15 or NIS Almaty",
+    "city_label": "City or town",
+    "city_placeholder": "e.g. Almaty or Aksu",
+    "language_label": "What language do you speak at home?",
+    "language_kazakh": "Kazakh only",
+    "language_russian": "Russian only",
+    "language_bilingual": "Kazakh and Russian",
+    "language_trilingual": "Kazakh, Russian and English",
+    "submit": "Continue"
+  },
+  "errors": {
+    "generic": "Something went wrong",
+    "network": "Network error",
+    "unauthorized": "Authentication required"
+  }
+}

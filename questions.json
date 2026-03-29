@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    doc = Document('questions.docx')
+  File "/Users/arsenozhetov/Projects/pet/invisionu-sjt/.venv/lib/python3.14/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ~~~~~~~~~~~~^^^^^^
+  File "/Users/arsenozhetov/Projects/pet/invisionu-sjt/.venv/lib/python3.14/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+  File "/Users/arsenozhetov/Projects/pet/invisionu-sjt/.venv/lib/python3.14/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+  File "/Users/arsenozhetov/Projects/pet/invisionu-sjt/.venv/lib/python3.14/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at 'questions.docx'

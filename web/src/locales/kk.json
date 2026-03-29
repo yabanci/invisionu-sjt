@@ -1,0 +1,114 @@
+{
+  "nav": {
+    "home": "Басты бет",
+    "test": "Тест бастау",
+    "dashboard": "Панель",
+    "admin": "Әкімшілік",
+    "login": "Кіру",
+    "logout": "Шығу"
+  },
+  "landing": {
+    "title": "inVision U — Көшбасшылық тесті",
+    "subtitle": "100 ситуациялық сұрақ арқылы өзіңіздің көшбасшылық қасиеттеріңізді біліңіз",
+    "cta": "Тест бастау",
+    "features": {
+      "ai": "ЖИ Талдауы",
+      "aiDesc": "Claude ЖИ жауаптарыңызды 10 көшбасшылық өлшемі бойынша талдайды",
+      "multilang": "3 тіл",
+      "multilangDesc": "Тест орыс, ағылшын және қазақ тілдерінде қолжетімді",
+      "radar": "Көшбасшы профилі",
+      "radarDesc": "Интервьюге арналған ұсыныстармен толық радар-профиль алыңыз"
+    }
+  },
+  "test": {
+    "question": "Сұрақ",
+    "of": "/",
+    "dimension": "Өлшем",
+    "technique": "Техника",
+    "rankLabel": "Әр нұсқаны бағалаңыз",
+    "mostMe": "① Бұл мен",
+    "leastMe": "④ Бұл мен емес",
+    "next": "Келесі",
+    "prev": "Артқа",
+    "submit": "Тестті аяқтау",
+    "validation": "Әр нұсқа бірегей баға алуы керек (1-4)",
+    "progress": "Прогресс",
+    "autosaved": "Автосақтау...",
+    "saving": "Сақталуда..."
+  },
+  "complete": {
+    "title": "Нәтижелер талдануда...",
+    "subtitle": "Claude ЖИ жауаптарыңызды өңдеуде. Бұл әдетте 10-30 секунд алады.",
+    "done": "Талдау аяқталды!",
+    "viewResults": "Нәтижелерді көру"
+  },
+  "dashboard": {
+    "title": "Үміткерлер",
+    "noData": "Деректер жоқ",
+    "candidate": "Үміткер",
+    "score": "Балл",
+    "status": "Күй",
+    "viewProfile": "Профиль",
+    "dimensions": {
+      "1": "Challenge Injustice",
+      "2": "Growth Mindset",
+      "3": "Community Impact",
+      "4": "Teamwork",
+      "5": "Initiative",
+      "6": "Integrity",
+      "7": "Resilience",
+      "8": "Leadership w/o Status",
+      "9": "Interdisciplinary Thinking",
+      "10": "Access & Equity"
+    }
+  },
+  "profile": {
+    "title": "Үміткер профилі",
+    "radar": "Радар-профиль",
+    "redFlags": "Қызыл жалаулар",
+    "interviewRecs": "Интервью сұрақтары",
+    "consistency": "Консистенттілік",
+    "downloadPdf": "PDF жүктеу",
+    "severity": {
+      "low": "Төмен",
+      "medium": "Орташа",
+      "high": "Жоғары"
+    }
+  },
+  "admin": {
+    "title": "Әкімшілік",
+    "invites": "Шақырулар",
+    "createInvite": "Шақыру жасау",
+    "export": "CSV экспорт",
+    "stats": "Статистика",
+    "totalCandidates": "Барлық үміткерлер",
+    "totalQuestions": "Сұрақтар",
+    "totalInvites": "Шақырулар"
+  },
+  "login": {
+    "title": "Кіру",
+    "email": "Email",
+    "password": "Құпия сөз",
+    "submit": "Кіру",
+    "register": "Тіркелу",
+    "noAccount": "Тіркелгіңіз жоқ па?"
+  },
+  "profileStep": {
+    "title": "Өзің туралы айт",
+    "school_label": "Мектептің атауы",
+    "school_placeholder": "Мысалы: №15 мектеп немесе NIS Алматы",
+    "city_label": "Қала немесе ауыл",
+    "city_placeholder": "Мысалы: Алматы немесе Ақсу",
+    "language_label": "Үйде қандай тілде сөйлейсіңдер?",
+    "language_kazakh": "Тек қазақша",
+    "language_russian": "Тек орысша",
+    "language_bilingual": "Қазақша және орысша",
+    "language_trilingual": "Қазақша, орысша және ағылшынша",
+    "submit": "Жалғастыру"
+  },
+  "errors": {
+    "generic": "Бірдеңе дұрыс болмады",
+    "network": "Желі қатесі",
+    "unauthorized": "Авторизация қажет"
+  }
+}

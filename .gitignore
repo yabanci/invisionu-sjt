@@ -1,0 +1,27 @@
+# Secrets
+.env
+*.env.local
+
+# Go
+api/bin/
+bot/bin/
+*.exe
+
+# Node
+web/node_modules/
+web/.next/
+web/out/
+web/.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+parse_log.txt
