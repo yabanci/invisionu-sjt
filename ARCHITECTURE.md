@@ -200,22 +200,37 @@ sequenceDiagram
 ## Telegram Bot State Machine
 
 ```mermaid
-stateDiagram-v2
-    [*] --> profiling : /start
+flowchart TD
+    START(( )) -->|"/start"| profiling
 
-    profiling --> profiling : collecting\nschool → city → language
-    profiling --> in_progress : POST /profile ✓\nPOST /attempts ✓
+    profiling["**profiling**
+    Collecting background info:
+    school → city → home language"]
 
-    in_progress --> in_progress : answer Q[n]\nauto-advance when all 4 options ranked
-    in_progress --> paused : /pause
-    in_progress --> done : Q100 answered\nPOST /attempts/:id/complete
+    profiling -->|"still collecting"| profiling
+    profiling -->|"profile saved + attempt created"| in_progress
 
-    paused --> in_progress : /resume
-    paused --> [*] : /cancel
+    in_progress["**in_progress**
+    Answering questions one by one.
+    Auto-advances when all 4 options ranked.
+    State saved in Redis by telegram_id"]
 
-    done --> [*] : show completion message
+    in_progress -->|"Q answered"| in_progress
+    in_progress -->|"/pause"| paused
+    in_progress -->|"Q100 done, test submitted"| done
 
-    note right of in_progress : State stored in Redis\nkeyed by telegram_id
+    paused["**paused**
+    Test on hold.
+    Candidate can close Telegram."]
+
+    paused -->|"/resume"| in_progress
+    paused -->|"/cancel"| END(( ))
+
+    done["**done**
+    Completion message shown.
+    Scoring runs async in background."]
+
+    done --> END2(( ))
 ```
 
 ---
