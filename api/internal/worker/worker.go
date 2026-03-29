@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/invisionu/sjt-api/internal/ai"
 	"github.com/invisionu/sjt-api/internal/distance"
 	"github.com/invisionu/sjt-api/internal/model"
 	"github.com/invisionu/sjt-api/internal/store"
@@ -15,7 +16,7 @@ import (
 )
 
 const (
-	streamKey    = "analysis:queue"
+	streamKey     = "analysis:queue"
 	consumerGroup = "workers"
 	consumerName  = "worker-1"
 )
@@ -29,20 +30,22 @@ type Worker struct {
 	scoring   *scoringEngine
 }
 
-func New(rdb *redis.Client, attempts *store.AttemptStore, analysis *store.AnalysisStore, questions *store.QuestionStore, users *store.UserStore, anthropicKey string) *Worker {
-	claude := newClaudeClient(anthropicKey)
+func New(rdb *redis.Client, attempts *store.AttemptStore, analysis *store.AnalysisStore, questions *store.QuestionStore, users *store.UserStore, aiProvider, aiAPIKey, aiModel string) (*Worker, error) {
+	provider, err := ai.New(aiProvider, aiAPIKey, aiModel)
+	if err != nil {
+		return nil, fmt.Errorf("worker.New: %w", err)
+	}
 	return &Worker{
 		rdb:       rdb,
 		attempts:  attempts,
 		analysis:  analysis,
 		questions: questions,
 		users:     users,
-		scoring:   newScoringEngine(claude),
-	}
+		scoring:   newScoringEngine(provider),
+	}, nil
 }
 
 func (w *Worker) Start(ctx context.Context) {
-	// Create consumer group if not exists
 	w.rdb.XGroupCreateMkStream(ctx, streamKey, consumerGroup, "0") //nolint:errcheck
 
 	log.Println("worker: started, listening on", streamKey)
@@ -77,7 +80,6 @@ func (w *Worker) Start(ctx context.Context) {
 				if err := w.processMessage(ctx, msg); err != nil {
 					log.Printf("worker: process error for msg %s: %v", msg.ID, err)
 				}
-				// Acknowledge processed message
 				w.rdb.XAck(ctx, streamKey, consumerGroup, msg.ID) //nolint:errcheck
 			}
 		}
@@ -111,17 +113,14 @@ func (w *Worker) processMessage(ctx context.Context, msg redis.XMessage) error {
 }
 
 func (w *Worker) runAnalysis(ctx context.Context, attemptID uuid.UUID) error {
-	// Load answers
 	answers, err := w.attempts.GetAnswers(ctx, attemptID)
 	if err != nil {
 		return fmt.Errorf("runAnalysis: get answers: %w", err)
 	}
-
 	if len(answers) == 0 {
 		return fmt.Errorf("runAnalysis: no answers found")
 	}
 
-	// Load all questions (for pass 2)
 	allQuestions, err := w.questions.List(ctx)
 	if err != nil {
 		return fmt.Errorf("runAnalysis: load questions: %w", err)
@@ -134,7 +133,6 @@ func (w *Worker) runAnalysis(ctx context.Context, attemptID uuid.UUID) error {
 		questionByNumber[q.Number] = q
 	}
 
-	// Build compact answers for Claude
 	compactAnswers := make([]model.CompactAnswer, 0, len(answers))
 	for _, ans := range answers {
 		q, ok := questionByID[ans.QuestionID]
@@ -153,7 +151,6 @@ func (w *Worker) runAnalysis(ctx context.Context, attemptID uuid.UUID) error {
 		})
 	}
 
-	// Pass 1: scoring
 	result, rawResp1, tokens1, err := w.scoring.pass1Score(compactAnswers)
 	if err != nil {
 		return fmt.Errorf("runAnalysis: pass1: %w", err)
@@ -162,7 +159,6 @@ func (w *Worker) runAnalysis(ctx context.Context, attemptID uuid.UUID) error {
 	totalTokens := tokens1
 	rawResponse := rawResp1
 
-	// Pass 2: insights for flagged dimensions
 	flaggedDims := getDimsBelow(result.Scores, 60)
 	var flags []model.RedFlag
 	var recs []model.InterviewRec
@@ -183,7 +179,6 @@ func (w *Worker) runAnalysis(ctx context.Context, attemptID uuid.UUID) error {
 		return fmt.Errorf("runAnalysis: save result: %w", err)
 	}
 
-	// Distance Traveled: apply friction adjustment if candidate has a completed profile.
 	w.applyFrictionAdjustment(ctx, attemptID, result.Scores)
 
 	log.Printf("worker: analysis done for %s (%d tokens)", attemptID, totalTokens)

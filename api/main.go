@@ -155,8 +155,11 @@ func main() {
 
 	// Start worker
 	workerCtx, workerCancel := context.WithCancel(context.Background())
-	w := worker.New(redisClient, attemptStore, analysisStore, questionStore, userStore, cfg.AnthropicAPIKey)
-	go w.Start(workerCtx)
+	wrk, err := worker.New(redisClient, attemptStore, analysisStore, questionStore, userStore, cfg.AIProvider, cfg.AIAPIKey, cfg.AIModel)
+	if err != nil {
+		log.Fatalf("worker init: %v", err)
+	}
+	go wrk.Start(workerCtx)
 
 	srv := &http.Server{
 		Addr:         ":" + cfg.Port,

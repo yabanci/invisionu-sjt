@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/invisionu/sjt-api/internal/ai"
 	"github.com/invisionu/sjt-api/internal/model"
 )
 
@@ -22,11 +23,11 @@ var dimensionNames = map[int]string{
 }
 
 type scoringEngine struct {
-	claude *claudeClient
+	ai ai.Provider
 }
 
-func newScoringEngine(claude *claudeClient) *scoringEngine {
-	return &scoringEngine{claude: claude}
+func newScoringEngine(provider ai.Provider) *scoringEngine {
+	return &scoringEngine{ai: provider}
 }
 
 func (e *scoringEngine) pass1Score(compactAnswers []model.CompactAnswer) (*model.ScoringResult, string, int, error) {
@@ -51,17 +52,15 @@ Answers (n=number, t=technique, d=dimension, r={option:rank where 1=MostMe 4=Lea
 
 Return ONLY this JSON: {"scores":{"1":int,"2":int,...,"10":int},"consistency":int,"pair_flags":[{"pair":int,"delta":int}]}`, string(answersJSON))
 
-	resp, tokens, err := e.claude.complete(system, user, 300)
+	resp, tokens, err := e.ai.Complete(system, user, 300)
 	if err != nil {
-		return nil, "", 0, fmt.Errorf("pass1Score: claude: %w", err)
+		return nil, "", 0, fmt.Errorf("pass1Score: ai: %w", err)
 	}
 
-	// Extract JSON from response (may have markdown)
 	jsonStr := extractJSON(resp)
 
 	var result model.ScoringResult
 	if err := json.Unmarshal([]byte(jsonStr), &result); err != nil {
-		// Return defaults if parsing fails
 		result = model.ScoringResult{
 			Scores:      defaultScores(),
 			Consistency: 50,
@@ -81,7 +80,6 @@ func (e *scoringEngine) pass2Insights(compactAnswers []model.CompactAnswer, ques
 		dimNames = append(dimNames, dimensionNames[d])
 	}
 
-	// Build relevant answers with question text
 	type richAnswer struct {
 		N    int            `json:"n"`
 		Dim  int            `json:"d"`
@@ -122,9 +120,9 @@ Return ONLY this JSON:
   "interview_recs": [{"dim":int,"question":"...","why":"...max 60 chars"}]
 }`, strings.Join(dimNames, ", "), string(answersJSON))
 
-	resp, tokens, err := e.claude.complete(system, user, 500)
+	resp, tokens, err := e.ai.Complete(system, user, 500)
 	if err != nil {
-		return nil, "", 0, fmt.Errorf("pass2Insights: claude: %w", err)
+		return nil, "", 0, fmt.Errorf("pass2Insights: ai: %w", err)
 	}
 
 	jsonStr := extractJSON(resp)
@@ -138,7 +136,6 @@ Return ONLY this JSON:
 }
 
 func extractJSON(s string) string {
-	// Remove markdown code blocks
 	s = strings.TrimSpace(s)
 	if idx := strings.Index(s, "```json"); idx >= 0 {
 		s = s[idx+7:]
@@ -151,7 +148,6 @@ func extractJSON(s string) string {
 			s = s[:end]
 		}
 	}
-	// Find first { and last }
 	start := strings.Index(s, "{")
 	end := strings.LastIndex(s, "}")
 	if start >= 0 && end > start {

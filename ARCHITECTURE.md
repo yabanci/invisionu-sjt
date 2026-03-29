@@ -16,7 +16,12 @@ graph TD
     subgraph Infra["Infrastructure"]
         PG["PostgreSQL 16"]
         REDIS["Redis 7"]
-        CLAUDE["Anthropic Claude\n(claude-sonnet-4-5)"]
+    end
+
+    subgraph AILayer["AI Layer (internal/ai/)"]
+        AIPROVIDER["ai.Provider interface"]
+        ANTHROPIC["anthropicProvider\n(claude-sonnet-4-5)"]
+        OPENAI["openaiProvider\n(gpt-4o)"]
     end
 
     WORKER["Background Worker\n(goroutine)"]
@@ -29,7 +34,9 @@ graph TD
 
     REDIS -->|XREAD consumer group| WORKER
     WORKER -->|read answers| PG
-    WORKER -->|score| CLAUDE
+    WORKER -->|Complete(system, user, maxTokens)| AIPROVIDER
+    AIPROVIDER -->|AI_PROVIDER=anthropic| ANTHROPIC
+    AIPROVIDER -->|AI_PROVIDER=openai| OPENAI
     WORKER -->|save analysis| PG
 ```
 
