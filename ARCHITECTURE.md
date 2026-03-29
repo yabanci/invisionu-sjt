@@ -3,41 +3,23 @@
 ## System Overview
 
 ```mermaid
-graph TD
-    subgraph Clients
-        WEB["Next.js 14\n(web/)"]
-        BOT["Telegram Bot\n(bot/)"]
-    end
+graph LR
+    WEB[Next.js 14] -->|REST| API[Go API]
+    BOT[Telegram Bot] -->|REST| API
 
-    subgraph API["API Layer (api/)"]
-        ROUTER["chi router\n→ middleware (JWT · CORS · RoleCheck)\n→ handlers"]
-    end
+    API -->|read / write| PG[(PostgreSQL 16)]
+    API -->|enqueue job| REDIS[(Redis 7)]
 
-    subgraph Infra["Infrastructure"]
-        PG["PostgreSQL 16"]
-        REDIS["Redis 7"]
-    end
-
-    subgraph AILayer["AI Layer (internal/ai/)"]
-        AIPROVIDER["ai.Provider interface"]
-        ANTHROPIC["anthropicProvider\n(claude-sonnet-4-5)"]
-        OPENAI["openaiProvider\n(gpt-4o)"]
-    end
-
-    WORKER["Background Worker\n(goroutine)"]
-
-    WEB -->|HTTP/REST| ROUTER
-    BOT -->|HTTP/REST| ROUTER
-
-    ROUTER -->|read/write| PG
-    ROUTER -->|XADD job| REDIS
-
-    REDIS -->|XREAD consumer group| WORKER
+    REDIS -->|consume job| WORKER[Background Worker]
     WORKER -->|read answers| PG
-    WORKER -->|Complete(system, user, maxTokens)| AIPROVIDER
-    AIPROVIDER -->|AI_PROVIDER=anthropic| ANTHROPIC
-    AIPROVIDER -->|AI_PROVIDER=openai| OPENAI
     WORKER -->|save analysis| PG
+
+    WORKER -->|score| AI
+
+    subgraph AI[AI Provider]
+        ANTHROPIC[Anthropic Claude]
+        OPENAI[OpenAI GPT]
+    end
 ```
 
 ---
@@ -200,37 +182,34 @@ sequenceDiagram
 ## Telegram Bot State Machine
 
 ```mermaid
-flowchart TD
-    START(( )) -->|"/start"| profiling
+stateDiagram-v2
+    [*] --> Profiling : /start
 
-    profiling["**profiling**
-    Collecting background info:
-    school → city → home language"]
+    Profiling --> InProgress : profile submitted
 
-    profiling -->|"still collecting"| profiling
-    profiling -->|"profile saved + attempt created"| in_progress
+    InProgress --> Paused : /pause
+    InProgress --> Done : Q100 answered
 
-    in_progress["**in_progress**
-    Answering questions one by one.
-    Auto-advances when all 4 options ranked.
-    State saved in Redis by telegram_id"]
+    Paused --> InProgress : /resume
+    Paused --> [*] : /cancel
 
-    in_progress -->|"Q answered"| in_progress
-    in_progress -->|"/pause"| paused
-    in_progress -->|"Q100 done, test submitted"| done
+    Done --> [*]
 
-    paused["**paused**
-    Test on hold.
-    Candidate can close Telegram."]
+    note right of Profiling
+        Bot asks: school name,
+        city, home language
+    end note
 
-    paused -->|"/resume"| in_progress
-    paused -->|"/cancel"| END(( ))
+    note right of InProgress
+        One question per message.
+        State in Redis by telegram_id.
+        100 questions total.
+    end note
 
-    done["**done**
-    Completion message shown.
-    Scoring runs async in background."]
-
-    done --> END2(( ))
+    note right of Paused
+        Candidate can close Telegram
+        and resume later.
+    end note
 ```
 
 ---
