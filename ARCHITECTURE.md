@@ -87,30 +87,33 @@ Candidate submits test                 POST /attempts/:id/complete
                                     │   (worker goroutine) │
                                     └──────────┬───────────┘
                                                │
-                              ┌────────────────┴──────────────────┐
-                              │                                   │
-                              ▼                                   │
-                     Pass 1: Claude                               │
-                     ─────────────                               │
-                     Input:  answers JSON                        │
-                             technique weights                   │
-                     Output: { scores: {1..10},                 │
-                               consistency: int,                │
-                               pair_flags: [...] }              │
-                              │                                   │
-                     any dim < 60?                               │
-                     ─────────────                               │
-                         yes │              no ─────────────────►│
-                             ▼                                   │
-                     Pass 2: Claude                              │
-                     ─────────────                              │
-                     Input:  question text for low dims         │
-                     Output: { red_flags: [...],               │
-                               interview_recs: [...] }         │
-                              │                                  │
-                              └──────────────────►──────────────┘
-                                                  │
-                                                  ▼
+                              ▼
+                     Pass 1: Claude
+                     ─────────────
+                     Input:  answers JSON
+                             technique weights
+                     Output: { scores: {1..10},
+                               consistency: int,
+                               pair_flags: [...] }
+                              │
+                     any dim < 60?
+                     ─────────────
+                         yes │                     no
+                             ▼                      │
+                     Pass 2: Claude                 │  (skip — no red flags
+                     ─────────────                  │   generated, red_flags
+                     Input:  question text          │   and interview_recs
+                             for low-scoring dims   │   saved as empty arrays)
+                     Output: { red_flags: [...],    │
+                               interview_recs: [...] }
+                              │                     │
+                              └──────────┬──────────┘
+                                         │
+                                         │  both paths arrive here with:
+                                         │  scores, consistency, pair_flags,
+                                         │  red_flags ([] or filled),
+                                         │  interview_recs ([] or filled)
+                                         ▼
                                     Distance Traveled Engine
                                     ────────────────────────
                                     friction = Σ (component × weight)
