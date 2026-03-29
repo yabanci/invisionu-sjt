@@ -2,367 +2,271 @@
 
 ## System Overview
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                          Client Layer                               │
-│                                                                     │
-│   ┌─────────────────────────┐      ┌──────────────────────────┐     │
-│   │   Next.js 14 (web/)     │      │  Telegram Bot (bot/)     │     │
-│   │                         │      │                          │     │
-│   │  /[locale]/             │      │  go-telegram-bot-api     │     │
-│   │    login                │      │  Redis FSM state         │     │
-│   │    test          ◄──────┼──────┼── same REST API          │     │
-│   │    dashboard            │      │                          │     │
-│   │    admin                │      └──────────────────────────┘     │
-│   │                         │                    │                  │
-│   │  Zustand + React Query  │                    │                  │
-│   └──────────┬──────────────┘                    │                  │
-└──────────────┼───────────────────────────────────┼──────────────────┘
-               │  HTTP/REST                        │  HTTP/REST
-               ▼                                   ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                        API Layer  (api/)                            │
-│                                                                     │
-│  chi router → middleware (CORS · JWT · RoleCheck) → handlers        │
-│                                                                     │
-│  /auth/*         /profile         /questions                        │
-│  /attempts/*     /analysis/*      /candidates/*                     │
-│  /admin/*        /health                                            │
-│                                                                     │
-│  stores (PostgreSQL) ←────────────────────────────────────────┐     │
-│  auth (JWT HMAC-SHA256)                                       │     │
-│  distance (friction engine)                                   │     │
-└──────────────────────────────────┬──────────────────────────────────┘
-                                   │
-               ┌───────────────────┼─────────────────────┐
-               │                   │                     │
-               ▼                   ▼                     ▼
-┌──────────────────┐  ┌────────────────────┐  ┌──────────────────────┐
-│  PostgreSQL 16   │  │    Redis 7         │  │  Anthropic Claude    │
-│                  │  │                    │  │  (claude-sonnet-4-5) │
-│  users           │  │  Sessions          │  │                      │
-│  questions       │  │  Redis Streams:    │  │  Pass 1: dimension   │
-│  attempts        │  │   analysis:queue   │  │  scoring (0–100)     │
-│  answers         │  │  Bot FSM state     │  │                      │
-│  analyses        │  │  (per telegram_id) │  │  Pass 2: red flags + │
-│  invites         │  │                    │  │  interview recs      │
-│  sessions        │  └────────┬───────────┘  │  (only if dim < 60)  │
-│  schema_mig...   │           │              └──────────┬───────────┘
-└──────────────────┘           │                         │
-                               ▼                         │
-               ┌────────────────────────────────────┐    │
-               │      Background Worker (api/)      │    │
-               │                                    │◄───┘
-               │  Consumes: analysis:queue stream   │
-               │  Consumer group: workers           │
-               │                                    │
-               │  1. Load answers from PostgreSQL   │
-               │  2. Call Claude Pass 1 (scoring)   │
-               │  3. Call Claude Pass 2 (insights)  │
-               │  4. Apply Distance Traveled adj.   │
-               │  5. Persist analysis to DB         │
-               └────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph Clients
+        WEB["Next.js 14\n(web/)"]
+        BOT["Telegram Bot\n(bot/)"]
+    end
+
+    subgraph API["API Layer (api/)"]
+        ROUTER["chi router\n→ middleware (JWT · CORS · RoleCheck)\n→ handlers"]
+    end
+
+    subgraph Infra["Infrastructure"]
+        PG["PostgreSQL 16"]
+        REDIS["Redis 7"]
+        CLAUDE["Anthropic Claude\n(claude-sonnet-4-5)"]
+    end
+
+    WORKER["Background Worker\n(goroutine)"]
+
+    WEB -->|HTTP/REST| ROUTER
+    BOT -->|HTTP/REST| ROUTER
+
+    ROUTER -->|read/write| PG
+    ROUTER -->|XADD job| REDIS
+
+    REDIS -->|XREAD consumer group| WORKER
+    WORKER -->|read answers| PG
+    WORKER -->|score| CLAUDE
+    WORKER -->|save analysis| PG
 ```
 
 ---
 
-## Scoring Pipeline (detailed)
+## Scoring Pipeline
 
-```
-Candidate fills profile                   POST /profile
-(school, city, language)                       │
-                                               │ stored in users table
-                                               ▼
-Candidate takes test                   POST /attempts/:id/answers
-(100 questions × ranking)                      │
-                                               │ stored in answers table
-                                               ▼
-Candidate submits test                 POST /attempts/:id/complete
-                                               │
-                                               │ XADD → Redis Stream
-                                               │ analysis:queue
-                                               ▼
-                                    ┌──────────────────────┐
-                                    │   Redis Consumer     │
-                                    │   (worker goroutine) │
-                                    └──────────┬───────────┘
-                                               │
-                              ▼
-                     Pass 1: Claude
-                     ─────────────
-                     Input:  answers JSON
-                             technique weights
-                     Output: { scores: {1..10},
-                               consistency: int,
-                               pair_flags: [...] }
-                              │
-                     any dim < 60?
-                     ─────────────
-                         yes │                     no
-                             ▼                      │
-                     Pass 2: Claude                 │  (skip — no red flags
-                     ─────────────                  │   generated, red_flags
-                     Input:  question text          │   and interview_recs
-                             for low-scoring dims   │   saved as empty arrays)
-                     Output: { red_flags: [...],    │
-                               interview_recs: [...] }
-                              │                     │
-                              └──────────┬──────────┘
-                                         │
-                                         │  both paths arrive here with:
-                                         │  scores, consistency, pair_flags,
-                                         │  red_flags ([] or filled),
-                                         │  interview_recs ([] or filled)
-                                         ▼
-                                    Distance Traveled Engine
-                                    ────────────────────────
-                                    friction = Σ (component × weight)
+```mermaid
+flowchart TD
+    A([Candidate submits test\nPOST /attempts/:id/complete]) --> B[Job pushed to\nRedis Stream]
+    B --> C[Worker picks up job]
+    C --> D["Pass 1 — Claude\nInput: 100 answers + technique weights\nOutput: dimension scores 1–10,\nconsistency, pair_flags"]
+    D --> E{Any dimension\nscore < 60?}
 
-                                    Components:
-                                    ┌─────────────────────────────┐
-                                    │ School type      × 0.40     │
-                                    │ Region type      × 0.30     │
-                                    │ Extracurricular  × 0.20     │
-                                    │ Home language    × 0.10     │
-                                    └─────────────────────────────┘
+    E -->|Yes| F["Pass 2 — Claude\nInput: question text for low-scoring dims\nOutput: red_flags, interview_recs"]
+    E -->|No| G["red_flags = []\ninterview_recs = []"]
 
-                                    adjusted[dim] =
-                                      raw + friction × 15 × (1 − raw/100)
-                                              │
-                                              ▼
-                                    INSERT into analyses
-                                    (raw scores, adjusted scores,
-                                     friction_breakdown, red_flags,
-                                     interview_recs, tokens_used)
-                                              │
-                                              ▼
-                                    Committee polls:
-                                    GET /analysis/:attempt_id
-                                    → radar chart (raw + adjusted)
+    F --> H[Merge results]
+    G --> H
+
+    H --> I["Distance Traveled Engine\nLoad candidate background profile\nCalculate friction score 0.0–1.0\nadjusted = raw + friction × 15 × (1 − raw/100)"]
+    I --> J[(Save to analyses table\nraw scores · adjusted scores\nfriction breakdown · red flags\ninterview recs · tokens used)]
+    J --> K([Committee polls\nGET /analysis/:attempt_id\n→ radar chart, flags, recs])
 ```
 
 ---
 
 ## Database Schema
 
-```
-users
- ├── id (UUID)
- ├── email, password_hash
- ├── telegram_id, telegram_username
- ├── role (candidate | committee | admin)
- ├── locale (ru | kk | en)
- └── Distance Traveled profile:
-     ├── school_name, school_type (elite|standard|rural)
-     ├── city, region_type (metro|city|town|rural)
-     ├── home_language (trilingual|bilingual|russian_only|kazakh_only)
-     ├── friction_score (0.0–1.0)
-     └── profile_completed (bool)
+```mermaid
+erDiagram
+    users {
+        uuid id PK
+        string email
+        string password_hash
+        string telegram_id
+        enum role "candidate|committee|admin"
+        string locale
+        string school_name
+        enum school_type "elite|standard|rural"
+        string city
+        enum region_type "metro|city|town|rural"
+        enum home_language "trilingual|bilingual|russian_only|kazakh_only"
+        float friction_score
+        bool profile_completed
+    }
 
-questions
- ├── id (UUID)
- ├── dimension (1–10)
- ├── technique (FC|RS|CS|TS|AC|SC|PC|VC|IC|EC)
- ├── technique_weight (float)
- ├── body_ru / body_kk / body_en
- ├── context_ru / context_kk / context_en
- └── options (JSONB: [{label, text_ru, text_kk, text_en}])
+    questions {
+        uuid id PK
+        int dimension "1–10"
+        string technique "FC|RS|CS|TS|AC|SC|PC|VC|IC|EC"
+        float technique_weight
+        text body_ru
+        text body_kk
+        text body_en
+        jsonb options
+    }
 
-attempts
- ├── id (UUID)
- ├── user_id → users
- ├── channel (web | telegram)
- ├── locale
- ├── started_at, completed_at
+    attempts {
+        uuid id PK
+        uuid user_id FK
+        enum channel "web|telegram"
+        string locale
+        timestamp started_at
+        timestamp completed_at
+    }
 
-answers
- ├── id (UUID)
- ├── attempt_id → attempts
- ├── question_id → questions
- └── ranking (JSONB: {optionLabel: rank})
+    answers {
+        uuid id PK
+        uuid attempt_id FK
+        uuid question_id FK
+        jsonb ranking "optionLabel → rank"
+    }
 
-analyses
- ├── id (UUID)
- ├── attempt_id → attempts
- ├── dimension_scores (JSONB: {1..10: score})
- ├── adjusted_scores (JSONB: {1..10: score})
- ├── friction_score (float)
- ├── friction_breakdown (JSONB)
- ├── red_flags (JSONB: [{dim, severity, note}])
- ├── interview_recs (JSONB: [{dim, question}])
- ├── consistency (int 0–100)
- ├── tokens_used (int)
- └── raw_response (text)
+    analyses {
+        uuid id PK
+        uuid attempt_id FK
+        jsonb dimension_scores
+        jsonb adjusted_scores
+        float friction_score
+        jsonb friction_breakdown
+        jsonb red_flags
+        jsonb interview_recs
+        int consistency
+        int tokens_used
+    }
 
-invites
- ├── id (UUID)
- ├── token (string, unique)
- ├── created_by → users
- ├── used_by → users (nullable)
- └── expires_at
+    invites {
+        uuid id PK
+        string token
+        uuid created_by FK
+        uuid used_by FK
+        timestamp expires_at
+    }
 
-sessions
- ├── id (UUID)
- ├── user_id → users
- ├── token, refresh_token
- └── expires_at
+    sessions {
+        uuid id PK
+        uuid user_id FK
+        string token
+        string refresh_token
+        timestamp expires_at
+    }
+
+    users ||--o{ attempts : "takes"
+    users ||--o{ sessions : "has"
+    attempts ||--o{ answers : "contains"
+    attempts ||--o| analyses : "scored in"
+    questions ||--o{ answers : "answered in"
+    users ||--o{ invites : "creates"
 ```
 
 ---
 
 ## Request Flow (Web Candidate)
 
-```
-Browser                 Next.js             Go API           PostgreSQL / Redis
-   │                      │                    │                     │
-   │── GET /ru/login ────►│                    │                     │
-   │◄── login page ───────│                    │                     │
-   │                      │                    │                     │
-   │── POST /api/auth ────►── POST /auth/login►│                     │
-   │                      │                    │── SELECT users ───► │
-   │                      │                    │◄── user row ─────── │
-   │                      │                    │── INSERT session ──►│
-   │◄── {access_token} ───│◄── tokens ─────────│                     │
-   │                      │                    │                     │
-   │── POST /profile ─────────────────────────►│                     │
-   │                      │                    │── UPDATE users ───► │
-   │                      │                    │                     │
-   │── POST /attempts ────────────────────────►│                     │
-   │◄── {attempt_id} ───────────────────────── │◄── INSERT attempt ─ │
-   │                      │                    │                     │
-   │── POST /answers ─────────────────────────►│                     │
-   │                      │                    │── INSERT answers ──►│
-   │                      │                    │                     │
-   │── POST /complete ────────────────────────►│                     │
-   │                      │                    │── XADD stream ────► │(Redis)
-   │◄── 202 Accepted ───────────────────────── │                     │
-   │                      │                    │                     │
-   │ (polling)            │                    │   [Worker async]    │
-   │── GET /analysis/:id ─────────────────────►│                     │
-   │◄── {status: pending} ──────────────────── │                     │
-   │                      │                    │   Claude API calls  │
-   │── GET /analysis/:id ─────────────────────►│                     │
-   │◄── {scores, flags, recs, adjusted} ───────│◄── SELECT analyses  ┘
-```
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant NextJS as Next.js
+    participant API as Go API
+    participant DB as PostgreSQL
+    participant Redis
 
----
+    Browser->>NextJS: GET /ru/login
+    NextJS-->>Browser: login page
 
-## Authentication & Authorization
+    Browser->>API: POST /auth/login
+    API->>DB: SELECT user
+    DB-->>API: user row
+    API->>DB: INSERT session
+    API-->>Browser: access_token + refresh_token
 
-```
-JWT Flow:
-  Login ──► access_token (24h) + refresh_token (30d)
-                │
-                ▼
-  Authorization: Bearer <access_token>
-                │
-                ▼
-  Middleware extracts user_id + role from token
-                │
-          ┌─────┴──────┐
-          │            │
-          ▼            ▼
-     /candidate    /admin/*
-     routes        /committee
-     (role=any)    (role check)
-```
+    Browser->>API: POST /profile (school, city, language)
+    API->>DB: UPDATE users (background fields)
 
----
+    Browser->>API: POST /attempts
+    API->>DB: INSERT attempt
+    API-->>Browser: attempt_id
 
-## Frontend Component Map
+    Browser->>API: POST /attempts/:id/answers (100 rankings)
+    API->>DB: INSERT answers
 
-```
-web/src/
-├── app/[locale]/
-│   ├── page.tsx              Landing page
-│   ├── login/page.tsx        Auth form
-│   ├── test/page.tsx         Candidate test (100 Qs, drag-rank)
-│   ├── dashboard/page.tsx    Committee (radar, flags, recs)
-│   └── admin/page.tsx        Admin (invites, CSV, stats)
-│
-├── components/
-│   ├── RadarChart.tsx         Raw vs Adjusted radar (Recharts)
-│   ├── QuestionCard.tsx       Question display + ranking UI
-│   └── FlagBadge.tsx          Red flag severity badge
-│
-├── store/
-│   └── useTestStore.ts        Zustand: answers, progress, locale
-│
-└── lib/
-    ├── api.ts                 Axios client + interceptors
-    └── utils.ts               Helpers
+    Browser->>API: POST /attempts/:id/complete
+    API->>Redis: XADD analysis:queue
+    API-->>Browser: 202 Accepted
+
+    loop Poll until complete
+        Browser->>API: GET /analysis/:attempt_id
+        API-->>Browser: {status: pending}
+    end
+
+    Note over API,Redis: Worker processes job asynchronously (Claude scoring)
+
+    Browser->>API: GET /analysis/:attempt_id
+    API->>DB: SELECT analyses
+    API-->>Browser: scores + adjusted + flags + recs
 ```
 
 ---
 
 ## Telegram Bot State Machine
 
-```
-/start
-  │
-  ▼
-[profiling]
-  ├── Ask: school name
-  ├── Ask: city
-  └── Ask: home language (keyboard)
-        │
-        ▼
-   POST /profile
-        │
-        ▼
-[in_progress]
-  ├── Load 100 questions
-  ├── Send Q[n] with 4×4 ranking grid
-  ├── Advance on all 4 options ranked
-  ├── /pause → [paused] (state in Redis)
-  └── Q100 done → POST /complete → [done]
-        │
-        ▼
-[done]
-  └── Show completion message
+```mermaid
+stateDiagram-v2
+    [*] --> profiling : /start
+
+    profiling --> profiling : collecting\nschool → city → language
+    profiling --> in_progress : POST /profile ✓\nPOST /attempts ✓
+
+    in_progress --> in_progress : answer Q[n]\nauto-advance when all 4 options ranked
+    in_progress --> paused : /pause
+    in_progress --> done : Q100 answered\nPOST /attempts/:id/complete
+
+    paused --> in_progress : /resume
+    paused --> [*] : /cancel
+
+    done --> [*] : show completion message
+
+    note right of in_progress : State stored in Redis\nkeyed by telegram_id
 ```
 
 ---
 
-## Distance Traveled: Score Adjustment
+## Distance Traveled: Friction Score
 
+```mermaid
+flowchart LR
+    subgraph Input["Candidate Background"]
+        A["school_name\ne.g. НИШ Алматы"]
+        B["city\ne.g. Алматы"]
+        C["home_language\ne.g. kazakh_only"]
+    end
+
+    subgraph Classification["Auto-Classification"]
+        D["school_type\nelite=0.0 / standard=0.5 / rural=1.0"]
+        E["region_type\nmetro=0.0 / city=0.3 / town=0.7 / rural=1.0"]
+        F["extracurricular\nderived from region"]
+        G["language\ntrilingual=0.0 / bilingual=0.3\nrussian_only=0.6 / kazakh_only=1.0"]
+    end
+
+    subgraph Formula["Friction Score (0.0 – 1.0)"]
+        H["school × 0.40\n+ region × 0.30\n+ extra  × 0.20\n+ lang   × 0.10"]
+    end
+
+    subgraph Output["Score Adjustment"]
+        I["adjusted = raw + friction × 15 × (1 − raw/100)\n\nMax boost: +15 pts at friction=1.0, raw=0\nScore of 100 is never adjusted"]
+    end
+
+    A --> D
+    B --> E
+    B --> F
+    C --> G
+
+    D --> H
+    E --> H
+    F --> H
+    G --> H
+
+    H --> I
 ```
-Background Input:
-  school_name:     "НИШ Алматы"
-  city:            "Алматы"
-  home_language:   "kazakh_only"
 
-Classification:
-  school_type:     elite    → component = 0.0
-  region_type:     metro    → component = 0.0
-  extracurricular: metro    → component = 0.0
-  language:        kz_only  → component = 1.0
+---
 
-Friction = 0.0×0.4 + 0.0×0.3 + 0.0×0.2 + 1.0×0.1 = 0.10
+## Auth Flow
 
-Adjustment per dimension (raw=65):
-  adjusted = 65 + 0.10 × 15 × (1 − 65/100)
-           = 65 + 1.5 × 0.35
-           = 65 + 0.525
-           ≈ 66
+```mermaid
+flowchart TD
+    A([POST /auth/login]) --> B[Verify password\nbcrypt compare]
+    B --> C[Generate access token\nJWT HMAC-SHA256, 24h]
+    C --> D[Generate refresh token\n30d, stored in sessions table]
+    D --> E([Return both tokens to client])
 
-───────────────────────────────────────────────
-Background Input (high friction):
-  school_name:     "Школа №37 Кызылорда"
-  city:            "Кызылорда"
-  home_language:   "kazakh_only"
-
-Classification:
-  school_type:     rural    → 1.0
-  region_type:     town     → 0.7
-  extracurricular: town     → 0.7
-  language:        kz_only  → 1.0
-
-Friction = 1.0×0.4 + 0.7×0.3 + 0.7×0.2 + 1.0×0.1 = 0.96
-
-Adjustment per dimension (raw=65):
-  adjusted = 65 + 0.96 × 15 × (1 − 65/100)
-           = 65 + 14.4 × 0.35
-           = 65 + 5.04
-           ≈ 70
+    F([Protected request\nAuthorization: Bearer token]) --> G[Middleware: parse JWT]
+    G --> H{Token valid?}
+    H -->|No| I([401 Unauthorized])
+    H -->|Yes| J[Extract user_id + role\nset in request context]
+    J --> K{Role check\nfor this route}
+    K -->|Allowed| L([Handler executes])
+    K -->|Denied| M([403 Forbidden])
 ```
