@@ -6,19 +6,19 @@
 ┌─────────────────────────────────────────────────────────────────────┐
 │                          Client Layer                               │
 │                                                                     │
-│   ┌─────────────────────────┐      ┌──────────────────────────┐   │
-│   │   Next.js 14 (web/)     │      │  Telegram Bot (bot/)     │   │
-│   │                         │      │                          │   │
-│   │  /[locale]/             │      │  go-telegram-bot-api     │   │
-│   │    login                │      │  Redis FSM state         │   │
-│   │    test          ◄──────┼──────┼── same REST API          │   │
-│   │    dashboard            │      │                          │   │
-│   │    admin                │      └──────────────────────────┘   │
-│   │                         │                   │                  │
-│   │  Zustand + React Query  │                   │                  │
-│   └──────────┬──────────────┘                   │                  │
+│   ┌─────────────────────────┐      ┌──────────────────────────┐     │
+│   │   Next.js 14 (web/)     │      │  Telegram Bot (bot/)     │     │
+│   │                         │      │                          │     │
+│   │  /[locale]/             │      │  go-telegram-bot-api     │     │
+│   │    login                │      │  Redis FSM state         │     │
+│   │    test          ◄──────┼──────┼── same REST API          │     │
+│   │    dashboard            │      │                          │     │
+│   │    admin                │      └──────────────────────────┘     │
+│   │                         │                    │                  │
+│   │  Zustand + React Query  │                    │                  │
+│   └──────────┬──────────────┘                    │                  │
 └──────────────┼───────────────────────────────────┼──────────────────┘
-               │  HTTP/REST                         │  HTTP/REST
+               │  HTTP/REST                        │  HTTP/REST
                ▼                                   ▼
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        API Layer  (api/)                            │
@@ -29,9 +29,9 @@
 │  /attempts/*     /analysis/*      /candidates/*                     │
 │  /admin/*        /health                                            │
 │                                                                     │
-│  stores (PostgreSQL) ←────────────────────────────────────────┐    │
-│  auth (JWT HMAC-SHA256)                                         │    │
-│  distance (friction engine)                                     │    │
+│  stores (PostgreSQL) ←────────────────────────────────────────┐     │
+│  auth (JWT HMAC-SHA256)                                       │     │
+│  distance (friction engine)                                   │     │
 └──────────────────────────────────┬──────────────────────────────────┘
                                    │
                ┌───────────────────┼─────────────────────┐
@@ -211,35 +211,35 @@ sessions
 
 ```
 Browser                 Next.js             Go API           PostgreSQL / Redis
-   │                      │                    │                    │
-   │── GET /ru/login ────►│                    │                    │
-   │◄── login page ───────│                    │                    │
-   │                      │                    │                    │
-   │── POST /api/auth ────►── POST /auth/login►│                    │
-   │                      │                    │── SELECT users ───►│
-   │                      │                    │◄── user row ───────│
+   │                      │                    │                     │
+   │── GET /ru/login ────►│                    │                     │
+   │◄── login page ───────│                    │                     │
+   │                      │                    │                     │
+   │── POST /api/auth ────►── POST /auth/login►│                     │
+   │                      │                    │── SELECT users ───► │
+   │                      │                    │◄── user row ─────── │
    │                      │                    │── INSERT session ──►│
-   │◄── {access_token} ───│◄── tokens ─────────│                    │
-   │                      │                    │                    │
-   │── POST /profile ─────────────────────────►│                    │
-   │                      │                    │── UPDATE users ───►│
-   │                      │                    │                    │
-   │── POST /attempts ────────────────────────►│                    │
-   │◄── {attempt_id} ─────────────────────────│◄── INSERT attempt ─│
-   │                      │                    │                    │
-   │── POST /answers ─────────────────────────►│                    │
+   │◄── {access_token} ───│◄── tokens ─────────│                     │
+   │                      │                    │                     │
+   │── POST /profile ─────────────────────────►│                     │
+   │                      │                    │── UPDATE users ───► │
+   │                      │                    │                     │
+   │── POST /attempts ────────────────────────►│                     │
+   │◄── {attempt_id} ───────────────────────── │◄── INSERT attempt ─ │
+   │                      │                    │                     │
+   │── POST /answers ─────────────────────────►│                     │
    │                      │                    │── INSERT answers ──►│
-   │                      │                    │                    │
-   │── POST /complete ────────────────────────►│                    │
-   │                      │                    │── XADD stream ────►│(Redis)
-   │◄── 202 Accepted ─────────────────────────│                    │
-   │                      │                    │                    │
-   │ (polling)            │                    │   [Worker async]   │
-   │── GET /analysis/:id ─────────────────────►│                    │
-   │◄── {status: pending} ────────────────────│                    │
-   │                      │                    │   Claude API calls │
-   │── GET /analysis/:id ─────────────────────►│                    │
-   │◄── {scores, flags, recs, adjusted} ───────│◄── SELECT analyses ┘
+   │                      │                    │                     │
+   │── POST /complete ────────────────────────►│                     │
+   │                      │                    │── XADD stream ────► │(Redis)
+   │◄── 202 Accepted ───────────────────────── │                     │
+   │                      │                    │                     │
+   │ (polling)            │                    │   [Worker async]    │
+   │── GET /analysis/:id ─────────────────────►│                     │
+   │◄── {status: pending} ──────────────────── │                     │
+   │                      │                    │   Claude API calls  │
+   │── GET /analysis/:id ─────────────────────►│                     │
+   │◄── {scores, flags, recs, adjusted} ───────│◄── SELECT analyses  ┘
 ```
 
 ---
