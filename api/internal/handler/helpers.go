@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
-	"github.com/invisionu/sjt-api/internal/middleware"
+	"invisionu-sjt/api/internal/middleware"
 )
 
 func writeJSON(w http.ResponseWriter, status int, v interface{}) {

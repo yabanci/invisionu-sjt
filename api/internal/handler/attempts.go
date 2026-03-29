@@ -7,8 +7,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
-	"github.com/invisionu/sjt-api/internal/model"
-	"github.com/invisionu/sjt-api/internal/store"
+	"invisionu-sjt/api/internal/model"
+	"invisionu-sjt/api/internal/store"
 	"github.com/redis/go-redis/v9"
 )
 

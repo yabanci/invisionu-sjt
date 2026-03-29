@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
-	"github.com/invisionu/sjt-bot/internal/client"
-	"github.com/invisionu/sjt-bot/internal/state"
+	"invisionu-sjt/bot/internal/client"
+	"invisionu-sjt/bot/internal/state"
 )
 
 type Handler struct {

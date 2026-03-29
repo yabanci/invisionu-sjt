@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/invisionu/sjt-api/internal/ai"
-	"github.com/invisionu/sjt-api/internal/model"
+	"invisionu-sjt/api/internal/ai"
+	"invisionu-sjt/api/internal/model"
 )
 
 var dimensionNames = map[int]string{

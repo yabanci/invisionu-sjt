@@ -21,14 +21,14 @@ import (
 	"github.com/google/uuid"
 	"github.com/joho/godotenv"
 
-	"github.com/invisionu/sjt-api/internal/config"
-	"github.com/invisionu/sjt-api/internal/db"
-	"github.com/invisionu/sjt-api/internal/handler"
-	apimiddleware "github.com/invisionu/sjt-api/internal/middleware"
-	"github.com/invisionu/sjt-api/internal/model"
-	rdb "github.com/invisionu/sjt-api/internal/redis"
-	"github.com/invisionu/sjt-api/internal/store"
-	"github.com/invisionu/sjt-api/internal/worker"
+	"invisionu-sjt/api/internal/config"
+	"invisionu-sjt/api/internal/db"
+	"invisionu-sjt/api/internal/handler"
+	apimiddleware "invisionu-sjt/api/internal/middleware"
+	"invisionu-sjt/api/internal/model"
+	rdb "invisionu-sjt/api/internal/redis"
+	"invisionu-sjt/api/internal/store"
+	"invisionu-sjt/api/internal/worker"
 
 	"golang.org/x/crypto/bcrypt"
 )

@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/invisionu/sjt-api/internal/model"
+	"invisionu-sjt/api/internal/model"
 )
 
 // nullableInt64Row simulates a sql.Row with mixed null/non-null columns

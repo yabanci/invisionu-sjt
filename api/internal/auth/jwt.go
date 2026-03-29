@@ -7,7 +7,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/invisionu/sjt-api/internal/model"
+	"invisionu-sjt/api/internal/model"
 )
 
 type Claims struct {

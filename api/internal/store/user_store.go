@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	"github.com/invisionu/sjt-api/internal/model"
+	"invisionu-sjt/api/internal/model"
 )
 
 type UserStore struct {

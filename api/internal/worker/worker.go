@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/invisionu/sjt-api/internal/ai"
-	"github.com/invisionu/sjt-api/internal/distance"
-	"github.com/invisionu/sjt-api/internal/model"
-	"github.com/invisionu/sjt-api/internal/store"
+	"invisionu-sjt/api/internal/ai"
+	"invisionu-sjt/api/internal/distance"
+	"invisionu-sjt/api/internal/model"
+	"invisionu-sjt/api/internal/store"
 	"github.com/redis/go-redis/v9"
 )
 

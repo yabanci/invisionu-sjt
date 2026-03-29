@@ -1,4 +1,4 @@
-module github.com/invisionu/sjt-bot
+module invisionu-sjt/bot
 
 go 1.21
 

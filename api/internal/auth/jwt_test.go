@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/invisionu/sjt-api/internal/model"
+	"invisionu-sjt/api/internal/model"
 )
 
 const testSecret = "test-secret-32-chars-minimum-ok12"

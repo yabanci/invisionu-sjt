@@ -1,4 +1,4 @@
-module github.com/invisionu/sjt-api
+module invisionu-sjt/api
 
 go 1.25.0
 

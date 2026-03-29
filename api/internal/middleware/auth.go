@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/invisionu/sjt-api/internal/auth"
-	"github.com/invisionu/sjt-api/internal/model"
+	"invisionu-sjt/api/internal/auth"
+	"invisionu-sjt/api/internal/model"
 )
 
 type contextKey string

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/invisionu/sjt-api/internal/auth"
-	"github.com/invisionu/sjt-api/internal/config"
-	"github.com/invisionu/sjt-api/internal/model"
-	"github.com/invisionu/sjt-api/internal/store"
+	"invisionu-sjt/api/internal/auth"
+	"invisionu-sjt/api/internal/config"
+	"invisionu-sjt/api/internal/model"
+	"invisionu-sjt/api/internal/store"
 	"golang.org/x/crypto/bcrypt"
 )
 

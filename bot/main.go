@@ -9,9 +9,9 @@ import (
 
 	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
 	"github.com/joho/godotenv"
-	"github.com/invisionu/sjt-bot/internal/client"
-	"github.com/invisionu/sjt-bot/internal/handler"
-	"github.com/invisionu/sjt-bot/internal/state"
+	"invisionu-sjt/bot/internal/client"
+	"invisionu-sjt/bot/internal/handler"
+	"invisionu-sjt/bot/internal/state"
 	"github.com/redis/go-redis/v9"
 )
 

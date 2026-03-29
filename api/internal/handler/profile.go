@@ -3,8 +3,8 @@ package handler
 import (
 	"net/http"
 
-	"github.com/invisionu/sjt-api/internal/distance"
-	"github.com/invisionu/sjt-api/internal/store"
+	"invisionu-sjt/api/internal/distance"
+	"invisionu-sjt/api/internal/store"
 )
 
 type ProfileHandler struct {
