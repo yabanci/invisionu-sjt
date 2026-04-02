@@ -23,12 +23,15 @@ import (
 
 	"invisionu-sjt/api/internal/config"
 	"invisionu-sjt/api/internal/db"
+	"invisionu-sjt/api/internal/distance"
 	"invisionu-sjt/api/internal/handler"
 	apimiddleware "invisionu-sjt/api/internal/middleware"
 	"invisionu-sjt/api/internal/model"
 	rdb "invisionu-sjt/api/internal/redis"
 	"invisionu-sjt/api/internal/store"
 	"invisionu-sjt/api/internal/worker"
+
+	"github.com/redis/go-redis/v9"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -46,6 +49,10 @@ func main() {
 			return
 		case "seed":
 			runSeed()
+			return
+		case "demo":
+			runSeed()
+			runDemo()
 			return
 		}
 	}
@@ -486,4 +493,178 @@ func fallbackQuestions() []byte {
 	}
 	b, _ := json.Marshal(questions)
 	return b
+}
+
+func runDemo() {
+	cfg, _ := config.Load()
+	database, err := db.Connect(cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("demo: db: %v", err)
+	}
+	defer database.Close()
+
+	redisClient, err := rdb.Connect(cfg.RedisURL)
+	if err != nil {
+		log.Fatalf("demo: redis: %v", err)
+	}
+
+	ctx := context.Background()
+
+	// Demo candidates with different backgrounds
+	type demoCandidate struct {
+		Email, Password, Name       string
+		School, City, HomeLanguage  string
+	}
+	candidates := []demoCandidate{
+		{"aisha@example.com", "demo12345", "Aisha Nurlanova", "NIS Almaty", "Almaty", "trilingual"},
+		{"daulet@example.com", "demo12345", "Daulet Serikbayev", "СОШ №45", "Karaganda", "bilingual"},
+		{"madina@example.com", "demo12345", "Madina Akhmetova", "Сельская школа №3", "Аул Карой", "kazakh_only"},
+	}
+
+	essayResponses := [][]string{
+		{
+			"When I was in 10th grade, I noticed that students from lower-income families were consistently excluded from the school's olympiad preparation program because it required expensive textbooks. I organized a book-sharing initiative and convinced three teachers to provide free after-school sessions. It wasn't perfect — I should have involved the administration earlier — but 12 students who otherwise couldn't afford it participated that year.",
+			"My biggest failure was leading a volunteer project that completely fell apart. I tried to organize a city-wide cleanup campaign but didn't delegate properly — I burned out and the team lost motivation. I learned that leadership isn't about doing everything yourself. Now I always start by mapping who can own which piece before committing to a timeline.",
+			"In my village, there's no youth center or library. I partnered with a local business to convert an unused storage room into a small study space with donated books and one computer with internet. It took 6 months of negotiation and fundraising. The biggest challenge was convincing skeptical adults that teenagers actually wanted a quiet place to study.",
+			"In a group project for our biology class, one member — Arman — kept missing meetings and submitting late work. Instead of complaining to the teacher, I had a private conversation with him and discovered he was working evenings to help his family. We restructured the workload so his tasks could be done asynchronously. He ended up contributing some of the best research in our project.",
+			"I noticed our school had no recycling system despite producing massive paper waste. Without asking permission first, I placed collection boxes in every classroom and arranged weekly pickups with a local recycling company. The administration was initially annoyed I hadn't gone through official channels, but when they saw it was working, they made it an official program.",
+		},
+		{
+			"I think unfairness is bad and people should be treated equally. Once I saw someone being bullied and I told the teacher about it. The teacher handled the situation. I believe we should all stand up for what is right.",
+			"I failed a math exam once. It was difficult. I studied harder next time and passed. I learned that hard work pays off and you should never give up on your goals.",
+			"I helped organize a charity event at my school. We collected donations for orphanages. Many students participated and we raised a good amount of money. It was a positive experience for everyone involved.",
+			"I worked with a classmate who was very different from me on a project. It was challenging at first but we found a way to work together. Communication was key to our success.",
+			"In our school, the cafeteria food quality was declining. I wrote a formal complaint letter to the school principal outlining specific issues. After two weeks, the administration held a meeting with the catering company and improvements were made.",
+		},
+		{
+			"In my аул, girls are often told that higher education is unnecessary because they will marry and stay home. When my older cousin was pressured to drop out after 9th grade, I spoke with her parents — my aunt and uncle — for three hours, showing them salary statistics and stories of successful Kazakh women with degrees. My aunt cried. My cousin is now in her second year at Nazarbayev University. I should have also spoken with the village elders who reinforce these norms, not just the immediate family.",
+			"I tried to start an English-speaking club in our village school. I printed materials, prepared lessons, and advertised for weeks. Three people came to the first meeting, one to the second, zero to the third. I was devastated. I realized I had designed the club for students like me who already valued English, not for students who didn't see its relevance. When I relaunched it as a 'movie club' where we watched films with subtitles and discussed them, attendance grew to 15 regulars.",
+			"Our village has one ambulance that serves 4,000 people across 30km. Response times average 40 minutes. I mapped every household's GPS coordinates and created a simple spreadsheet showing optimal pickup routes, cutting average time to 25 minutes. I presented this to the district health office. The hardest part was collecting data door-to-door in winter, on foot, because we don't have public transport.",
+			"My lab partner Zhanar and I disagreed fundamentally on our biology research approach. She wanted a theoretical analysis; I wanted fieldwork. Instead of compromising with a weak hybrid, I proposed we each do our preferred method on the same question and compare results. The teacher gave us extra credit for the dual methodology. Zhanar's theoretical framework actually explained patterns I found in the field data that I couldn't interpret alone.",
+			"There is no computer science education in our school — the 'informatics' teacher teaches basic Word and Excel. I taught myself Python from YouTube on a borrowed phone with unstable mobile internet. Then I started teaching 5 younger students. One of them, Askar, age 14, has now built a Telegram bot that helps farmers in our district check weather forecasts in Kazakh. I didn't create that — I just opened a door.",
+		},
+	}
+
+	// Load questions
+	rows, err := database.QueryContext(ctx, `SELECT id FROM questions WHERE active = TRUE ORDER BY number`)
+	if err != nil {
+		log.Fatalf("demo: load questions: %v", err)
+	}
+	var questionIDs []uuid.UUID
+	for rows.Next() {
+		var id uuid.UUID
+		rows.Scan(&id)
+		questionIDs = append(questionIDs, id)
+	}
+	rows.Close()
+
+	// Load essay questions
+	erows, err := database.QueryContext(ctx, `SELECT id FROM essay_questions WHERE active = TRUE ORDER BY number`)
+	if err != nil {
+		log.Fatalf("demo: load essay questions: %v", err)
+	}
+	var essayQuestionIDs []uuid.UUID
+	for erows.Next() {
+		var id uuid.UUID
+		erows.Scan(&id)
+		essayQuestionIDs = append(essayQuestionIDs, id)
+	}
+	erows.Close()
+
+	if len(questionIDs) == 0 {
+		log.Fatal("demo: no questions found — run seed first")
+	}
+
+	// Ranking patterns: good, mediocre, excellent
+	rankingPatterns := []map[string]int{
+		{"A": 1, "B": 2, "C": 3, "D": 4}, // good
+		{"A": 2, "B": 1, "C": 3, "D": 4}, // mediocre
+		{"A": 1, "B": 2, "C": 4, "D": 3}, // excellent
+	}
+
+	for i, c := range candidates {
+		log.Printf("demo: creating candidate %s...", c.Name)
+
+		// Create user
+		hash, _ := bcrypt.GenerateFromPassword([]byte(c.Password), bcrypt.DefaultCost)
+		var userID uuid.UUID
+		err := database.QueryRowContext(ctx,
+			`INSERT INTO users (email, password, role, locale, name) VALUES ($1, $2, 'candidate', 'en', $3)
+			 ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name RETURNING id`,
+			c.Email, string(hash), c.Name,
+		).Scan(&userID)
+		if err != nil {
+			log.Printf("demo: create user %s: %v", c.Email, err)
+			continue
+		}
+
+		// Save profile
+		database.ExecContext(ctx,
+			`UPDATE users SET school_name=$2, city=$3, home_language=$4, profile_completed=TRUE WHERE id=$1`,
+			userID, c.School, c.City, c.HomeLanguage)
+
+		// Calculate and save friction
+		profile := distance.Calculate(distance.Profile{SchoolName: c.School, City: c.City})
+		database.ExecContext(ctx,
+			`UPDATE users SET school_type=$2, region_type=$3, friction_score=$4 WHERE id=$1`,
+			userID, profile.SchoolType, profile.RegionType, profile.Score)
+
+		// Create attempt
+		var attemptID uuid.UUID
+		err = database.QueryRowContext(ctx,
+			`INSERT INTO attempts (user_id, channel, locale, started_at, completed_at) VALUES ($1, 'web', 'en', NOW(), NOW()) RETURNING id`,
+			userID,
+		).Scan(&attemptID)
+		if err != nil {
+			log.Printf("demo: create attempt: %v", err)
+			continue
+		}
+
+		// Insert answers with ranking pattern
+		pattern := rankingPatterns[i%len(rankingPatterns)]
+		for _, qID := range questionIDs {
+			rankJSON, _ := json.Marshal(pattern)
+			database.ExecContext(ctx,
+				`INSERT INTO answers (attempt_id, question_id, rankings) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`,
+				attemptID, qID, rankJSON)
+		}
+
+		// Insert essay answers
+		for j, eqID := range essayQuestionIDs {
+			if j < len(essayResponses[i]) {
+				database.ExecContext(ctx,
+					`INSERT INTO essay_answers (attempt_id, essay_question_id, response) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`,
+					attemptID, eqID, essayResponses[i][j])
+			}
+		}
+
+		// Create analysis and enqueue for AI scoring
+		database.ExecContext(ctx,
+			`INSERT INTO analyses (attempt_id, status) VALUES ($1, 'pending') ON CONFLICT (attempt_id) DO NOTHING`,
+			attemptID)
+
+		redisClient.XAdd(ctx, &redis.XAddArgs{
+			Stream: "analysis:queue",
+			Values: map[string]interface{}{"attempt_id": attemptID.String()},
+		})
+
+		log.Printf("demo: candidate %s created (attempt %s), queued for AI scoring", c.Name, attemptID)
+	}
+
+	// Also create a committee user so you can view the dashboard
+	hash, _ := bcrypt.GenerateFromPassword([]byte("committee123"), bcrypt.DefaultCost)
+	database.ExecContext(ctx,
+		`INSERT INTO users (email, password, role, locale, name) VALUES ('committee@invisionu.kz', $1, 'committee', 'en', 'Committee Member')
+		 ON CONFLICT (email) DO NOTHING`, string(hash))
+	log.Println("demo: committee user created — committee@invisionu.kz / committee123")
+
+	log.Println("demo: all candidates queued for scoring. Start the API server to process them.")
+	log.Println("")
+	log.Println("=== LOGIN CREDENTIALS ===")
+	log.Println("Admin:     admin@invisionu.kz / admin123")
+	log.Println("Committee: committee@invisionu.kz / committee123")
+	log.Println("Candidate: aisha@example.com / demo12345")
+	log.Println("Candidate: daulet@example.com / demo12345")
+	log.Println("Candidate: madina@example.com / demo12345")
+	log.Println("=========================")
 }
