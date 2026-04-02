@@ -40,7 +40,7 @@ func (h *AttemptsHandler) Create(w http.ResponseWriter, r *http.Request) {
 		req.Channel = "web"
 	}
 	if req.Locale == "" {
-		req.Locale = "ru"
+		req.Locale = "en"
 	}
 
 	var uid *uuid.UUID

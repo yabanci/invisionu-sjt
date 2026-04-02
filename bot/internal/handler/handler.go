@@ -97,12 +97,12 @@ func (h *Handler) sendLanguageKeyboard(chatID int64, locale string) {
 	msg.ReplyMarkup = tgbotapi.InlineKeyboardMarkup{
 		InlineKeyboard: [][]tgbotapi.InlineKeyboardButton{
 			{
-				tgbotapi.NewInlineKeyboardButtonData("Казахский", "lang:kazakh_only"),
-				tgbotapi.NewInlineKeyboardButtonData("Русский", "lang:russian_only"),
+				tgbotapi.NewInlineKeyboardButtonData("Kazakh only", "lang:kazakh_only"),
+				tgbotapi.NewInlineKeyboardButtonData("Russian only", "lang:russian_only"),
 			},
 			{
-				tgbotapi.NewInlineKeyboardButtonData("Каз + Рус", "lang:bilingual"),
-				tgbotapi.NewInlineKeyboardButtonData("Каз + Рус + Англ", "lang:trilingual"),
+				tgbotapi.NewInlineKeyboardButtonData("Bilingual", "lang:bilingual"),
+				tgbotapi.NewInlineKeyboardButtonData("Trilingual", "lang:trilingual"),
 			},
 		},
 	}
@@ -129,7 +129,7 @@ func (h *Handler) finishProfileAndStartTest(ctx context.Context, chatID int64, s
 
 	questions, err := h.api.GetQuestions(st.Token)
 	if err != nil || len(questions) == 0 {
-		h.sendMessage(chatID, "Не удалось загрузить вопросы. Попробуй /start.")
+		h.sendMessage(chatID, "Failed to load questions. Try /start.")
 		return
 	}
 
@@ -148,38 +148,38 @@ func (h *Handler) finishProfileAndStartTest(ctx context.Context, chatID int64, s
 func (h *Handler) handlePause(ctx context.Context, chatID, telegramID int64) {
 	st, _ := h.states.Get(ctx, telegramID)
 	if st == nil || st.Status != state.StatusInProgress {
-		h.sendMessage(chatID, "Нет активного теста для паузы.")
+		h.sendMessage(chatID, "No active test to pause.")
 		return
 	}
 	st.Status = state.StatusPaused
 	_ = h.states.Save(ctx, st)
-	h.sendMessage(chatID, "⏸ Тест поставлен на паузу. Используй /resume для продолжения.")
+	h.sendMessage(chatID, "⏸ Test paused. Use /resume to continue.")
 }
 
 func (h *Handler) handleResume(ctx context.Context, chatID, telegramID int64) {
 	st, _ := h.states.Get(ctx, telegramID)
 	if st == nil {
-		h.sendMessage(chatID, "Нет сохранённого теста. Используй /start.")
+		h.sendMessage(chatID, "No saved test. Use /start.")
 		return
 	}
 	if st.Status != state.StatusPaused {
-		h.sendMessage(chatID, "Тест не на паузе.")
+		h.sendMessage(chatID, "Test is not paused.")
 		return
 	}
 	st.Status = state.StatusInProgress
 	_ = h.states.Save(ctx, st)
-	h.sendMessage(chatID, fmt.Sprintf("▶️ Продолжаем с вопроса %d/%d", st.CurrentQ+1, st.TotalQ))
+	h.sendMessage(chatID, fmt.Sprintf("▶️ Resuming from question %d/%d", st.CurrentQ+1, st.TotalQ))
 }
 
 func (h *Handler) handleCancel(ctx context.Context, chatID, telegramID int64) {
 	_ = h.states.Delete(ctx, telegramID)
-	h.sendMessage(chatID, "Тест отменён. Твои ответы сохранены. Начни заново с /start.")
+	h.sendMessage(chatID, "Test cancelled. Your answers were saved. Start again with /start.")
 }
 
 func (h *Handler) handleText(ctx context.Context, chatID, telegramID int64, text string) {
 	st, _ := h.states.Get(ctx, telegramID)
 	if st == nil {
-		h.sendMessage(chatID, "Используй кнопки для ответов. Команды: /start /pause /resume /cancel")
+		h.sendMessage(chatID, "Use buttons to answer. Commands: /start /pause /resume /cancel")
 		return
 	}
 
@@ -188,7 +188,12 @@ func (h *Handler) handleText(ctx context.Context, chatID, telegramID int64, text
 		return
 	}
 
-	h.sendMessage(chatID, "Используй кнопки для ответов. Команды: /start /pause /resume /cancel")
+	if st.EssayPhase && st.Status == state.StatusInProgress {
+		h.handleEssayText(ctx, chatID, text, st)
+		return
+	}
+
+	h.sendMessage(chatID, "Use buttons to answer. Commands: /start /pause /resume /cancel")
 }
 
 func (h *Handler) handleProfileText(ctx context.Context, chatID int64, text string, st *state.AttemptState) {
@@ -278,13 +283,14 @@ func (h *Handler) advanceQuestion(ctx context.Context, chatID, telegramID int64,
 	_ = h.states.Save(ctx, st)
 
 	if st.CurrentQ >= st.TotalQ {
-		// All questions answered — complete
-		h.sendMessage(chatID, "✅ Все ответы получены! Анализируем результаты...")
+		// All SJT questions answered — transition to essay phase
+		h.sendMessage(chatID, "✅ All ranking questions done!")
+		h.startEssayPhase(ctx, chatID, st)
 		return
 	}
 
 	// Send next question
-	questions, err := h.api.GetQuestions("")
+	questions, err := h.api.GetQuestions(st.Token)
 	if err != nil || st.CurrentQ >= len(questions) {
 		return
 	}
@@ -295,18 +301,86 @@ func (h *Handler) advanceQuestion(ctx context.Context, chatID, telegramID int64,
 	_ = completedQID
 }
 
+func (h *Handler) startEssayPhase(ctx context.Context, chatID int64, st *state.AttemptState) {
+	essays, err := h.api.GetEssayQuestions(st.Token)
+	if err != nil || len(essays) == 0 {
+		// No essay questions — complete immediately
+		h.completeAttempt(ctx, chatID, st)
+		return
+	}
+
+	st.EssayPhase = true
+	st.CurrentEssay = 0
+	st.TotalEssays = len(essays)
+	st.EssayAnswers = make(map[string]string)
+	_ = h.states.Save(ctx, st)
+
+	h.sendMessage(chatID, fmt.Sprintf("📝 Now, %d essay questions. Type your answer as a text message.", len(essays)))
+	h.sendEssayQuestion(chatID, essays[0], 1, len(essays))
+}
+
+func (h *Handler) sendEssayQuestion(chatID int64, eq *client.EssayQuestion, current, total int) {
+	text := fmt.Sprintf("📝 *Essay %d/%d*\n\n%s\n\n_Type your response below:_", current, total, eq.Body)
+	msg := tgbotapi.NewMessage(chatID, text)
+	msg.ParseMode = "Markdown"
+	h.bot.Send(msg) //nolint:errcheck
+}
+
+func (h *Handler) handleEssayText(ctx context.Context, chatID int64, text string, st *state.AttemptState) {
+	essays, err := h.api.GetEssayQuestions(st.Token)
+	if err != nil || st.CurrentEssay >= len(essays) {
+		h.completeAttempt(ctx, chatID, st)
+		return
+	}
+
+	currentEssay := essays[st.CurrentEssay]
+	st.EssayAnswers[currentEssay.ID] = text
+	st.CurrentEssay++
+	_ = h.states.Save(ctx, st)
+
+	if st.CurrentEssay >= st.TotalEssays {
+		// Submit all essays and complete
+		answers := make([]map[string]string, 0, len(st.EssayAnswers))
+		for qID, response := range st.EssayAnswers {
+			answers = append(answers, map[string]string{
+				"essay_question_id": qID,
+				"response":          response,
+			})
+		}
+		if st.Token != "" && st.AttemptID != "" {
+			_ = h.api.SubmitEssays(st.Token, st.AttemptID, answers)
+		}
+		h.completeAttempt(ctx, chatID, st)
+		return
+	}
+
+	nextEssay := essays[st.CurrentEssay]
+	h.sendEssayQuestion(chatID, nextEssay, st.CurrentEssay+1, st.TotalEssays)
+}
+
+func (h *Handler) completeAttempt(ctx context.Context, chatID int64, st *state.AttemptState) {
+	if st.Token != "" && st.AttemptID != "" {
+		if err := h.api.CompleteAttempt(st.Token, st.AttemptID); err != nil {
+			log.Printf("completeAttempt: %v", err)
+		}
+	}
+	st.Status = state.StatusCompleted
+	_ = h.states.Save(ctx, st)
+	h.sendMessage(chatID, "🎉 Test complete! Your answers are being scored. Results will be available to the committee.")
+}
+
 func (h *Handler) sendQuestion(_ context.Context, chatID int64, q *client.Question, current, total int) {
 	var opts []client.Option
 	_ = json.Unmarshal(q.Options, &opts)
 
-	text := fmt.Sprintf("❓ *Вопрос %d/%d* · Измерение %d [%s]\n\n%s",
-		current, total, q.Dimension, q.Technique, q.BodyRu)
+	text := fmt.Sprintf("❓ *Question %d/%d* · Dimension %d [%s]\n\n%s",
+		current, total, q.Dimension, q.Technique, q.Body)
 
-	if q.ContextRu != nil {
-		text += "\n\n_" + *q.ContextRu + "_"
+	if q.Context != nil {
+		text += "\n\n_" + *q.Context + "_"
 	}
 
-	text += "\n\nОцени каждый вариант (1=Most Me, 4=Least Me):"
+	text += "\n\nRate each option (1=Most Me, 4=Least Me):"
 
 	// Build inline keyboard: one row per option, 4 rank buttons
 	keyboard := make([][]tgbotapi.InlineKeyboardButton, 0, len(opts)*2)
@@ -316,7 +390,7 @@ func (h *Handler) sendQuestion(_ context.Context, chatID int64, q *client.Questi
 		// Option label row
 		keyboard = append(keyboard, tgbotapi.NewInlineKeyboardRow(
 			tgbotapi.NewInlineKeyboardButtonData(
-				fmt.Sprintf("%s. %s", opt.Label, opt.TextRu), "noop",
+				fmt.Sprintf("%s. %s", opt.Label, opt.Text), "noop",
 			),
 		))
 		// Rank buttons row
@@ -348,60 +422,26 @@ func (h *Handler) sendMessage(chatID int64, text string) {
 	h.bot.Send(msg) //nolint:errcheck
 }
 
-func detectLocale(langCode string) string {
-	switch {
-	case strings.HasPrefix(langCode, "ru"):
-		return "ru"
-	case strings.HasPrefix(langCode, "kk"):
-		return "kk"
-	default:
-		return "ru"
-	}
+func detectLocale(_ string) string {
+	return "en"
 }
 
-func welcomeText(locale string) string {
-	switch locale {
-	case "en":
-		return "👋 Welcome to inVision U SJT!\n\nBefore the test, we'll ask a few background questions."
-	case "kk":
-		return "👋 inVision U SJT-ке қош келдіңіз!\n\nТесттен бұрын бірнеше сұрақ қоямыз."
-	default:
-		return "👋 Добро пожаловать в inVision U SJT!\n\nПрежде чем начать тест, расскажи немного о себе."
-	}
+func welcomeText(_ string) string {
+	return "👋 Welcome to inVision U SJT!\n\nBefore the test, we'll ask a few background questions."
 }
 
-func profileSchoolText(locale string) string {
-	switch locale {
-	case "kk":
-		return "Мектебіңнің атауы қандай?"
-	default:
-		return "Как называется твоя школа?"
-	}
+func profileSchoolText(_ string) string {
+	return "What is the name of your school?"
 }
 
-func profileCityText(locale string) string {
-	switch locale {
-	case "kk":
-		return "Қай қалада немесе ауылда тұрасың?"
-	default:
-		return "В каком городе или посёлке ты живёшь?"
-	}
+func profileCityText(_ string) string {
+	return "What city or town do you live in?"
 }
 
-func profileLanguageText(locale string) string {
-	switch locale {
-	case "kk":
-		return "Үйде қандай тілде сөйлейсіңдер?"
-	default:
-		return "На каком языке вы разговариваете дома?"
-	}
+func profileLanguageText(_ string) string {
+	return "What language do you speak at home?"
 }
 
-func startTestText(locale string) string {
-	switch locale {
-	case "kk":
-		return "Отлично! Тестті бастаймыз. Әр нұсқаны 1-4 бойынша бағалаңыз."
-	default:
-		return "Отлично! Теперь начнём тест.\n\nОцени каждый вариант от 1 (Это я) до 4 (Это не я)."
-	}
+func startTestText(_ string) string {
+	return "Great! Let's start the test.\n\nRate each option from 1 (Most Me) to 4 (Least Me)."
 }

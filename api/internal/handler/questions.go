@@ -20,7 +20,8 @@ func NewQuestionsHandler(questions *store.QuestionStore) *QuestionsHandler {
 func (h *QuestionsHandler) List(w http.ResponseWriter, r *http.Request) {
 	questions, err := h.questions.List(r.Context())
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "failed to fetch questions", "INTERNAL")
+		logError(r, "Questions.List", err)
+		writeError(w, http.StatusInternalServerError, "failed to fetch questions — check that migrations and seed have been run", "INTERNAL")
 		return
 	}
 	if questions == nil {

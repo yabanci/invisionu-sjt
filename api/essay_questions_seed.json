@@ -1,0 +1,27 @@
+[
+  {
+    "number": 1,
+    "body": "Describe a time when you witnessed or experienced an unfair situation. What did you do, and what would you do differently today?",
+    "dimension": 1
+  },
+  {
+    "number": 2,
+    "body": "Tell us about a significant failure or setback you have faced. What did you learn from it, and how did it change your approach?",
+    "dimension": 2
+  },
+  {
+    "number": 3,
+    "body": "Describe a project or initiative where you made a meaningful impact on your community. What challenges did you face and how did you overcome them?",
+    "dimension": 3
+  },
+  {
+    "number": 4,
+    "body": "Think of a time when you had to work with someone whose views or working style were very different from yours. How did you navigate the situation?",
+    "dimension": 4
+  },
+  {
+    "number": 5,
+    "body": "Describe a situation where you identified a problem that no one else was addressing. What steps did you take, and what was the outcome?",
+    "dimension": 5
+  }
+]

@@ -5,13 +5,14 @@ import (
 	"strings"
 )
 
-var allowedOrigins = []string{
-	"http://localhost:3000",
-	"http://localhost:8080",
+var corsOrigins []string
+
+func SetCORSOrigins(origins []string) {
+	corsOrigins = origins
 }
 
 func isAllowedOrigin(origin string) bool {
-	for _, o := range allowedOrigins {
+	for _, o := range corsOrigins {
 		if strings.EqualFold(o, origin) {
 			return true
 		}

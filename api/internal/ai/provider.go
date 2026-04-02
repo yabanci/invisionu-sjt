@@ -16,7 +16,7 @@ type Provider interface {
 // New returns the Provider for the given providerName.
 // Supported values: "anthropic", "openai".
 // model may be empty — each provider falls back to a sensible default.
-func New(providerName, apiKey, model string) (Provider, error) {
+func New(providerName, apiKey, model, baseURL string) (Provider, error) {
 	httpClient := &http.Client{Timeout: 60 * time.Second}
 
 	switch providerName {
@@ -26,13 +26,29 @@ func New(providerName, apiKey, model string) (Provider, error) {
 			m = "claude-sonnet-4-5"
 		}
 		return &anthropicProvider{apiKey: apiKey, model: m, http: httpClient}, nil
-	case "openai":
+	case "openai", "groq", "gemini":
 		m := model
-		if m == "" {
+		u := baseURL
+		switch {
+		case providerName == "groq" && m == "":
+			m = "llama-3.3-70b-versatile"
+		case providerName == "gemini" && m == "":
+			m = "gemini-2.0-flash"
+		case m == "":
 			m = "gpt-4o"
 		}
-		return &openaiProvider{apiKey: apiKey, model: m, http: httpClient}, nil
+		if u == "" {
+			switch providerName {
+			case "groq":
+				u = "https://api.groq.com/openai/v1"
+			case "gemini":
+				u = "https://generativelanguage.googleapis.com/v1beta/openai"
+			default:
+				u = "https://api.openai.com/v1"
+			}
+		}
+		return &openaiProvider{apiKey: apiKey, model: m, baseURL: u, http: httpClient}, nil
 	default:
-		return nil, fmt.Errorf("ai.New: unknown provider %q (supported: anthropic, openai)", providerName)
+		return nil, fmt.Errorf("ai.New: unknown provider %q (supported: anthropic, openai, groq, gemini)", providerName)
 	}
 }

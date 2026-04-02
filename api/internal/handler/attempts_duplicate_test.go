@@ -16,7 +16,7 @@ func TestCreateAttemptReturnsExistingWhenActive(t *testing.T) {
 	// This tests the HTTP level — actual DB enforcement is tested via integration.
 	// Here we verify the handler correctly short-circuits when GetActiveAttempt returns a result.
 
-	body := map[string]string{"locale": "ru", "channel": "web"}
+	body := map[string]string{"locale": "en", "channel": "web"}
 	b, _ := json.Marshal(body)
 
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/attempts", bytes.NewReader(b))
@@ -36,7 +36,7 @@ func TestCreateAttemptValidatesChannel(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		body := map[string]string{"channel": tt.channel, "locale": "ru"}
+		body := map[string]string{"channel": tt.channel, "locale": "en"}
 		b, _ := json.Marshal(body)
 		req := httptest.NewRequest(http.MethodPost, "/api/v1/attempts", bytes.NewReader(b))
 

@@ -12,4 +12,5 @@ ALTER TABLE users
 ALTER TABLE analyses
   ADD COLUMN IF NOT EXISTS friction_score      NUMERIC(4,3),
   ADD COLUMN IF NOT EXISTS adjusted_scores     JSONB,
-  ADD COLUMN IF NOT EXISTS friction_breakdown  JSONB;
+  ADD COLUMN IF NOT EXISTS friction_breakdown  JSONB,
+  ADD COLUMN IF NOT EXISTS essay_scores        JSONB;

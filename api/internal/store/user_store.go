@@ -20,7 +20,7 @@ func NewUserStore(db *sql.DB) *UserStore {
 func (s *UserStore) Create(ctx context.Context, email, password string, role model.Role) (*model.User, error) {
 	u := &model.User{}
 	err := s.db.QueryRowContext(ctx,
-		`INSERT INTO users (email, password, role, locale) VALUES ($1, $2, $3, 'ru')
+		`INSERT INTO users (email, password, role, locale) VALUES ($1, $2, $3, 'en')
 		 RETURNING id, email, role, locale, created_at`,
 		email, password, role,
 	).Scan(&u.ID, &u.Email, &u.Role, &u.Locale, &u.CreatedAt)

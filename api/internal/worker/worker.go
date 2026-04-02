@@ -27,11 +27,12 @@ type Worker struct {
 	analysis  *store.AnalysisStore
 	questions *store.QuestionStore
 	users     *store.UserStore
+	essays    *store.EssayStore
 	scoring   *scoringEngine
 }
 
-func New(rdb *redis.Client, attempts *store.AttemptStore, analysis *store.AnalysisStore, questions *store.QuestionStore, users *store.UserStore, aiProvider, aiAPIKey, aiModel string) (*Worker, error) {
-	provider, err := ai.New(aiProvider, aiAPIKey, aiModel)
+func New(rdb *redis.Client, attempts *store.AttemptStore, analysis *store.AnalysisStore, questions *store.QuestionStore, users *store.UserStore, essays *store.EssayStore, aiProvider, aiAPIKey, aiModel, aiBaseURL string) (*Worker, error) {
+	provider, err := ai.New(aiProvider, aiAPIKey, aiModel, aiBaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("worker.New: %w", err)
 	}
@@ -41,6 +42,7 @@ func New(rdb *redis.Client, attempts *store.AttemptStore, analysis *store.Analys
 		analysis:  analysis,
 		questions: questions,
 		users:     users,
+		essays:    essays,
 		scoring:   newScoringEngine(provider),
 	}, nil
 }
@@ -180,9 +182,60 @@ func (w *Worker) runAnalysis(ctx context.Context, attemptID uuid.UUID) error {
 	}
 
 	w.applyFrictionAdjustment(ctx, attemptID, result.Scores)
+	w.scoreEssays(ctx, attemptID)
 
 	log.Printf("worker: analysis done for %s (%d tokens)", attemptID, totalTokens)
 	return nil
+}
+
+func (w *Worker) scoreEssays(ctx context.Context, attemptID uuid.UUID) {
+	essayAnswers, err := w.essays.GetAnswers(ctx, attemptID)
+	if err != nil {
+		log.Printf("scoreEssays: get answers: %v", err)
+		return
+	}
+	if len(essayAnswers) == 0 {
+		return
+	}
+
+	essayQuestions, err := w.essays.ListQuestions(ctx)
+	if err != nil {
+		log.Printf("scoreEssays: list questions: %v", err)
+		return
+	}
+	eqByID := make(map[uuid.UUID]*model.EssayQuestion, len(essayQuestions))
+	for _, eq := range essayQuestions {
+		eqByID[eq.ID] = eq
+	}
+
+	var forScoring []*essayForScoring
+	for _, ea := range essayAnswers {
+		eq, ok := eqByID[ea.EssayQuestionID]
+		if !ok {
+			continue
+		}
+		forScoring = append(forScoring, &essayForScoring{
+			QuestionID:   ea.EssayQuestionID.String(),
+			QuestionBody: eq.Body,
+			Response:     ea.Response,
+		})
+	}
+
+	essayResult, _, _, err := w.scoring.pass3EssayScoring(forScoring)
+	if err != nil {
+		log.Printf("scoreEssays: pass3 failed (non-fatal): %v", err)
+		return
+	}
+
+	essayJSON, err := json.Marshal(essayResult)
+	if err != nil {
+		log.Printf("scoreEssays: marshal: %v", err)
+		return
+	}
+
+	if err := w.analysis.SaveEssayScores(ctx, attemptID, essayJSON); err != nil {
+		log.Printf("scoreEssays: save: %v", err)
+	}
 }
 
 func (w *Worker) applyFrictionAdjustment(ctx context.Context, attemptID uuid.UUID, rawScores map[string]int) {
@@ -198,21 +251,16 @@ func (w *Worker) applyFrictionAdjustment(ctx context.Context, attemptID uuid.UUI
 
 	schoolName := ""
 	city := ""
-	homeLanguage := ""
 	if user.SchoolName != nil {
 		schoolName = *user.SchoolName
 	}
 	if user.City != nil {
 		city = *user.City
 	}
-	if user.HomeLanguage != nil {
-		homeLanguage = *user.HomeLanguage
-	}
 
 	frictionResult := distance.Calculate(distance.Profile{
-		SchoolName:   schoolName,
-		City:         city,
-		HomeLanguage: homeLanguage,
+		SchoolName: schoolName,
+		City:       city,
 	})
 
 	adjusted := distance.AdjustScores(rawScores, *user.FrictionScore)

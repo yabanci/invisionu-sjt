@@ -37,9 +37,8 @@ func (h *ProfileHandler) PostProfile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	result := distance.Calculate(distance.Profile{
-		SchoolName:   req.SchoolName,
-		City:         req.City,
-		HomeLanguage: req.HomeLanguage,
+		SchoolName: req.SchoolName,
+		City:       req.City,
 	})
 
 	if err := h.users.SaveProfile(

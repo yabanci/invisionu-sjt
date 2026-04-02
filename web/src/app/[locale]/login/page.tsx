@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { login, register } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
@@ -8,8 +8,6 @@ import { useAuthStore } from '@/store/auth';
 export default function LoginPage() {
   const t = useTranslations('login');
   const router = useRouter();
-  const params = useParams();
-  const locale = (params?.locale as string) ?? 'ru';
   const setAuth = useAuthStore((s) => s.setAuth);
 
   const [tab, setTab] = useState<'login' | 'register'>('login');
@@ -29,10 +27,10 @@ export default function LoginPage() {
           ? await login(email, password)
           : await register(email, password, name);
       setAuth(res.user, res.access_token);
-      router.push(`/${locale}/test`);
+      router.push('/test');
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : 'Unknown error';
+      const axiosErr = err as { response?: { data?: { error?: string } } };
+      const msg = axiosErr?.response?.data?.error ?? (err instanceof Error ? err.message : 'Unknown error');
       setError(msg);
     } finally {
       setLoading(false);
@@ -66,7 +64,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {tab === 'register' && (
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Имя / Name</label>
+                <label className="block text-sm text-gray-400 mb-1">Name</label>
                 <input
                   type="text"
                   value={name}

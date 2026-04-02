@@ -89,13 +89,13 @@ func TestCreateAttemptDefaults(t *testing.T) {
 		decoded.Channel = "web"
 	}
 	if decoded.Locale == "" {
-		decoded.Locale = "ru"
+		decoded.Locale = "en"
 	}
 
 	if decoded.Channel != "web" {
 		t.Errorf("expected channel 'web', got %q", decoded.Channel)
 	}
-	if decoded.Locale != "ru" {
+	if decoded.Locale != "en" {
 		t.Errorf("expected locale 'ru', got %q", decoded.Locale)
 	}
 }

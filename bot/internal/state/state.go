@@ -49,6 +49,11 @@ type AttemptState struct {
 	ProfileSchool   string      `json:"profile_school,omitempty"`
 	ProfileCity     string      `json:"profile_city,omitempty"`
 	ProfileLanguage string      `json:"profile_language,omitempty"`
+	// Essay phase fields
+	EssayPhase   bool              `json:"essay_phase,omitempty"`
+	CurrentEssay int               `json:"current_essay,omitempty"`
+	TotalEssays  int               `json:"total_essays,omitempty"`
+	EssayAnswers map[string]string `json:"essay_answers,omitempty"`
 }
 
 type Store struct {

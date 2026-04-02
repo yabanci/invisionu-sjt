@@ -4,19 +4,18 @@ import "testing"
 
 func TestCalculate(t *testing.T) {
 	tests := []struct {
-		name            string
-		profile         Profile
-		wantScoreMin    float64
-		wantScoreMax    float64
-		wantSchoolType  string
-		wantRegionType  string
+		name           string
+		profile        Profile
+		wantScoreMin   float64
+		wantScoreMax   float64
+		wantSchoolType string
+		wantRegionType string
 	}{
 		{
 			name: "NIS Almaty student",
 			profile: Profile{
-				SchoolName:   "NIS Almaty",
-				City:         "Almaty",
-				HomeLanguage: "trilingual",
+				SchoolName: "NIS Almaty",
+				City:       "Almaty",
 			},
 			wantScoreMin:   0.0,
 			wantScoreMax:   0.05,
@@ -24,13 +23,12 @@ func TestCalculate(t *testing.T) {
 			wantRegionType: "metro",
 		},
 		{
-			name: "Rural Kazakh-only school",
+			name: "Rural school in unknown village",
 			profile: Profile{
-				SchoolName:   "Сельская школа №3",
-				City:         "Аул Карой",
-				HomeLanguage: "kazakh_only",
+				SchoolName: "Сельская школа №3",
+				City:       "Аул Карой",
 			},
-			wantScoreMin:   0.85,
+			wantScoreMin:   0.80,
 			wantScoreMax:   1.0,
 			wantSchoolType: "rural",
 			wantRegionType: "town",
@@ -38,36 +36,33 @@ func TestCalculate(t *testing.T) {
 		{
 			name: "Standard school in Karaganda",
 			profile: Profile{
-				SchoolName:   "СОШ №45",
-				City:         "karaganda",
-				HomeLanguage: "bilingual",
+				SchoolName: "СОШ №45",
+				City:       "karaganda",
 			},
-			wantScoreMin:   0.3,
-			wantScoreMax:   0.6,
+			wantScoreMin:   0.25,
+			wantScoreMax:   0.55,
 			wantSchoolType: "standard",
 			wantRegionType: "city",
 		},
 		{
 			name: "Unknown city defaults gracefully",
 			profile: Profile{
-				SchoolName:   "Школа №1",
-				City:         "Жанааул",
-				HomeLanguage: "bilingual",
+				SchoolName: "Школа №1",
+				City:       "Жанааул",
 			},
 			wantScoreMin:   0.2,
 			wantScoreMax:   0.7,
 			wantSchoolType: "standard",
-			wantRegionType: "town", // unknown city → town fallback
+			wantRegionType: "town",
 		},
 		{
 			name: "All fields empty — neutral default",
 			profile: Profile{
-				SchoolName:   "",
-				City:         "",
-				HomeLanguage: "",
+				SchoolName: "",
+				City:       "",
 			},
-			wantScoreMin:   0.4,
-			wantScoreMax:   0.6,
+			wantScoreMin:   0.5,
+			wantScoreMax:   0.7,
 			wantSchoolType: "standard",
 			wantRegionType: "town",
 		},

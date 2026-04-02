@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { getStats, getInvites, createInvite, deleteInvite, exportCSV } from '@/lib/api';
@@ -19,8 +19,6 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
 export default function AdminPage() {
   const t = useTranslations('admin');
   const router = useRouter();
-  const params = useParams();
-  const locale = (params?.locale as string) ?? 'ru';
   const { user, _hasHydrated } = useAuthStore();
 
   const [stats, setStats] = useState<Stats | null>(null);
@@ -32,11 +30,11 @@ export default function AdminPage() {
   useEffect(() => {
     if (!_hasHydrated) return;
     if (!user) {
-      router.push(`/${locale}/login`);
+      router.push('/login');
       return;
     }
     if (user.role !== 'admin') {
-      router.push(`/${locale}`);
+      router.push('/');
       return;
     }
 
@@ -47,7 +45,7 @@ export default function AdminPage() {
       setLoading(false);
     }
     load();
-  }, [_hasHydrated, user, locale, router]);
+  }, [_hasHydrated, user, router]);
 
   async function handleCreateInvite() {
     setCreating(true);
@@ -92,7 +90,7 @@ export default function AdminPage() {
     <div className="min-h-screen bg-gray-950 text-white">
       <header className="border-b border-gray-800">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href={`/${locale}`} className="text-xl font-bold text-indigo-400">
+          <Link href="/" className="text-xl font-bold text-indigo-400">
             inVision U
           </Link>
           <span className="text-sm text-gray-400">{t('title')}</span>

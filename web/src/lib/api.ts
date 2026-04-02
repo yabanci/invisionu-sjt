@@ -34,9 +34,7 @@ export interface User {
 
 export interface Option {
   label: string;
-  text_ru: string;
-  text_en: string;
-  text_kk: string;
+  text: string;
 }
 
 export interface Question {
@@ -44,12 +42,8 @@ export interface Question {
   number: number;
   technique: string;
   dimension: number;
-  body_ru: string;
-  body_en: string;
-  body_kk: string;
-  context_ru?: string;
-  context_en?: string;
-  context_kk?: string;
+  body: string;
+  context?: string;
   options: Option[];
 }
 
@@ -87,6 +81,34 @@ export interface Analysis {
   red_flags?: RedFlag[];
   interview_recs?: InterviewRec[];
   consistency_score?: number;
+  essay_scores?: EssayScoreResult;
+}
+
+export interface EssayQuestion {
+  id: string;
+  number: number;
+  body: string;
+  dimension: number;
+}
+
+export interface EssayAnswerInput {
+  essay_question_id: string;
+  response: string;
+}
+
+export interface PerEssayScore {
+  essay_question_id: string;
+  critical_thinking: number;
+  argumentation: number;
+  self_reflection: number;
+  specificity: number;
+  score: number;
+  feedback?: string;
+}
+
+export interface EssayScoreResult {
+  per_essay: PerEssayScore[];
+  overall: number;
 }
 
 export interface CandidateBackground {
@@ -119,9 +141,20 @@ export interface FrictionBreakdown {
   explanation: string;
 }
 
+export interface EssayAnswerResponse {
+  id: string;
+  attempt_id: string;
+  essay_question_id: string;
+  response: string;
+  created_at: string;
+}
+
 export interface CandidateProfile extends Candidate {
   red_flags?: RedFlag[];
   interview_recs?: InterviewRec[];
+  essay_scores?: EssayScoreResult;
+  essay_answers?: EssayAnswerResponse[];
+  essay_questions?: EssayQuestion[];
 }
 
 export interface UserProfile {
@@ -200,6 +233,17 @@ export async function completeAttempt(id: string): Promise<void> {
   await api.post(`/api/v1/attempts/${id}/complete`);
 }
 
+// ---- Essays ----
+
+export async function getEssayQuestions(): Promise<EssayQuestion[]> {
+  const res = await api.get('/api/v1/essays/questions');
+  return res.data as EssayQuestion[];
+}
+
+export async function submitEssays(attemptId: string, answers: EssayAnswerInput[]): Promise<void> {
+  await api.post(`/api/v1/attempts/${attemptId}/essays`, { answers });
+}
+
 // ---- Analysis ----
 
 export async function getAnalysis(attemptId: string): Promise<Analysis> {
@@ -240,6 +284,8 @@ export async function getCandidate(id: string): Promise<CandidateProfile> {
       adjusted_scores?: Record<string, number>;
       friction_breakdown?: FrictionBreakdown;
     }) | null;
+    essay_answers?: EssayAnswerResponse[];
+    essay_questions?: EssayQuestion[];
   };
   const lastAttempt = data.attempts?.[0];
   return {
@@ -253,6 +299,7 @@ export async function getCandidate(id: string): Promise<CandidateProfile> {
     consistency_score: data.analysis?.consistency_score,
     red_flags: data.analysis?.red_flags,
     interview_recs: data.analysis?.interview_recs,
+    essay_scores: (data.analysis as unknown as Record<string, unknown>)?.essay_scores as EssayScoreResult | undefined,
     friction_score: data.analysis?.friction_score ?? data.user.friction_score,
     friction_breakdown: data.analysis?.friction_breakdown,
     school_name: data.user.school_name,
@@ -261,6 +308,8 @@ export async function getCandidate(id: string): Promise<CandidateProfile> {
     home_language: data.user.home_language,
     region_type: data.user.region_type,
     profile_completed: data.user.profile_completed,
+    essay_answers: data.essay_answers,
+    essay_questions: data.essay_questions,
   };
 }
 

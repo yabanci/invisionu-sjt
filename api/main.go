@@ -78,14 +78,20 @@ func main() {
 	analysisStore := store.NewAnalysisStore(database)
 	inviteStore := store.NewInviteStore(database)
 
+	essayStore := store.NewEssayStore(database)
+
 	// Handlers
 	authHandler := handler.NewAuthHandler(userStore, cfg)
 	questionsHandler := handler.NewQuestionsHandler(questionStore)
 	attemptsHandler := handler.NewAttemptsHandler(attemptStore, analysisStore, questionStore, redisClient)
 	analysisHandler := handler.NewAnalysisHandler(analysisStore, attemptStore)
-	candidatesHandler := handler.NewCandidatesHandler(userStore, attemptStore, analysisStore)
+	candidatesHandler := handler.NewCandidatesHandler(userStore, attemptStore, analysisStore, essayStore)
 	adminHandler := handler.NewAdminHandler(inviteStore, userStore, attemptStore, analysisStore, questionStore)
 	profileHandler := handler.NewProfileHandler(userStore)
+	essayHandler := handler.NewEssayHandler(essayStore, attemptStore)
+
+	// Configure CORS from env
+	apimiddleware.SetCORSOrigins(cfg.CORSOrigins)
 
 	// Router
 	r := chi.NewRouter()
@@ -118,8 +124,12 @@ func main() {
 			r.Post("/", attemptsHandler.Create)
 			r.Get("/{id}", attemptsHandler.GetByID)
 			r.Post("/{id}/answers", attemptsHandler.SubmitAnswers)
+			r.Post("/{id}/essays", essayHandler.SubmitEssays)
 			r.Post("/{id}/complete", attemptsHandler.Complete)
 		})
+
+		// Essay questions (authenticated)
+		r.With(authMW).Get("/essays/questions", essayHandler.ListQuestions)
 
 		// Profile (authenticated, candidate)
 		r.With(authMW).Route("/profile", func(r chi.Router) {
@@ -155,7 +165,7 @@ func main() {
 
 	// Start worker
 	workerCtx, workerCancel := context.WithCancel(context.Background())
-	wrk, err := worker.New(redisClient, attemptStore, analysisStore, questionStore, userStore, cfg.AIProvider, cfg.AIAPIKey, cfg.AIModel)
+	wrk, err := worker.New(redisClient, attemptStore, analysisStore, questionStore, userStore, essayStore, cfg.AIProvider, cfg.AIAPIKey, cfg.AIModel, cfg.AIBaseURL)
 	if err != nil {
 		log.Fatalf("worker init: %v", err)
 	}
@@ -330,11 +340,11 @@ func runSeed() {
 	ctx := context.Background()
 
 	// Seed admin user
-	hash, _ := bcrypt.GenerateFromPassword([]byte("admin123"), bcrypt.DefaultCost)
-	adminEmail := "admin@invisionu.kz"
+	hash, _ := bcrypt.GenerateFromPassword([]byte(cfg.AdminPassword), bcrypt.DefaultCost)
+	adminEmail := cfg.AdminEmail
 	var adminID uuid.UUID
 	err = database.QueryRowContext(ctx,
-		`INSERT INTO users (email, password, role, locale, name) VALUES ($1, $2, 'admin', 'ru', 'Admin')
+		`INSERT INTO users (email, password, role, locale, name) VALUES ($1, $2, 'admin', 'en', 'Admin')
 		 ON CONFLICT (email) DO UPDATE SET password = EXCLUDED.password
 		 RETURNING id`,
 		adminEmail, string(hash),
@@ -361,16 +371,12 @@ func runSeed() {
 	}
 
 	type seedQuestion struct {
-		Number    int    `json:"number"`
-		Technique string `json:"technique"`
-		Dimension int    `json:"dimension"`
-		BodyRu    string `json:"body_ru"`
-		BodyEn    string `json:"body_en"`
-		BodyKk    string `json:"body_kk"`
-		ContextRu *string `json:"context_ru"`
-		ContextEn *string `json:"context_en"`
-		ContextKk *string `json:"context_kk"`
-		Options   []map[string]string `json:"options"`
+		Number    int                   `json:"number"`
+		Technique string                `json:"technique"`
+		Dimension int                   `json:"dimension"`
+		Body      string                `json:"body"`
+		Context   *string               `json:"context"`
+		Options   []map[string]string   `json:"options"`
 	}
 
 	var questions []seedQuestion
@@ -382,11 +388,10 @@ func runSeed() {
 	for _, q := range questions {
 		optJSON, _ := json.Marshal(q.Options)
 		_, err := database.ExecContext(ctx,
-			`INSERT INTO questions (number, technique, dimension, body_ru, body_en, body_kk, context_ru, context_en, context_kk, options)
-			 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+			`INSERT INTO questions (number, technique, dimension, body, context, options)
+			 VALUES ($1,$2,$3,$4,$5,$6)
 			 ON CONFLICT DO NOTHING`,
-			q.Number, q.Technique, q.Dimension, q.BodyRu, q.BodyEn, q.BodyKk,
-			q.ContextRu, q.ContextEn, q.ContextKk, optJSON,
+			q.Number, q.Technique, q.Dimension, q.Body, q.Context, optJSON,
 		)
 		if err != nil {
 			log.Printf("seed: insert q%d: %v", q.Number, err)
@@ -395,6 +400,44 @@ func runSeed() {
 		}
 	}
 	log.Printf("seed: inserted %d questions", inserted)
+
+	// Seed essay questions
+	essaySeedFile := filepath.Join(filepath.Dir(os.Args[0]), "..", "essay_questions_seed.json")
+	if _, err := os.Stat(essaySeedFile); err != nil {
+		essaySeedFile = "essay_questions_seed.json"
+	}
+	if _, err := os.Stat(essaySeedFile); err != nil {
+		essaySeedFile = "/app/essay_questions_seed.json"
+	}
+
+	essayContent, err := os.ReadFile(essaySeedFile)
+	if err != nil {
+		log.Printf("seed: essay_questions_seed.json not found (%v), skipping", err)
+	} else {
+		type seedEssay struct {
+			Number    int    `json:"number"`
+			Body      string `json:"body"`
+			Dimension int    `json:"dimension"`
+		}
+		var essayQuestions []seedEssay
+		if err := json.Unmarshal(essayContent, &essayQuestions); err != nil {
+			log.Printf("seed: parse essay questions: %v", err)
+		} else {
+			essayInserted := 0
+			for _, eq := range essayQuestions {
+				_, err := database.ExecContext(ctx,
+					`INSERT INTO essay_questions (number, body, dimension)
+					 VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+					eq.Number, eq.Body, eq.Dimension)
+				if err != nil {
+					log.Printf("seed: insert essay q%d: %v", eq.Number, err)
+				} else {
+					essayInserted++
+				}
+			}
+			log.Printf("seed: inserted %d essay questions", essayInserted)
+		}
+	}
 
 	// Create 5 invite links
 	for i := 0; i < 5; i++ {
@@ -415,18 +458,14 @@ func runSeed() {
 
 func fallbackQuestions() []byte {
 	type opt struct {
-		Label  string `json:"label"`
-		TextRu string `json:"text_ru"`
-		TextEn string `json:"text_en"`
-		TextKk string `json:"text_kk"`
+		Label string `json:"label"`
+		Text  string `json:"text"`
 	}
 	type q struct {
 		Number    int    `json:"number"`
 		Technique string `json:"technique"`
 		Dimension int    `json:"dimension"`
-		BodyRu    string `json:"body_ru"`
-		BodyEn    string `json:"body_en"`
-		BodyKk    string `json:"body_kk"`
+		Body      string `json:"body"`
 		Options   []opt  `json:"options"`
 	}
 	questions := make([]q, 0, 10)
@@ -435,14 +474,12 @@ func fallbackQuestions() []byte {
 			n := (dim-1)*2 + i + 1
 			questions = append(questions, q{
 				Number: n, Technique: "FC", Dimension: dim,
-				BodyRu: fmt.Sprintf("Вопрос %d измерения %d", n, dim),
-				BodyEn: fmt.Sprintf("Question %d dimension %d", n, dim),
-				BodyKk: fmt.Sprintf("Сұрақ %d өлшем %d", n, dim),
+				Body: fmt.Sprintf("Question %d dimension %d", n, dim),
 				Options: []opt{
-					{Label: "A", TextRu: "Вариант A", TextEn: "Option A", TextKk: "A нұсқасы"},
-					{Label: "B", TextRu: "Вариант B", TextEn: "Option B", TextKk: "B нұсқасы"},
-					{Label: "C", TextRu: "Вариант C", TextEn: "Option C", TextKk: "C нұсқасы"},
-					{Label: "D", TextRu: "Вариант D", TextEn: "Option D", TextKk: "D нұсқасы"},
+					{Label: "A", Text: "Option A"},
+					{Label: "B", Text: "Option B"},
+					{Label: "C", Text: "Option C"},
+					{Label: "D", Text: "Option D"},
 				},
 			})
 		}

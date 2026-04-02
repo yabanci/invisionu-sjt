@@ -28,18 +28,14 @@ type Question struct {
 	Number    int             `json:"number"`
 	Technique string          `json:"technique"`
 	Dimension int             `json:"dimension"`
-	BodyRu    string          `json:"body_ru"`
-	BodyEn    string          `json:"body_en"`
-	BodyKk    string          `json:"body_kk"`
-	ContextRu *string         `json:"context_ru"`
+	Body      string          `json:"body"`
+	Context   *string         `json:"context,omitempty"`
 	Options   json.RawMessage `json:"options"`
 }
 
 type Option struct {
-	Label  string `json:"label"`
-	TextRu string `json:"text_ru"`
-	TextEn string `json:"text_en"`
-	TextKk string `json:"text_kk"`
+	Label string `json:"label"`
+	Text  string `json:"text"`
 }
 
 type Attempt struct {
@@ -183,6 +179,51 @@ func (c *APIClient) SubmitProfile(token, schoolName, city, homeLanguage string) 
 
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("SubmitProfile: status %d", resp.StatusCode)
+	}
+	return nil
+}
+
+type EssayQuestion struct {
+	ID     string `json:"id"`
+	Number int    `json:"number"`
+	Body   string `json:"body"`
+}
+
+func (c *APIClient) GetEssayQuestions(token string) ([]*EssayQuestion, error) {
+	req, _ := http.NewRequest(http.MethodGet, c.baseURL+"/api/v1/essays/questions", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("GetEssayQuestions: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var result []*EssayQuestion
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("GetEssayQuestions: decode: %w", err)
+	}
+	return result, nil
+}
+
+func (c *APIClient) SubmitEssays(token, attemptID string, answers []map[string]string) error {
+	body, _ := json.Marshal(map[string]interface{}{"answers": answers})
+
+	req, _ := http.NewRequest(http.MethodPost,
+		fmt.Sprintf("%s/api/v1/attempts/%s/essays", c.baseURL, attemptID),
+		bytes.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("SubmitEssays: %w", err)
+	}
+	defer resp.Body.Close()
+	io.Copy(io.Discard, resp.Body) //nolint:errcheck
+
+	if resp.StatusCode >= 400 {
+		return fmt.Errorf("SubmitEssays: status %d", resp.StatusCode)
 	}
 	return nil
 }

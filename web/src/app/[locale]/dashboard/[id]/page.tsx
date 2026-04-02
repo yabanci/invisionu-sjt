@@ -7,7 +7,7 @@ import { getCandidate } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { RadarChartComponent } from '@/components/RadarChart';
 import { FlagBadge } from '@/components/FlagBadge';
-import type { CandidateProfile, FrictionBreakdown } from '@/lib/api';
+import type { CandidateProfile, FrictionBreakdown, EssayScoreResult } from '@/lib/api';
 
 const DIM_NAMES = [
   'Challenge Injustice', 'Growth Mindset', 'Community Impact', 'Teamwork',
@@ -23,28 +23,28 @@ function frictionColor(score: number): string {
 
 function schoolTypeLabel(t: string | undefined): string {
   switch (t) {
-    case 'elite': return 'Элитная / NIS / BIL';
-    case 'rural': return 'Сельская школа';
-    default: return 'Стандартная';
+    case 'elite': return 'Elite (NIS / BIL / Private)';
+    case 'rural': return 'Rural school';
+    default: return 'Standard';
   }
 }
 
 function regionTypeLabel(r: string | undefined): string {
   switch (r) {
-    case 'metro': return 'Мегаполис (Алматы / Астана)';
-    case 'city': return 'Областной центр';
-    case 'town': return 'Малый город / посёлок';
-    case 'rural': return 'Сельская местность';
+    case 'metro': return 'Metro (Almaty / Astana)';
+    case 'city': return 'Regional city';
+    case 'town': return 'Small town';
+    case 'rural': return 'Rural area';
     default: return '—';
   }
 }
 
 function langLabel(l: string | undefined): string {
   switch (l) {
-    case 'kazakh_only': return 'Только казахский';
-    case 'russian_only': return 'Только русский';
-    case 'bilingual': return 'Казахский + Русский';
-    case 'trilingual': return 'Казахский + Русский + Английский';
+    case 'kazakh_only': return 'Kazakh only';
+    case 'russian_only': return 'Russian only';
+    case 'bilingual': return 'Bilingual';
+    case 'trilingual': return 'Trilingual';
     default: return '—';
   }
 }
@@ -66,31 +66,31 @@ function CandidateContextSection({
   return (
     <div className="rounded-xl border border-gray-800 bg-gray-900 p-6 flex flex-col gap-5">
       <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">
-        Контекст кандидата
+        Candidate Context
       </h2>
 
       {score === undefined ? (
-        <p className="text-sm text-gray-500">Кандидат не заполнил профиль</p>
+        <p className="text-sm text-gray-500">Candidate has not completed their profile</p>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
             <div>
-              <div className="text-gray-500 mb-0.5">Тип школы</div>
+              <div className="text-gray-500 mb-0.5">School Type</div>
               <div className="text-white">{schoolTypeLabel(profile.school_type)}</div>
             </div>
             <div>
-              <div className="text-gray-500 mb-0.5">Регион</div>
+              <div className="text-gray-500 mb-0.5">Region</div>
               <div className="text-white">{regionTypeLabel(profile.region_type)}</div>
             </div>
             <div>
-              <div className="text-gray-500 mb-0.5">Язык дома</div>
+              <div className="text-gray-500 mb-0.5">Home Language</div>
               <div className="text-white">{langLabel(profile.home_language)}</div>
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between text-sm mb-1.5">
-              <span className="text-gray-400">Образовательный барьер</span>
+              <span className="text-gray-400">Educational Friction</span>
               <span className="font-mono font-semibold" style={{ color }}>
                 {score.toFixed(2)} / 1.0
               </span>
@@ -109,16 +109,16 @@ function CandidateContextSection({
 
           {rawScores && adjustedScores && (
             <div>
-              <div className="text-sm text-gray-400 mb-3">Скорректированные оценки</div>
+              <div className="text-sm text-gray-400 mb-3">Adjusted Scores</div>
               <RadarChartComponent scores={rawScores} adjustedScores={adjustedScores} />
               <div className="flex items-center gap-6 mt-3 text-xs text-gray-500">
                 <span className="flex items-center gap-1.5">
                   <span className="inline-block w-6 h-0.5 border-t-2 border-dashed border-gray-500" />
-                  Исходный скор
+                  Raw Score
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="inline-block w-6 h-0.5 bg-indigo-500" />
-                  Скорректированный скор
+                  Adjusted Score
                 </span>
               </div>
             </div>
@@ -133,7 +133,6 @@ export default function CandidateProfilePage() {
   const t = useTranslations('profile');
   const router = useRouter();
   const params = useParams();
-  const locale = (params?.locale as string) ?? 'ru';
   const candidateId = params?.id as string;
   const { user, _hasHydrated } = useAuthStore();
 
@@ -144,14 +143,14 @@ export default function CandidateProfilePage() {
   useEffect(() => {
     if (!_hasHydrated) return;
     if (!user) {
-      router.push(`/${locale}/login`);
+      router.push('/login');
       return;
     }
     getCandidate(candidateId)
       .then(setProfile)
-      .catch(() => router.push(`/${locale}/dashboard`))
+      .catch(() => router.push('/dashboard'))
       .finally(() => setLoading(false));
-  }, [_hasHydrated, user, candidateId, locale, router]);
+  }, [_hasHydrated, user, candidateId, router]);
 
   function toggleRec(i: number) {
     setOpenRecs((prev) => {
@@ -180,7 +179,7 @@ export default function CandidateProfilePage() {
     <div className="min-h-screen bg-gray-950 text-white">
       <header className="border-b border-gray-800">
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center gap-4">
-          <Link href={`/${locale}/dashboard`} className="text-gray-400 hover:text-white transition-colors">
+          <Link href="/dashboard" className="text-gray-400 hover:text-white transition-colors">
             ← Back
           </Link>
           <span className="text-sm text-gray-600">|</span>
@@ -234,6 +233,68 @@ export default function CandidateProfilePage() {
           rawScores={profile.dimension_scores}
           adjustedScores={profile.adjusted_scores}
         />
+
+        {/* Essay responses + scores + AI feedback */}
+        {profile.essay_scores && profile.essay_scores.per_essay?.length > 0 && (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Essays</h2>
+              <span className="text-2xl font-bold text-emerald-400">{profile.essay_scores.overall}/100</span>
+            </div>
+            {profile.essay_scores.per_essay.map((es, i) => {
+              const answer = profile.essay_answers?.find((a) => a.essay_question_id === es.essay_question_id);
+              const question = profile.essay_questions?.find((q) => q.id === es.essay_question_id);
+              return (
+                <div key={i} className="rounded-xl border border-gray-800 bg-gray-900 p-6 flex flex-col gap-4">
+                  {/* Question */}
+                  {question && (
+                    <div>
+                      <div className="text-xs text-indigo-400 font-semibold uppercase tracking-wider mb-1">
+                        Essay {i + 1}
+                      </div>
+                      <p className="text-sm text-gray-300">{question.body}</p>
+                    </div>
+                  )}
+
+                  {/* Candidate response */}
+                  {answer && (
+                    <div className="rounded-lg bg-gray-800/50 border border-gray-700 p-4">
+                      <div className="text-xs text-gray-500 uppercase tracking-wider mb-2">Candidate Response</div>
+                      <p className="text-sm text-gray-200 whitespace-pre-wrap leading-relaxed">{answer.response}</p>
+                    </div>
+                  )}
+
+                  {/* AI feedback */}
+                  {es.feedback && (
+                    <div className="rounded-lg bg-indigo-900/20 border border-indigo-800/40 p-4">
+                      <div className="text-xs text-indigo-400 uppercase tracking-wider mb-2">AI Review</div>
+                      <p className="text-sm text-gray-300 leading-relaxed">{es.feedback}</p>
+                    </div>
+                  )}
+
+                  {/* Rubric scores */}
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                    {[
+                      { label: 'Critical Thinking', value: es.critical_thinking },
+                      { label: 'Argumentation', value: es.argumentation },
+                      { label: 'Self-Reflection', value: es.self_reflection },
+                      { label: 'Specificity', value: es.specificity },
+                    ].map((dim) => (
+                      <div key={dim.label} className="flex items-center justify-between">
+                        <span className="text-gray-400">{dim.label}</span>
+                        <span className="font-mono text-white">{dim.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="pt-2 border-t border-gray-800 flex items-center justify-between text-sm">
+                    <span className="text-gray-400">Overall</span>
+                    <span className="font-mono font-semibold text-emerald-400">{es.score}/100</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {/* Red flags */}
         {profile.red_flags && profile.red_flags.length > 0 && (

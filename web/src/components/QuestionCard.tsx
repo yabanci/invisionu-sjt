@@ -4,7 +4,6 @@ import type { Question } from '@/lib/api';
 
 interface Props {
   question: Question;
-  locale: string;
   rankings: Record<string, number>;
   onChange: (label: string, rank: number) => void;
   total: number;
@@ -12,23 +11,19 @@ interface Props {
 
 const RANKS = [1, 2, 3, 4];
 
-function getBody(q: Question, locale: string): string {
-  if (locale === 'en') return q.body_en;
-  if (locale === 'kk') return q.body_kk;
-  return q.body_ru;
+function getBody(q: Question): string {
+  return q.body;
 }
 
-function getOptionText(opt: Question['options'][0], locale: string): string {
-  if (locale === 'en') return opt.text_en;
-  if (locale === 'kk') return opt.text_kk;
-  return opt.text_ru;
+function getOptionText(opt: Question['options'][0]): string {
+  return opt.text;
 }
 
 function rankSymbol(r: number): string {
   return ['①', '②', '③', '④'][r - 1] ?? String(r);
 }
 
-export function QuestionCard({ question, locale, rankings, onChange, total }: Props) {
+export function QuestionCard({ question, rankings, onChange, total }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const usedRanks = Object.values(rankings);
@@ -64,7 +59,7 @@ export function QuestionCard({ question, locale, rankings, onChange, total }: Pr
       </div>
 
       {/* Question body */}
-      <p className="text-white text-base leading-relaxed">{getBody(question, locale)}</p>
+      <p className="text-white text-base leading-relaxed">{getBody(question)}</p>
 
       {/* Options */}
       <div className="flex flex-col gap-3">
@@ -81,7 +76,7 @@ export function QuestionCard({ question, locale, rankings, onChange, total }: Pr
             >
               <div className="flex items-start gap-3">
                 <span className="font-mono text-indigo-400 font-bold">{opt.label}</span>
-                <span className="text-gray-300 text-sm leading-relaxed">{getOptionText(opt, locale)}</span>
+                <span className="text-gray-300 text-sm leading-relaxed">{getOptionText(opt)}</span>
               </div>
               <div className="flex gap-2">
                 {RANKS.map((rank) => {

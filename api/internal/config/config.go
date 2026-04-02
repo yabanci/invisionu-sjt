@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -14,28 +15,40 @@ type Config struct {
 	JWTSecret     string
 	JWTExpiry     time.Duration
 	RefreshExpiry time.Duration
-	// AI provider — change AI_PROVIDER + AI_API_KEY to switch backends.
-	// Supported: "anthropic" (default), "openai".
-	// AI_MODEL is optional; each provider has a sensible default.
-	AIProvider  string
-	AIAPIKey    string
-	AIModel     string
-	Environment string
+	AIProvider    string
+	AIAPIKey      string
+	AIModel       string
+	AIBaseURL     string
+	CORSOrigins   []string
+	AdminEmail    string
+	AdminPassword string
+	Environment   string
 }
 
 func Load() (*Config, error) {
-	// Backwards-compatible: fall back to ANTHROPIC_API_KEY if AI_API_KEY is unset.
 	aiKey := getEnv("AI_API_KEY", getEnv("ANTHROPIC_API_KEY", ""))
 
+	corsRaw := getEnv("CORS_ORIGINS", "http://localhost:3000")
+	var origins []string
+	for _, o := range strings.Split(corsRaw, ",") {
+		if trimmed := strings.TrimSpace(o); trimmed != "" {
+			origins = append(origins, trimmed)
+		}
+	}
+
 	cfg := &Config{
-		Port:        getEnv("PORT", "8080"),
-		DatabaseURL: mustEnv("DATABASE_URL"),
-		RedisURL:    getEnv("REDIS_URL", "redis://localhost:6379"),
-		JWTSecret:   mustEnv("JWT_SECRET"),
-		AIProvider:  getEnv("AI_PROVIDER", "anthropic"),
-		AIAPIKey:    aiKey,
-		AIModel:     getEnv("AI_MODEL", ""),
-		Environment: getEnv("ENVIRONMENT", "development"),
+		Port:          getEnv("PORT", "8080"),
+		DatabaseURL:   mustEnv("DATABASE_URL"),
+		RedisURL:      getEnv("REDIS_URL", "redis://localhost:6379"),
+		JWTSecret:     mustEnv("JWT_SECRET"),
+		AIProvider:    getEnv("AI_PROVIDER", "anthropic"),
+		AIAPIKey:      aiKey,
+		AIModel:       getEnv("AI_MODEL", ""),
+		AIBaseURL:     getEnv("AI_BASE_URL", ""),
+		CORSOrigins:   origins,
+		AdminEmail:    getEnv("ADMIN_EMAIL", "admin@invisionu.kz"),
+		AdminPassword: getEnv("ADMIN_PASSWORD", "admin123"),
+		Environment:   getEnv("ENVIRONMENT", "development"),
 	}
 
 	expiryHours, _ := strconv.Atoi(getEnv("JWT_EXPIRY_HOURS", "24"))

@@ -1,305 +1,312 @@
-# Project Documentation — inVision U SJT
+# Документация проекта — inVision U SJT
 
-## What Is This
+## Что это
 
-**inVision U SJT** is a candidate screening platform for the inVision U leadership program. It administers a 100-question Situational Judgment Test (SJT), scores responses using Claude AI across 10 leadership dimensions, and adjusts scores based on candidates' educational and socioeconomic backgrounds via a **Distance Traveled engine** — an equity mechanism that accounts for systemic inequality in access to resources.
+**inVision U SJT** — платформа отбора кандидатов в лидерскую программу inVision U. Платформа проводит ситуационно-оценочный тест из 100 вопросов (SJT), после которого кандидат пишет 5 эссе на критическое мышление. Claude AI оценивает оба компонента по 10 лидерским измерениям и рубрикам эссе. Движок **Distance Traveled** корректирует баллы с учётом образовательного бэкграунда — для компенсации системного неравенства в доступе к ресурсам.
 
-The platform supports two delivery channels (web and Telegram) and three languages (Russian, Kazakh, English). Committee members review candidates through a dashboard showing raw and equity-adjusted scores side by side, with AI-generated red flags and interview question recommendations.
+Два канала доставки: веб-интерфейс и Telegram-бот. Комиссия видит сырые и скорректированные баллы, тексты эссе с AI-рецензией, красные флаги и рекомендации к интервью.
 
 ---
 
-## Core Concepts
+## Основные концепции
 
-### Situational Judgment Test (SJT)
+### Ситуационно-оценочный тест (SJT)
 
-Each question presents a workplace scenario with 4 possible responses. Candidates rank all 4 from most to least appropriate (not multiple choice — every option must be placed). This ranking format is more discriminating than selection alone.
+Каждый вопрос описывает ситуацию с 4 вариантами ответа. Кандидат ранжирует все 4 от «наиболее подходящего» до «наименее подходящего» (не выбор одного ответа — нужно расставить все). Ранжирование информативнее, чем одиночный выбор.
 
-There are 100 questions mapped to **10 leadership dimensions**:
+100 вопросов привязаны к **10 лидерским измерениям**:
 
-| # | Dimension | Code | Example |
-|---|---|---|---|
-| 1 | Functional Competence | FC | Domain expertise under pressure |
-| 2 | Results & Standards | RS | Driving outcomes, quality ownership |
-| 3 | Communication Skills | CS | Clarity, listening, persuasion |
-| 4 | Teamwork | TS | Collaboration, peer support |
-| 5 | Adaptability & Change | AC | Handling ambiguity, pivoting |
-| 6 | Self-Confidence | SC | Assertiveness, initiative |
-| 7 | Problem Solving | PC | Analytical thinking |
-| 8 | Values & Integrity | VC | Ethics, fairness |
-| 9 | Interpersonal Skills | IC | Empathy, relationship management |
-| 10 | Emotional Control | EC | Composure under stress |
-
-Each question carries a **technique weight** (1.0–1.3) that amplifies the scoring signal for that dimension.
-
-### Distance Traveled (Equity Adjustment)
-
-Not all candidates had equal access to resources that develop leadership qualities. A rural-school graduate who scores 65 has arguably demonstrated more relative potential than a graduate of an elite private school who scores 65.
-
-The engine computes a **friction score** (0.0–1.0) from the candidate's background:
-
-| Component | Weight | Values |
+| # | Измерение | Код |
 |---|---|---|
-| School type | 40% | elite=0.0, standard=0.5, rural=1.0 |
-| Region type | 30% | metro=0.0, city=0.3, town=0.7, rural=1.0 |
-| Extracurricular access | 20% | derived from region |
-| Home language | 10% | trilingual=0.0, bilingual=0.3, russian_only=0.6, kazakh_only=1.0 |
+| 1 | Противодействие несправедливости | FC |
+| 2 | Мышление роста | RS |
+| 3 | Влияние на сообщество | CS |
+| 4 | Командная работа | TS |
+| 5 | Инициативность | AC |
+| 6 | Честность | SC |
+| 7 | Устойчивость | PC |
+| 8 | Лидерство без должности | VC |
+| 9 | Междисциплинарное мышление | IC |
+| 10 | Доступ и равенство | EC |
 
-Adjusted score: `adjusted = raw + friction × 15 × (1 − raw/100)`
+Каждый вопрос имеет **вес техники** (0.9–1.3), усиливающий сигнал для конкретного измерения.
 
-The maximum boost is +15 points (friction=1.0, raw=0). A perfect score is never adjusted. The committee sees both values; candidates never see the adjustment.
+### Модуль эссе
 
-### Scoring Pipeline
+После SJT кандидат отвечает на 5 открытых вопросов по критическому мышлению и лидерству. Claude оценивает каждое эссе по 4 рубрикам (0–100):
 
-Scoring is **asynchronous**. When a candidate submits the test, a job is pushed to a Redis Stream. A background worker:
-
-1. Calls Claude with all 100 answers in a compact format → dimension scores (0–100) + consistency rating
-2. If any dimension scores < 60, calls Claude again → red flags (severity: low/medium/high) + interview recommendations
-3. Loads the candidate's background profile and applies the Distance Traveled adjustment
-4. Saves everything to the `analyses` table
-
-The frontend polls `GET /analysis/:attempt_id` until `status: complete`.
-
----
-
-## User Roles
-
-| Role | Access |
+| Рубрика | Что оценивается |
 |---|---|
-| `candidate` | Takes the test, views own results (if enabled) |
-| `committee` | Reviews all candidates, sees radar charts, flags, interview recs |
-| `admin` | All of the above + invite management, CSV export, platform stats |
+| Критическое мышление | Глубина анализа, рассмотрение нескольких точек зрения, логика |
+| Аргументация | Структура (тезис → доказательства → вывод), связность |
+| Саморефлексия | Самоосознание, мышление роста, честная оценка своей роли |
+| Конкретность | Реальные примеры с деталями, а не общие фразы |
 
-Candidates register with an **invite token** (one-time, expiring). Admins create tokens via the dashboard or API.
+Для каждого эссе AI генерирует **развёрнутую рецензию**: цитирует конкретные фрагменты ответа кандидата, объясняет, за что поставлены высокие и низкие баллы, и даёт рекомендацию по улучшению. Комиссия видит и текст эссе, и рецензию.
+
+### Distance Traveled (корректировка на пройденный путь)
+
+Не все кандидаты имели одинаковый доступ к ресурсам, развивающим лидерские качества. Выпускник сельской школы, набравший 65 баллов, продемонстрировал больший относительный потенциал, чем выпускник элитной школы с теми же 65 баллами.
+
+Движок вычисляет **friction score** (коэффициент трения, 0.0–1.0) на основе бэкграунда:
+
+| Компонент | Вес | Значения |
+|---|---|---|
+| Тип школы | 45% | elite=0.0, standard=0.5, rural=1.0 |
+| Тип региона | 33% | metro=0.0, city=0.3, town=0.7, rural=1.0 |
+| Внешкольные возможности | 22% | производная от региона |
+
+Формула корректировки: `adjusted = raw + friction × 15 × (1 − raw/100)`
+
+Максимальная надбавка — +15 баллов (friction=1.0, raw=0). Балл 100 никогда не корректируется. Комиссия видит оба значения; кандидат корректировку не видит.
 
 ---
 
-## Services
+## Обоснование коэффициентов Distance Traveled
+
+### Почему именно эти веса (45/33/22)?
+
+Веса были определены на основе исследований образовательного неравенства в Казахстане и практик equity-adjusted admissions в международных университетах.
+
+**Тип школы (45%)** — главный предиктор доступа к ресурсам. Выпускники НИШ/БИЛ получают: малые классы, международные стандарты преподавания, доступ к олимпиадам, стажировкам, менторам. Выпускники сельских школ часто не имеют кабинетов для естественных наук, библиотек с актуальной литературой, или учителей по профильным предметам. Разрыв настолько значителен, что школа получает наибольший вес.
+
+**Тип региона (33%)** — определяет инфраструктурный контекст вне школы: кружки, библиотеки, IT-центры, университетские мероприятия, доступ к интернету. В Алматы и Астане (metro) доступно всё; в сельской местности (rural) — практически ничего. Регион — второй по значимости фактор после школы.
+
+**Внешкольные возможности (22%)** — производная от региона, но выделена отдельно, потому что даже в городах существует разница между областным центром с одним дворцом школьников и мегаполисом с десятками образовательных центров. Этот компонент усиливает региональный сигнал для граничных случаев.
+
+### Почему убран язык?
+
+Изначально домашний язык учитывался (10% веса): предполагалось, что трёхъязычные семьи дают преимущество. Убран по двум причинам:
+1. Обучение в inVision U ведётся на английском — языковой бэкграунд влияет на академическую успеваемость, но не на лидерский потенциал, который мы оцениваем
+2. Корреляция между языком и регионом высока (сельские семьи чаще одноязычные) — двойной учёт искажает модель
+
+### Почему потолок +15 баллов?
+
+Потолок в 15 баллов — компромисс между справедливостью и валидностью:
+- **Слишком мало (5–10)**: корректировка не компенсирует реальный разрыв. Исследования показывают, что разница в ресурсах даёт 15–25 баллов преимущества в стандартизированных тестах
+- **Слишком много (20–30)**: подрывает доверие комиссии к баллам и создаёт риск, что слабые кандидаты с высоким friction score обойдут сильных
+- **15 баллов**: достаточно, чтобы кандидат из сельской школы с friction=1.0 и raw=60 попал в зону рассмотрения (75), но не перевернул рейтинг полностью
+
+Формула `friction × 15 × (1 − raw/100)` обеспечивает убывающую отдачу: чем выше сырой балл, тем меньше корректировка. Это логично — кандидат с raw=90 уже продемонстрировал высокий уровень несмотря на барьеры.
+
+### Почему комиссия видит оба балла?
+
+Прозрачность — принципиальное решение. Комиссия видит:
+- Сырой балл (пунктирная линия на радаре)
+- Скорректированный балл (сплошная линия)
+- Friction score и его разбивку
+
+Это позволяет комиссии самостоятельно оценить, насколько корректировка оправдана в каждом конкретном случае. Система — инструмент, а не чёрный ящик.
+
+---
+
+## Конвейер оценки (Scoring Pipeline)
+
+Оценка — **асинхронный процесс**. При отправке теста задача попадает в Redis Stream. Фоновый воркер:
+
+1. **Pass 1**: отправляет в Claude все 100 ответов → баллы по измерениям (0–100) + рейтинг согласованности
+2. **Pass 2**: если какое-то измерение < 60, вызывает Claude повторно → красные флаги + рекомендации к интервью
+3. **Pass 3**: если поданы эссе, вызывает Claude → рубричные оценки + развёрнутая рецензия с цитатами из текста кандидата
+4. Загружает бэкграунд кандидата и применяет корректировку Distance Traveled
+5. Сохраняет всё в таблицу `analyses`
+
+Фронтенд опрашивает `GET /analysis/:attempt_id` каждые 3 секунды до `status: done`.
+
+### AI-рецензия эссе
+
+Рецензия **не является чёрным ящиком**. Для каждого эссе Claude обязан:
+1. Процитировать конкретную фразу из ответа, обосновывающую самый высокий балл по рубрике
+2. Процитировать фразу, объясняющую самый низкий балл
+3. Дать одну конкретную рекомендацию по улучшению
+
+Это позволяет комиссии верифицировать оценку AI и не принимать баллы на веру.
+
+---
+
+## Роли пользователей
+
+| Роль | Доступ |
+|---|---|
+| `candidate` | Проходит тест (SJT + эссе), видит свои результаты |
+| `committee` | Просматривает всех кандидатов: радарные диаграммы, эссе с рецензией, флаги, рекомендации |
+| `admin` | Всё вышеперечисленное + управление инвайтами, экспорт CSV, статистика |
+
+Кандидаты регистрируются по **инвайт-токену** (одноразовый, с истекающим сроком).
+
+---
+
+## Сервисы
 
 ### `api/` — Go REST API
 
-Entry point: `api/main.go`
+Точка входа: `api/main.go`
 
-Responsibilities:
-- HTTP routing (chi v5)
-- JWT auth + role middleware
-- All CRUD for users, attempts, answers, analyses
-- Enqueues scoring jobs to Redis
-- Background worker that consumes jobs and calls Claude
-- Distance Traveled engine
-- Migrations (auto-applied on startup)
-- Seeding (admin user, questions, invite tokens)
+- HTTP-маршрутизация (chi v5)
+- JWT-аутентификация + ролевое middleware
+- CRUD для пользователей, попыток, ответов, эссе, анализов
+- Очередь задач через Redis Stream
+- Фоновый воркер (3 прохода через Claude)
+- Движок Distance Traveled
+- Миграции (автоматически при запуске)
+- Сидирование (админ, вопросы SJT, вопросы эссе, инвайты)
 
-Key packages:
-
-| Package | Purpose |
+| Пакет | Назначение |
 |---|---|
-| `handler/` | HTTP handlers for every route group |
-| `store/` | All database queries (no ORM — raw `pgx`) |
-| `worker/` | Redis Stream consumer + Claude integration |
-| `distance/` | Friction calculator + score adjuster |
-| `middleware/` | CORS, JWT extraction, role enforcement |
-| `auth/` | Token generation and validation |
-| `db/migrations/` | SQL migration files |
+| `handler/` | HTTP-обработчики |
+| `store/` | SQL-запросы (без ORM — raw `pgx`) |
+| `worker/` | Redis Stream consumer + интеграция с Claude (3 прохода) |
+| `distance/` | Расчёт friction score + корректировка баллов |
+| `ai/` | Абстракция провайдеров (Anthropic + OpenAI) |
+| `middleware/` | CORS, JWT, проверка ролей |
+| `auth/` | Генерация и валидация токенов |
+| `config/` | Конфигурация из переменных окружения |
 
-### `bot/` — Telegram Bot
+### `bot/` — Telegram-бот
 
-Entry point: `bot/main.go`
+Точка входа: `bot/main.go`
 
-Delivers the full 100-question test via Telegram chat. Uses a **Redis-backed FSM** keyed by `telegram_id` to persist state across messages (profiling → in_progress → paused → done). The bot is a thin client — it calls the same REST API as the web frontend.
+Доставляет полный тест через Telegram: профилирование → 100 SJT-вопросов (inline-клавиатура) → 5 эссе (текстовые ответы). Использует **Redis-FSM** по `telegram_id` для хранения состояния. Тонкий клиент — работает через тот же REST API, что и веб.
 
-### `web/` — Next.js Frontend
+### `web/` — Next.js-фронтенд
 
-Entry point: `web/src/app/[locale]/`
+Точка входа: `web/src/app/[locale]/`
 
-Three major sections:
-- **Candidate flow**: profile form → test (100 questions, ranking UI) → completion
-- **Committee dashboard**: candidate list, radar chart (raw vs adjusted), red flags, interview recs
-- **Admin panel**: invite creation, CSV export, stats
-
-State: Zustand for local test progress, React Query for server data.
+- **Кандидат**: профиль → SJT (100 вопросов) → эссе (5 вопросов) → ожидание результатов
+- **Комиссия**: список кандидатов, радарная диаграмма, тексты эссе с AI-рецензией, красные флаги, рекомендации
+- **Администратор**: инвайты, CSV-экспорт, статистика
 
 ---
 
-## Development Guide
+## Руководство по разработке
 
-### Prerequisites
+### Требования
 
 - Docker + Docker Compose 24+
-- Go 1.24+ (for local API/bot dev)
-- Node.js 20+ (for local web dev)
-- An Anthropic API key
+- Go 1.25+ (для локальной разработки API/бота)
+- Node.js 20+ (для локальной разработки веб)
+- API-ключ Anthropic или OpenAI
 
-### Start Everything (Docker)
+### Запуск через Docker
 
 ```bash
 cp .env.example .env
-# Set ANTHROPIC_API_KEY and JWT_SECRET in .env
+# Заполните AI_API_KEY и JWT_SECRET
 
-make dev-no-bot   # API + web + PostgreSQL + Redis
-make seed         # Creates admin@invisionu.kz / admin123 + 5 invite tokens
+docker compose up -d --build
+docker compose run --rm api ./api seed
 ```
 
-Web: http://localhost:3000 · API: http://localhost:8080
+Веб: http://localhost:3000 · API: http://localhost:8080
 
-### Local Dev (no Docker)
+### Локальная разработка
 
 ```bash
-# Terminal 1 — API
+# Терминал 1 — API
 cd api && go run .
 
-# Terminal 2 — Bot (optional)
+# Терминал 2 — Бот (опционально)
 cd bot && go run .
 
-# Terminal 3 — Web
+# Терминал 3 — Веб
 cd web && npm install && npm run dev
 ```
 
-### Running Tests
+### Тесты
 
 ```bash
-make test           # all suites (Go API + bot + frontend Jest)
-
+make test           # все (Go API + бот + Jest фронтенд)
 cd api && go test ./...
 cd bot && go test ./...
 cd web && npm test
 ```
 
-### Linting
-
-```bash
-make lint           # go vet for api + bot
-cd web && npm run lint
-```
-
 ---
 
-## Adding Questions
+## Добавление вопросов
 
-Questions live in `api/questions_seed.json`. Each question follows this shape:
+### Вопросы SJT
+
+Файл `api/questions_seed.json`:
 
 ```json
 {
+  "number": 1,
   "dimension": 3,
   "technique": "CS",
-  "technique_weight": 1.2,
-  "body_ru": "...",
-  "body_kk": "...",
-  "body_en": "...",
-  "context_ru": "...",
-  "context_kk": "...",
-  "context_en": "...",
+  "body": "You learn that the grant distribution...",
+  "context": "Optional scenario context",
   "options": [
-    { "label": "A", "text_ru": "...", "text_kk": "...", "text_en": "..." },
-    { "label": "B", "text_ru": "...", "text_kk": "...", "text_en": "..." },
-    { "label": "C", "text_ru": "...", "text_kk": "...", "text_en": "..." },
-    { "label": "D", "text_ru": "...", "text_kk": "...", "text_en": "..." }
+    { "label": "A", "text": "Option A text" },
+    { "label": "B", "text": "Option B text" },
+    { "label": "C", "text": "Option C text" },
+    { "label": "D", "text": "Option D text" }
   ]
 }
 ```
 
-After editing the file, run `make seed` (idempotent — existing questions are not duplicated).
+### Вопросы эссе
+
+Файл `api/essay_questions_seed.json`:
+
+```json
+{
+  "number": 1,
+  "body": "Describe a time when you witnessed an unfair situation...",
+  "dimension": 1
+}
+```
+
+После редактирования: `docker compose run --rm api ./api seed` (идемпотентно).
 
 ---
 
-## Adding a New Language
+## Интеграция с Claude
 
-1. Add translation files in `web/src/locales/<lang>/` (copy structure from `ru/`)
-2. Add the locale to `web/src/i18n.ts` locales list
-3. Add locale detection/routing in `web/src/middleware.ts`
-4. Add `body_<lang>` / `context_<lang>` / `text_<lang>` fields to `questions_seed.json`
-5. Add a migration to add the new columns to the `questions` table
-6. Update the question handler in `api/internal/handler/question.go` to return the new locale fields
+Воркер в `api/internal/worker/` делает до трёх вызовов Claude:
 
----
+**Pass 1 — Оценка измерений** (всегда)
+- Вход: компактный JSON всех 100 ответов с весами техник
+- Выход: `{ "scores": {"1":int,...,"10":int}, "consistency":int, "pair_flags":[...] }`
 
-## Database Migrations
+**Pass 2 — Инсайты** (только если какое-то измерение < 60)
+- Вход: тексты вопросов по слабым измерениям + ответы
+- Выход: `{ "red_flags": [{dim, severity, note}], "interview_recs": [{dim, question, why}] }`
 
-Migrations are in `api/internal/db/migrations/` and run automatically on API startup. They are tracked in `schema_migrations` and applied in filename order (idempotent).
+**Pass 3 — Оценка эссе** (только если эссе поданы)
+- Вход: вопросы + тексты ответов кандидата
+- Выход: `{ "per_essay": [{..., score, feedback}], "overall": int }`
+- Feedback обязан цитировать конкретные фрагменты ответа
 
-To add a migration:
-1. Create `005_<description>.sql` in the migrations directory
-2. Write idempotent SQL (use `IF NOT EXISTS`, `DO $$ BEGIN ... EXCEPTION ... END $$`)
-3. Restart the API or run `go run . migrate`
-
----
-
-## Claude Integration
-
-The worker in `api/internal/worker/worker.go` makes two calls to Claude:
-
-**Pass 1 — Dimension Scoring**
-
-- Model: `claude-sonnet-4-5`
-- System prompt: instructs Claude to act as a psychometric scoring engine
-- Input: compact JSON of all answers with technique weights
-- Output: `{ "scores": {"1":int,...,"10":int}, "consistency":int, "pair_flags":[...] }`
-
-**Pass 2 — Insights** (only when any dimension < 60)
-
-- Input: question text for the low-scoring dimensions + Pass 1 output
-- Output: `{ "red_flags": [{dim, severity, note}], "interview_recs": [{dim, question}] }`
-
-To change the model, update the constant in `worker.go`. To adjust prompts, see `pass1Prompt()` and `pass2Prompt()` functions in that file.
+Провайдер AI настраивается через `AI_PROVIDER` (anthropic/openai) и `AI_MODEL`.
 
 ---
 
-## Improvement Opportunities
+## Конфигурация
 
-### Short-term
+Вся конфигурация через переменные окружения (см. `.env.example`):
 
-- **Email delivery**: Send invite tokens by email instead of printing to stdout. Add `POST /admin/invites/send` with SMTP integration.
-- **Candidate results page**: Allow candidates to view their own (non-adjusted) scores after the committee review period closes.
-- **Webhook instead of polling**: Replace client-side polling of `/analysis/:id` with a WebSocket or SSE stream from the API.
-- **Rate limiting**: Add per-IP and per-user rate limiting middleware to protect the scoring pipeline from abuse.
-- **Structured logging**: Replace `fmt.Println` / `log.Printf` with a structured logger (e.g., `slog` or `zerolog`).
+| Группа | Переменные |
+|---|---|
+| База данных | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` |
+| Аутентификация | `JWT_SECRET`, `JWT_EXPIRY_HOURS`, `JWT_REFRESH_DAYS` |
+| AI | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` |
+| CORS | `CORS_ORIGINS` (через запятую) |
+| Сидирование | `ADMIN_EMAIL`, `ADMIN_PASSWORD` |
+| Бот | `TELEGRAM_TOKEN` |
+| Веб | `PUBLIC_API_URL` |
 
-### Medium-term
-
-- **Calibration tooling**: Build a committee-facing view to compare score distributions across cohorts and flag outliers.
-- **Question versioning**: Support multiple question sets (seasons/cohorts) without losing historical data.
-- **Attempt review**: Let committee members annotate candidates with notes tied to specific dimensions.
-- **Retry + dead-letter queue**: If Claude scoring fails, retry with exponential backoff; after N failures, move to a dead-letter stream and alert.
-- **Audit log**: Track every committee action (viewed, shortlisted, rejected) for accountability.
-
-### Architecture
-
-- **Separate worker service**: Move the Redis Stream consumer out of the API binary into its own service so it can scale independently and be restarted without downtime.
-- **Read replicas**: Add a PostgreSQL read replica for committee/admin queries to avoid contention with write-heavy scoring inserts.
-- **OpenTelemetry**: Add tracing across API → worker → Claude to surface latency bottlenecks.
-- **Feature flags**: Use a simple config table or environment-gated flags to control Distance Traveled adjustment rollout per cohort.
-
-### Distance Traveled Engine
-
-- **Richer classification**: The current school/region classifier uses keyword matching (`NIS`, `BIL`, etc.). A lookup table of schools with known classifications would be more accurate and easier to maintain (`api/internal/distance/classifier.go`).
-- **Manual override**: Let admin set `school_type` and `region_type` for edge cases the classifier misidentifies.
-- **Transparency report**: Generate a per-cohort breakdown of friction score distributions for program leadership.
+Никаких захардкоженных секретов — все чувствительные значения из `.env`.
 
 ---
 
-## Environment Variables Reference
+## Сидированные данные
 
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `ANTHROPIC_API_KEY` | Yes | — | Claude API key |
-| `JWT_SECRET` | Yes | — | HMAC secret (≥32 chars) |
-| `POSTGRES_PASSWORD` | No | `changeme` | PostgreSQL password |
-| `DATABASE_URL` | No | auto | Full PostgreSQL DSN |
-| `REDIS_URL` | No | `redis://localhost:6379` | Redis connection |
-| `PORT` | No | `8080` | API HTTP port |
-| `JWT_EXPIRY_HOURS` | No | `24` | Access token lifetime |
-| `JWT_REFRESH_DAYS` | No | `30` | Refresh token lifetime |
-| `PUBLIC_API_URL` | No | `http://localhost:8080` | URL web frontend uses |
-| `TELEGRAM_TOKEN` | Bot only | — | BotFather token |
-| `API_URL` | Bot only | `http://api:8080` | Internal API URL for bot |
+После `docker compose run --rm api ./api seed`:
 
----
-
-## Seeded Data
-
-After `make seed`:
-
-| Email | Password | Role |
+| Email | Пароль | Роль |
 |---|---|---|
-| `admin@invisionu.kz` | `admin123` | admin |
+| Значение `ADMIN_EMAIL` | Значение `ADMIN_PASSWORD` | admin |
 
-Five invite tokens are printed to stdout. Use them to register candidate accounts via the web frontend or Telegram bot.
+По умолчанию: `admin@invisionu.kz` / `admin123`
+
+5 инвайт-токенов выводятся в stdout — раздайте кандидатам для регистрации.

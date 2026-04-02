@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     password    TEXT,
     telegram_id BIGINT UNIQUE,
     role        TEXT NOT NULL CHECK (role IN ('candidate','committee','admin')),
-    locale      TEXT NOT NULL DEFAULT 'ru',
+    locale      TEXT NOT NULL DEFAULT 'en',
     name        TEXT,
     created_at  TIMESTAMPTZ DEFAULT NOW()
 );
@@ -26,12 +26,8 @@ CREATE TABLE IF NOT EXISTS questions (
     number      INT NOT NULL,
     technique   TEXT NOT NULL,
     dimension   INT NOT NULL,
-    body_ru     TEXT NOT NULL,
-    body_en     TEXT NOT NULL,
-    body_kk     TEXT NOT NULL,
-    context_ru  TEXT,
-    context_en  TEXT,
-    context_kk  TEXT,
+    body        TEXT NOT NULL,
+    context     TEXT,
     options     JSONB NOT NULL,
     active      BOOLEAN DEFAULT TRUE,
     created_at  TIMESTAMPTZ DEFAULT NOW()
@@ -44,7 +40,7 @@ CREATE TABLE IF NOT EXISTS attempts (
     started_at   TIMESTAMPTZ DEFAULT NOW(),
     completed_at TIMESTAMPTZ,
     channel      TEXT CHECK (channel IN ('web','telegram')),
-    locale       TEXT DEFAULT 'ru'
+    locale       TEXT DEFAULT 'en'
 );
 
 CREATE TABLE IF NOT EXISTS answers (
@@ -76,6 +72,24 @@ CREATE TABLE IF NOT EXISTS invites (
     used_at     TIMESTAMPTZ,
     expires_at  TIMESTAMPTZ,
     created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS essay_questions (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    number     INT NOT NULL,
+    body       TEXT NOT NULL,
+    dimension  INT NOT NULL,
+    active     BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS essay_answers (
+    id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    attempt_id        UUID REFERENCES attempts(id) ON DELETE CASCADE,
+    essay_question_id UUID REFERENCES essay_questions(id),
+    response          TEXT NOT NULL,
+    created_at        TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(attempt_id, essay_question_id)
 );
 
 CREATE TABLE IF NOT EXISTS schema_migrations (

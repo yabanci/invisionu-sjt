@@ -6,19 +6,17 @@ import (
 )
 
 // FrictionWeights — coefficient weights per the Distance Traveled formula.
-// Must sum to 1.0.
+// Must sum to 1.0. Language removed: university teaches in English regardless.
 const (
-	WeightSchoolType   = 0.40
-	WeightRegionType   = 0.30
-	WeightExtraOptions = 0.20
-	WeightLanguage     = 0.10
+	WeightSchoolType   = 0.45
+	WeightRegionType   = 0.33
+	WeightExtraOptions = 0.22
 )
 
 // Profile holds the candidate's self-reported background fields.
 type Profile struct {
-	SchoolName   string
-	City         string
-	HomeLanguage string // 'kazakh_only' | 'russian_only' | 'bilingual' | 'trilingual'
+	SchoolName string
+	City       string
 }
 
 // FrictionResult is the computed friction output for a given profile.
@@ -39,12 +37,10 @@ func Calculate(p Profile) FrictionResult {
 	schoolFriction := schoolTypeFriction(schoolType)
 	regionFriction := regionTypeFriction(regionType)
 	extraFriction := extraInfraFriction(regionType)
-	langFriction := languageFriction(p.HomeLanguage)
 
 	score := schoolFriction*WeightSchoolType +
 		regionFriction*WeightRegionType +
-		extraFriction*WeightExtraOptions +
-		langFriction*WeightLanguage
+		extraFriction*WeightExtraOptions
 
 	score = math.Max(0, math.Min(1, score))
 
@@ -53,12 +49,11 @@ func Calculate(p Profile) FrictionResult {
 		SchoolType: schoolType,
 		RegionType: regionType,
 		Breakdown: map[string]float64{
-			"school":   schoolFriction * WeightSchoolType,
-			"region":   regionFriction * WeightRegionType,
-			"extra":    extraFriction * WeightExtraOptions,
-			"language": langFriction * WeightLanguage,
+			"school": schoolFriction * WeightSchoolType,
+			"region": regionFriction * WeightRegionType,
+			"extra":  extraFriction * WeightExtraOptions,
 		},
-		Explanation: buildExplanation(schoolType, regionType, p.HomeLanguage, score),
+		Explanation: buildExplanation(schoolType, regionType, score),
 	}
 }
 
@@ -129,22 +124,7 @@ func extraInfraFriction(region string) float64 {
 	}
 }
 
-func languageFriction(lang string) float64 {
-	switch lang {
-	case "trilingual":
-		return 0.0
-	case "bilingual":
-		return 0.3
-	case "russian_only":
-		return 0.6
-	case "kazakh_only":
-		return 1.0
-	default:
-		return 0.5
-	}
-}
-
-func buildExplanation(school, region, lang string, score float64) string {
+func buildExplanation(school, region string, score float64) string {
 	parts := []string{}
 	if school == "rural" {
 		parts = append(parts, "rural school")
@@ -157,12 +137,6 @@ func buildExplanation(school, region, lang string, score float64) string {
 	}
 	if region == "metro" {
 		parts = append(parts, "metro area")
-	}
-	if lang == "kazakh_only" {
-		parts = append(parts, "Kazakh-only household")
-	}
-	if lang == "trilingual" {
-		parts = append(parts, "trilingual household")
 	}
 
 	suffix := " — low educational friction"

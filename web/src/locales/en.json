@@ -14,8 +14,8 @@
     "features": {
       "ai": "AI Analysis",
       "aiDesc": "Claude AI analyzes your answers across 10 leadership dimensions",
-      "multilang": "3 Languages",
-      "multilangDesc": "Available in Russian, English and Kazakh",
+      "sjt": "100 Scenarios",
+      "sjtDesc": "Rank responses to realistic leadership situations",
       "radar": "Leader Profile",
       "radarDesc": "Get a detailed radar profile with interview recommendations"
     }

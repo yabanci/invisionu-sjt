@@ -1,20 +1,20 @@
-# Architecture — inVision U SJT Platform
+# Архитектура — платформа inVision U SJT
 
-## System Overview
+## Обзор системы
 
 ```mermaid
 graph LR
     WEB[Next.js 14] -->|REST| API[Go API]
     BOT[Telegram Bot] -->|REST| API
 
-    API -->|read / write| PG[(PostgreSQL 16)]
-    API -->|enqueue job| REDIS[(Redis 7)]
+    API -->|чтение / запись| PG[(PostgreSQL 16)]
+    API -->|постановка задачи| REDIS[(Redis 7)]
 
-    REDIS -->|consume job| WORKER[Background Worker]
-    WORKER -->|read answers| PG
-    WORKER -->|save analysis| PG
+    REDIS -->|обработка задачи| WORKER[Фоновый Worker]
+    WORKER -->|чтение ответов| PG
+    WORKER -->|сохранение анализа| PG
 
-    WORKER -->|score| AI
+    WORKER -->|оценка| AI
 
     subgraph AI[AI Provider]
         ANTHROPIC[Anthropic Claude]
@@ -24,29 +24,30 @@ graph LR
 
 ---
 
-## Scoring Pipeline
+## Конвейер оценивания
 
 ```mermaid
 flowchart TD
-    A([Candidate submits test\nPOST /attempts/:id/complete]) --> B[Job pushed to\nRedis Stream]
-    B --> C[Worker picks up job]
-    C --> D["Pass 1 — Claude\nInput: 100 answers + technique weights\nOutput: dimension scores 1–10,\nconsistency, pair_flags"]
-    D --> E{Any dimension\nscore < 60?}
+    A([Кандидат завершает тест\nPOST /attempts/:id/complete]) --> B[Задача отправлена в\nRedis Stream]
+    B --> C[Worker забирает задачу]
+    C --> D["Проход 1 — Claude\nВход: 100 ответов + веса техник\nВыход: баллы по измерениям 1–10,\nconsistency, pair_flags"]
+    D --> E{Есть измерение\nс баллом < 60?}
 
-    E -->|Yes| F["Pass 2 — Claude\nInput: question text for low-scoring dims\nOutput: red_flags, interview_recs"]
-    E -->|No| G["red_flags = []\ninterview_recs = []"]
+    E -->|Да| F["Проход 2 — Claude\nВход: текст вопросов по слабым измерениям\nВыход: red_flags, interview_recs"]
+    E -->|Нет| G["red_flags = []\ninterview_recs = []"]
 
-    F --> H[Merge results]
+    F --> H[Объединение результатов]
     G --> H
 
-    H --> I["Distance Traveled Engine\nLoad candidate background profile\nCalculate friction score 0.0–1.0\nadjusted = raw + friction × 15 × (1 − raw/100)"]
-    I --> J[(Save to analyses table\nraw scores · adjusted scores\nfriction breakdown · red flags\ninterview recs · tokens used)]
-    J --> K([Committee polls\nGET /analysis/:attempt_id\n→ radar chart, flags, recs])
+    H --> I["Проход 3 — Claude (если есть эссе)\nВход: вопросы эссе + ответы\nВыход: баллы по каждому эссе\n(critical_thinking, argumentation,\nself_reflection, specificity)"]
+    I --> J["Distance Traveled Engine\nЗагрузка профиля кандидата\nРасчёт friction score 0.0–1.0\nadjusted = raw + friction × 15 × (1 − raw/100)"]
+    J --> K[(Сохранение в таблицу analyses\nсырые баллы · скорректированные баллы\nfriction breakdown · red flags\ninterview recs · essay scores · tokens used)]
+    K --> L([Комиссия запрашивает\nGET /analysis/:attempt_id\n→ radar chart, flags, recs, essay scores])
 ```
 
 ---
 
-## Database Schema
+## Схема базы данных
 
 ```mermaid
 erDiagram
@@ -61,7 +62,6 @@ erDiagram
         enum school_type "elite|standard|rural"
         string city
         enum region_type "metro|city|town|rural"
-        enum home_language "trilingual|bilingual|russian_only|kazakh_only"
         float friction_score
         bool profile_completed
     }
@@ -70,11 +70,17 @@ erDiagram
         uuid id PK
         int dimension "1–10"
         string technique "FC|RS|CS|TS|AC|SC|PC|VC|IC|EC"
-        float technique_weight
-        text body_ru
-        text body_kk
-        text body_en
+        text body
+        text context
         jsonb options
+    }
+
+    essay_questions {
+        uuid id PK
+        int number
+        text body
+        int dimension
+        bool active
     }
 
     attempts {
@@ -93,6 +99,13 @@ erDiagram
         jsonb ranking "optionLabel → rank"
     }
 
+    essay_answers {
+        uuid id PK
+        uuid attempt_id FK
+        uuid essay_question_id FK
+        text response
+    }
+
     analyses {
         uuid id PK
         uuid attempt_id FK
@@ -102,6 +115,7 @@ erDiagram
         jsonb friction_breakdown
         jsonb red_flags
         jsonb interview_recs
+        jsonb essay_scores
         int consistency
         int tokens_used
     }
@@ -122,93 +136,106 @@ erDiagram
         timestamp expires_at
     }
 
-    users ||--o{ attempts : "takes"
-    users ||--o{ sessions : "has"
-    attempts ||--o{ answers : "contains"
-    attempts ||--o| analyses : "scored in"
-    questions ||--o{ answers : "answered in"
-    users ||--o{ invites : "creates"
+    users ||--o{ attempts : "проходит"
+    users ||--o{ sessions : "имеет"
+    attempts ||--o{ answers : "содержит"
+    attempts ||--o{ essay_answers : "содержит"
+    attempts ||--o| analyses : "оценивается в"
+    questions ||--o{ answers : "отвечается в"
+    essay_questions ||--o{ essay_answers : "отвечается в"
+    users ||--o{ invites : "создаёт"
 ```
 
 ---
 
-## Request Flow (Web Candidate)
+## Поток запросов (веб-кандидат)
 
 ```mermaid
 sequenceDiagram
-    participant Browser
+    participant Browser as Браузер
     participant NextJS as Next.js
     participant API as Go API
     participant DB as PostgreSQL
     participant Redis
 
-    Browser->>NextJS: GET /ru/login
-    NextJS-->>Browser: login page
+    Browser->>NextJS: GET /en/login
+    NextJS-->>Browser: страница входа
 
     Browser->>API: POST /auth/login
     API->>DB: SELECT user
-    DB-->>API: user row
+    DB-->>API: запись пользователя
     API->>DB: INSERT session
     API-->>Browser: access_token + refresh_token
 
     Browser->>API: POST /profile (school, city, language)
-    API->>DB: UPDATE users (background fields)
+    API->>DB: UPDATE users (поля профиля)
 
     Browser->>API: POST /attempts
     API->>DB: INSERT attempt
     API-->>Browser: attempt_id
 
-    Browser->>API: POST /attempts/:id/answers (100 rankings)
+    Browser->>API: POST /attempts/:id/answers (100 ранжирований)
     API->>DB: INSERT answers
+
+    Browser->>API: POST /attempts/:id/essays (5 ответов на эссе)
+    API->>DB: INSERT essay_answers
 
     Browser->>API: POST /attempts/:id/complete
     API->>Redis: XADD analysis:queue
     API-->>Browser: 202 Accepted
 
-    loop Poll until complete
+    loop Опрос до завершения
         Browser->>API: GET /analysis/:attempt_id
         API-->>Browser: {status: pending}
     end
 
-    Note over API,Redis: Worker processes job asynchronously (Claude scoring)
+    Note over API,Redis: Worker обрабатывает задачу (Проход 1 + 2 + 3 через Claude)
 
     Browser->>API: GET /analysis/:attempt_id
     API->>DB: SELECT analyses
-    API-->>Browser: scores + adjusted + flags + recs
+    API-->>Browser: scores + adjusted + flags + recs + essay_scores
 ```
 
 ---
 
-## Telegram Bot State Machine
+## Машина состояний Telegram-бота
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Profiling : /start
+    [*] --> Профилирование : /start
 
-    Profiling --> InProgress : profile submitted
+    Профилирование --> SJT : профиль заполнен
 
-    InProgress --> Paused : /pause
-    InProgress --> Done : Q100 answered
+    SJT --> Пауза : /pause
+    SJT --> Эссе : ответ на Q100
 
-    Paused --> InProgress : /resume
-    Paused --> [*] : /cancel
+    Пауза --> SJT : /resume
+    Пауза --> [*] : /cancel
 
-    Done --> [*]
+    Эссе --> Завершено : все эссе отвечены
 
-    note right of Profiling
-        Bot asks: school name,
-        city, home language
+    Завершено --> [*]
+
+    note right of Профилирование
+        Бот спрашивает: название школы,
+        город, домашний язык
     end note
 
-    note right of InProgress
-        One question per message.
-        State in Redis by telegram_id.
-        100 questions total.
+    note right of SJT
+        Один вопрос за сообщение.
+        Состояние в Redis по telegram_id.
+        Всего 100 вопросов.
     end note
 
-    note right of Paused
-        Candidate can close Telegram
-        and resume later.
+    note right of Эссе
+        5 вопросов эссе.
+        Кандидат вводит свободный
+        текст ответа на каждый вопрос.
+    end note
+
+    note right of Пауза
+        Кандидат может закрыть Telegram
+        и продолжить позже.
     end note
 ```
 
@@ -218,56 +245,52 @@ stateDiagram-v2
 
 ```mermaid
 flowchart LR
-    subgraph Input["Candidate Background"]
-        A["school_name\ne.g. НИШ Алматы"]
-        B["city\ne.g. Алматы"]
-        C["home_language\ne.g. kazakh_only"]
+    subgraph Input["Профиль кандидата"]
+        A["school_name\nнапр. НИШ Алматы"]
+        B["city\nнапр. Алматы"]
     end
 
-    subgraph Classification["Auto-Classification"]
+    subgraph Classification["Автоклассификация"]
         D["school_type\nelite=0.0 / standard=0.5 / rural=1.0"]
         E["region_type\nmetro=0.0 / city=0.3 / town=0.7 / rural=1.0"]
-        F["extracurricular\nderived from region"]
-        G["language\ntrilingual=0.0 / bilingual=0.3\nrussian_only=0.6 / kazakh_only=1.0"]
+        F["extracurricular\nвыводится из региона"]
     end
 
     subgraph Formula["Friction Score (0.0 – 1.0)"]
-        H["school × 0.40\n+ region × 0.30\n+ extra  × 0.20\n+ lang   × 0.10"]
+        H["school × 0.45\n+ region × 0.33\n+ extra  × 0.22"]
     end
 
-    subgraph Output["Score Adjustment"]
-        I["adjusted = raw + friction × 15 × (1 − raw/100)\n\nMax boost: +15 pts at friction=1.0, raw=0\nScore of 100 is never adjusted"]
+    subgraph Output["Корректировка баллов"]
+        I["adjusted = raw + friction × 15 × (1 − raw/100)\n\nМакс. бонус: +15 баллов при friction=1.0, raw=0\nБалл 100 не корректируется"]
     end
 
     A --> D
     B --> E
     B --> F
-    C --> G
 
     D --> H
     E --> H
     F --> H
-    G --> H
 
     H --> I
 ```
 
 ---
 
-## Auth Flow
+## Поток аутентификации
 
 ```mermaid
 flowchart TD
-    A([POST /auth/login]) --> B[Verify password\nbcrypt compare]
-    B --> C[Generate access token\nJWT HMAC-SHA256, 24h]
-    C --> D[Generate refresh token\n30d, stored in sessions table]
-    D --> E([Return both tokens to client])
+    A([POST /auth/login]) --> B[Проверка пароля\nbcrypt compare]
+    B --> C[Генерация access token\nJWT HMAC-SHA256, 24ч]
+    C --> D[Генерация refresh token\n30д, хранится в таблице sessions]
+    D --> E([Возврат обоих токенов клиенту])
 
-    F([Protected request\nAuthorization: Bearer token]) --> G[Middleware: parse JWT]
-    G --> H{Token valid?}
-    H -->|No| I([401 Unauthorized])
-    H -->|Yes| J[Extract user_id + role\nset in request context]
-    J --> K{Role check\nfor this route}
-    K -->|Allowed| L([Handler executes])
-    K -->|Denied| M([403 Forbidden])
+    F([Защищённый запрос\nAuthorization: Bearer token]) --> G[Middleware: разбор JWT]
+    G --> H{Токен валиден?}
+    H -->|Нет| I([401 Unauthorized])
+    H -->|Да| J[Извлечение user_id + role\nустановка в контекст запроса]
+    J --> K{Проверка роли\nдля данного маршрута}
+    K -->|Разрешено| L([Handler выполняется])
+    K -->|Запрещено| M([403 Forbidden])
 ```

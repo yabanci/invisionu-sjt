@@ -17,10 +17,11 @@ type CandidatesHandler struct {
 	users    *store.UserStore
 	attempts *store.AttemptStore
 	analysis *store.AnalysisStore
+	essays   *store.EssayStore
 }
 
-func NewCandidatesHandler(users *store.UserStore, attempts *store.AttemptStore, analysis *store.AnalysisStore) *CandidatesHandler {
-	return &CandidatesHandler{users: users, attempts: attempts, analysis: analysis}
+func NewCandidatesHandler(users *store.UserStore, attempts *store.AttemptStore, analysis *store.AnalysisStore, essays *store.EssayStore) *CandidatesHandler {
+	return &CandidatesHandler{users: users, attempts: attempts, analysis: analysis, essays: essays}
 }
 
 func (h *CandidatesHandler) List(w http.ResponseWriter, r *http.Request) {
@@ -76,6 +77,8 @@ func (h *CandidatesHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var latestAnalysis interface{}
+	var essayAnswers interface{}
+	var essayQuestions interface{}
 	for _, a := range attempts {
 		if a.CompletedAt != nil {
 			an, err := h.analysis.GetByAttemptID(r.Context(), a.ID)
@@ -85,15 +88,30 @@ func (h *CandidatesHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 			}
 			if an != nil {
 				latestAnalysis = an
-				break
 			}
+			ea, err := h.essays.GetAnswers(r.Context(), a.ID)
+			if err != nil {
+				logError(r, "GetByID.GetEssayAnswers", err)
+			} else if len(ea) > 0 {
+				essayAnswers = ea
+			}
+			break
 		}
 	}
 
+	eq, err := h.essays.ListQuestions(r.Context())
+	if err != nil {
+		logError(r, "GetByID.ListEssayQuestions", err)
+	} else if len(eq) > 0 {
+		essayQuestions = eq
+	}
+
 	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"user":     user,
-		"attempts": attempts,
-		"analysis": latestAnalysis,
+		"user":            user,
+		"attempts":        attempts,
+		"analysis":        latestAnalysis,
+		"essay_answers":   essayAnswers,
+		"essay_questions": essayQuestions,
 	})
 }
 

@@ -2,7 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-const locales = ['ru', 'en', 'kk'] as const;
+const locales = ['en'] as const;
 type Locale = (typeof locales)[number];
 
 interface Props {

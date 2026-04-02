@@ -3,925 +3,250 @@
     "number": 1,
     "technique": "FC",
     "dimension": 1,
-    "body_ru": "Ты узнаёшь, что распределение грантов в программе не нарушает правил, но явно работает в пользу кандидатов с нужными связями. Никто из пострадавших тебя об этом не просил.",
-    "body_en": "You learn that the grant distribution in the program doesn't violate any rules, but clearly favors candidates with the right connections. None of those affected have asked you to do anything.",
-    "body_kk": "Бағдарламадағы грант бөлу ережелерді бұзбайтынын, бірақ байланыстары бар үміткерлердің пайдасына жұмыс істейтінін білесің. Зардап шеккендердің ешқайсысы сенен ештеңе сұраған жоқ.",
-    "context_ru": "Поднять это — значит стать неудобным человеком.",
-    "context_en": "Raising this means becoming the uncomfortable person in the room.",
-    "context_kk": "Мұны көтеру — ыңғайсыз адамға айналу дегенді білдіреді.",
     "options": [
       {
         "label": "A",
-        "text_ru": "Документирую конкретные случаи и направляю в надзорный орган — анонимно.",
-        "text_en": "I document specific cases and report them to the oversight body — anonymously.",
-        "text_kk": "Нақты жағдайларды құжаттаймын және бақылау органына жолдаймын — анонимді түрде."
+        "text": "I document specific cases and report them to the oversight body — anonymously."
       },
       {
         "label": "B",
-        "text_ru": "Разговариваю с организаторами напрямую: описываю паттерн и прошу объяснений.",
-        "text_en": "I speak directly with the organizers: describe the pattern and ask for an explanation.",
-        "text_kk": "Ұйымдастырушылармен тікелей сөйлесемін: заңдылықты сипаттаймын және түсіндіруін сұраймын."
+        "text": "I speak directly with the organizers: describe the pattern and ask for an explanation."
       },
       {
         "label": "C",
-        "text_ru": "Рассказываю тем, кого это касается, — пусть сами решают, что делать.",
-        "text_en": "I tell those who are affected — let them decide what to do.",
-        "text_kk": "Мұның қатысы бар адамдарға айтамын — олар не істейтінін өздері шешсін."
+        "text": "I tell those who are affected — let them decide what to do."
       },
       {
         "label": "D",
-        "text_ru": "Публично указываю на это — чтобы проблема стала видимой, даже если меня осудят.",
-        "text_en": "I point it out publicly — to make the problem visible, even if I face criticism.",
-        "text_kk": "Мұны жариялы түрде атаймын — мені сынасада, мәселе көрінетін болсын деп."
+        "text": "I point it out publicly — to make the problem visible, even if I face criticism."
       }
-    ]
+    ],
+    "body": "You learn that the grant distribution in the program doesn't violate any rules, but clearly favors candidates with the right connections. None of those affected have asked you to do anything.",
+    "context": "Raising this means becoming the uncomfortable person in the room."
   },
   {
     "number": 2,
     "technique": "TF",
     "dimension": 1,
-    "body_ru": "Твоя команда выиграла грант. После объявления ты случайно слышишь, что жюри перепутало вашу работу с другой — более сильной. Исправление аннулирует ваш выигрыш.",
-    "body_en": "Your team won a grant. After the announcement, you overhear that the jury confused your work with another — stronger — submission. Correcting the error would void your win.",
-    "body_kk": "Командаң грант ұтып алды. Жариялаудан кейін қазылар алқасының сіздің жұмысыңызды басқа — күшті — жұмыспен шатастырғанын кездейсоқ естисің. Қатені түзету жеңісіңді жойып жібереді.",
-    "context_ru": "Деньги уже распределены. Тебя никто не спрашивал.",
-    "context_en": "The money has already been distributed. No one asked you.",
-    "context_kk": "Ақша бөлінді. Ешкім сенен сұраған жоқ.",
     "options": [
       {
         "label": "A",
-        "text_ru": "Сообщаю организаторам — даже если это стоит нам гранта.",
-        "text_en": "I inform the organizers — even if it costs us the grant.",
-        "text_kk": "Ұйымдастырушыларға хабарлаймын — бұл грантқа тұрса да."
+        "text": "I inform the organizers — even if it costs us the grant."
       },
       {
         "label": "B",
-        "text_ru": "Молчу. Нас оценили официально, правила не нарушены.",
-        "text_en": "I stay silent. We were officially evaluated; no rules were broken.",
-        "text_kk": "Үндемеймін. Бізді ресми бағалады, ережелер бұзылмады."
+        "text": "I stay silent. We were officially evaluated; no rules were broken."
       },
       {
         "label": "C",
-        "text_ru": "Обсуждаю с командой и принимаем решение вместе — это касается всех.",
-        "text_en": "I discuss it with the team and we decide together — this affects everyone.",
-        "text_kk": "Командамен талқылаймын және бірге шешім қабылдаймыз — бұл бәріне қатысты."
+        "text": "I discuss it with the team and we decide together — this affects everyone."
       },
       {
         "label": "D",
-        "text_ru": "Анонимно намекаю организаторам, что стоит перепроверить.",
-        "text_en": "I anonymously hint to the organizers that they should double-check.",
-        "text_kk": "Ұйымдастырушыларға қайта тексеру керек екенін анонимді түрде меңзеймін."
+        "text": "I anonymously hint to the organizers that they should double-check."
       }
-    ]
+    ],
+    "body": "Your team won a grant. After the announcement, you overhear that the jury confused your work with another — stronger — submission. Correcting the error would void your win.",
+    "context": "The money has already been distributed. No one asked you."
   },
   {
     "number": 3,
     "technique": "PB",
     "dimension": 1,
-    "body_ru": "Вспомни реальный случай, когда ты видел несправедливое решение. Как обычно ты себя ведёшь в таких ситуациях?",
-    "body_en": "Recall a real situation where you witnessed an unfair decision. How do you typically behave in such situations?",
-    "body_kk": "Әділетсіз шешімге куәгер болған нақты жағдайды есіңе түсір. Мұндай жағдайларда қалай ұстанасың?",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
     "options": [
       {
         "label": "A",
-        "text_ru": "Поднимаю вопрос сам, даже если никто больше не реагирует.",
-        "text_en": "I raise the issue myself, even if no one else responds.",
-        "text_kk": "Мәселені өзім көтеремін, басқалар әрекет етпесе де."
+        "text": "I raise the issue myself, even if no one else responds."
       },
       {
         "label": "B",
-        "text_ru": "Жду, пока кто-то другой скажет первым — тогда поддерживаю.",
-        "text_en": "I wait for someone else to speak first — then I support them.",
-        "text_kk": "Біреу бірінші айтқанша күтемін — сосын қолдаймын."
+        "text": "I wait for someone else to speak first — then I support them."
       },
       {
         "label": "C",
-        "text_ru": "Говорю об этом в частных разговорах, но не публично.",
-        "text_en": "I talk about it in private conversations, but not publicly.",
-        "text_kk": "Бұл туралы жеке әңгімелерде айтамын, бірақ жариялы түрде емес."
+        "text": "I talk about it in private conversations, but not publicly."
       },
       {
         "label": "D",
-        "text_ru": "Оцениваю, стоит ли результат конфликта — и часто решаю не вмешиваться.",
-        "text_en": "I weigh whether the outcome is worth the conflict — and often decide not to intervene.",
-        "text_kk": "Нәтиже жанжалға тұрарлық па деп бағалаймын — және жиі араласпауды шешемін."
+        "text": "I weigh whether the outcome is worth the conflict — and often decide not to intervene."
       }
-    ]
+    ],
+    "body": "Recall a real situation where you witnessed an unfair decision. How do you typically behave in such situations?",
+    "context": null
   },
   {
     "number": 4,
     "technique": "FR",
     "dimension": 1,
-    "body_ru": "Как часто ты реально оспариваешь решения старших (учителей, организаторов, руководителей), если считаешь их несправедливыми?",
-    "body_en": "How often do you actually challenge decisions made by those in authority (teachers, organizers, managers) when you believe they are unfair?",
-    "body_kk": "Үлкендердің (мұғалімдер, ұйымдастырушылар, жетекшілер) шешімдерін әділетсіз деп санасаң, оларға қаншалықты жиі қарсы шығасың?",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
     "options": [
       {
         "label": "A",
-        "text_ru": "Почти всегда — если вижу несправедливость, говорю об этом.",
-        "text_en": "Almost always — if I see injustice, I speak up.",
-        "text_kk": "Дерлік әрдайым — әділетсіздік көрсем, айтамын."
+        "text": "Almost always — if I see injustice, I speak up."
       },
       {
         "label": "B",
-        "text_ru": "Иногда — когда ситуация достаточно серьёзная и есть шанс быть услышанным.",
-        "text_en": "Sometimes — when the situation is serious enough and there is a chance of being heard.",
-        "text_kk": "Кейде — жағдай жеткілікті түрде маңызды болса және естілу мүмкіндігі болса."
+        "text": "Sometimes — when the situation is serious enough and there is a chance of being heard."
       },
       {
         "label": "C",
-        "text_ru": "Редко — обычно решаю, что это не моё дело или бесполезно.",
-        "text_en": "Rarely — I usually decide it's not my place or it won't make a difference.",
-        "text_kk": "Сирек — бұл менің ісім емес немесе пайдасыз деп шешемін."
+        "text": "Rarely — I usually decide it's not my place or it won't make a difference."
       },
       {
         "label": "D",
-        "text_ru": "Почти никогда — конфликт со старшими слишком дорого обходится.",
-        "text_en": "Almost never — conflict with those in authority costs too much.",
-        "text_kk": "Дерлік ешқашан — үлкендермен жанжал тым қымбатқа түседі."
+        "text": "Almost never — conflict with those in authority costs too much."
       }
-    ]
+    ],
+    "body": "How often do you actually challenge decisions made by those in authority (teachers, organizers, managers) when you believe they are unfair?",
+    "context": null
   },
   {
     "number": 5,
     "technique": "DT",
     "dimension": 1,
-    "body_ru": "В твоей школе директор отменил мероприятие для учеников из других районов, сославшись на «бюджетные ограничения». Ты знаешь, что деньги есть — просто другие приоритеты.",
-    "body_en": "Your school's principal cancelled an event for students from other districts, citing 'budget constraints.' You know the money exists — it's just a matter of different priorities.",
-    "body_kk": "Мектебіңнің директоры басқа аудандардан келген оқушыларға арналған іс-шараны «бюджет шектеулеріне» сілтеме жасап жойып жіберді. Ақша бар екенін білесің — жай ғана басқа басымдықтар.",
-    "context_ru": "Директор тебя уважает. Конфликт разрушит это.",
-    "context_en": "The principal respects you. A conflict would destroy that.",
-    "context_kk": "Директор сені сыйлайды. Жанжал мұны бұзады.",
     "options": [
       {
         "label": "A",
-        "text_ru": "Иду к директору напрямую: задаю вопросы по бюджету, не обвиняя.",
-        "text_en": "I go directly to the principal: ask questions about the budget without accusing.",
-        "text_kk": "Директорға тікелей барамын: айыптамай, бюджет туралы сұрақ қоямын."
+        "text": "I go directly to the principal: ask questions about the budget without accusing."
       },
       {
         "label": "B",
-        "text_ru": "Организую альтернативное мероприятие без школьных ресурсов.",
-        "text_en": "I organize an alternative event without school resources.",
-        "text_kk": "Мектеп ресурстарынсыз балама іс-шара ұйымдастырамын."
+        "text": "I organize an alternative event without school resources."
       },
       {
         "label": "C",
-        "text_ru": "Собираю подписи от учеников и родителей — усиливаю давление.",
-        "text_en": "I collect signatures from students and parents — building pressure.",
-        "text_kk": "Оқушылар мен ата-аналардан қолтаңба жинаймын — қысымды күшейтемін."
+        "text": "I collect signatures from students and parents — building pressure."
       },
       {
         "label": "D",
-        "text_ru": "Пишу в районный отдел образования — выхожу выше директора.",
-        "text_en": "I write to the district education department — going above the principal.",
-        "text_kk": "Аудандық білім бөліміне жазамын — директордан жоғарыға шығамын."
+        "text": "I write to the district education department — going above the principal."
       }
-    ]
+    ],
+    "body": "Your school's principal cancelled an event for students from other districts, citing 'budget constraints.' You know the money exists — it's just a matter of different priorities.",
+    "context": "The principal respects you. A conflict would destroy that."
   },
   {
     "number": 6,
     "technique": "RS",
     "dimension": 1,
-    "body_ru": "Ты свидетель того, как авторитетный куратор программы присваивает себе идею участника. Если заявишь — потеряешь доступ к программе.",
-    "body_en": "You witness a respected program mentor taking credit for a participant's idea. Speaking up means losing your access to the program.",
-    "body_kk": "Бағдарламаның беделді кураторының қатысушының идеясын өзіне иемденіп жатқанына куәгер боласың. Айтсаң — бағдарламаға кіру мүмкіндігінен айырыласың.",
-    "context_ru": "Участник об этом не знает.",
-    "context_en": "The participant doesn't know about it.",
-    "context_kk": "Қатысушы бұл туралы білмейді.",
     "options": [
       {
         "label": "A",
-        "text_ru": "Рассказываю участнику, что видел — пусть сам решает, как действовать.",
-        "text_en": "I tell the participant what I saw — let them decide how to act.",
-        "text_kk": "Қатысушыға не көргенімді айтамын — ол қалай әрекет ететінін өзі шешсін."
+        "text": "I tell the participant what I saw — let them decide how to act."
       },
       {
         "label": "B",
-        "text_ru": "Говорю куратору наедине, что видел и что это нехорошо.",
-        "text_en": "I speak to the mentor privately — tell them what I saw and that it was wrong.",
-        "text_kk": "Кураторға жеке айтамын — не көргенімді және бұл дұрыс емес екенін айтамын."
+        "text": "I speak to the mentor privately — tell them what I saw and that it was wrong."
       },
       {
         "label": "C",
-        "text_ru": "Молчу. Это не мой конфликт, и цена слишком высока.",
-        "text_en": "I stay silent. It's not my conflict, and the cost is too high.",
-        "text_kk": "Үндемеймін. Бұл менің жанжалым емес, және баға тым жоғары."
+        "text": "I stay silent. It's not my conflict, and the cost is too high."
       },
       {
         "label": "D",
-        "text_ru": "Документирую и сохраняю — на случай, если участник сам начнёт разбираться.",
-        "text_en": "I document and save it — in case the participant decides to address it themselves.",
-        "text_kk": "Құжаттаймын және сақтаймын — қатысушы өзі шешуге кіріссе деп."
+        "text": "I document and save it — in case the participant decides to address it themselves."
       }
-    ]
+    ],
+    "body": "You witness a respected program mentor taking credit for a participant's idea. Speaking up means losing your access to the program.",
+    "context": "The participant doesn't know about it."
   },
   {
     "number": 7,
     "technique": "FC",
     "dimension": 1,
-    "body_ru": "Правило программы невыгодно именно тем, кому программа должна помогать — небогатым абитуриентам. Организаторы не замечают этого. Ты можешь поднять вопрос, но это замедлит твой собственный процесс подачи заявки.",
-    "body_en": "A program rule works against the very people the program is meant to help — applicants without financial means. The organizers haven't noticed. You can raise the issue, but it will slow down your own application process.",
-    "body_kk": "Бағдарламаның ережесі бағдарлама көмектесуі тиіс адамдарға — мүмкіндігі шектеулі үміткерлерге — тиімсіз. Ұйымдастырушылар мұны байқамайды. Мәселені көтере аласың, бірақ бұл өз өтінімің процесін баяулатады.",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
     "options": [
       {
         "label": "A",
-        "text_ru": "Поднимаю вопрос сейчас, даже если это задержит мою заявку.",
-        "text_en": "I raise the issue now, even if it delays my application.",
-        "text_kk": "Мәселені қазір көтеремін, өтінімімді кешіктірсе де."
+        "text": "I raise the issue now, even if it delays my application."
       },
       {
         "label": "B",
-        "text_ru": "Подаю заявку, потом поднимаю вопрос — не теряю своё место ради принципа.",
-        "text_en": "I submit my application first, then raise the issue — I won't sacrifice my spot for principle.",
-        "text_kk": "Алдымен өтінім беремін, содан кейін мәселені көтеремін — принцип үшін орнымнан айырылмаймын."
+        "text": "I submit my application first, then raise the issue — I won't sacrifice my spot for principle."
       },
       {
         "label": "C",
-        "text_ru": "Поднимаю анонимно через форму обратной связи — без задержки для себя.",
-        "text_en": "I raise it anonymously through the feedback form — no delay for myself.",
-        "text_kk": "Кері байланыс формасы арқылы анонимді түрде көтеремін — өзімді кешіктірмей."
+        "text": "I raise it anonymously through the feedback form — no delay for myself."
       },
       {
         "label": "D",
-        "text_ru": "Говорю другим абитуриентам — пусть они поднимают, у меня больше потерять.",
-        "text_en": "I tell other applicants — let them raise it; I have more to lose.",
-        "text_kk": "Басқа үміткерлерге айтамын — олар көтерсін, менде жоғалтатыным көп."
+        "text": "I tell other applicants — let them raise it; I have more to lose."
       }
-    ]
+    ],
+    "body": "A program rule works against the very people the program is meant to help — applicants without financial means. The organizers haven't noticed. You can raise the issue, but it will slow down your own application process.",
+    "context": null
   },
   {
     "number": 8,
     "technique": "TF",
     "dimension": 1,
-    "body_ru": "Тебя попросили оценить проекты конкурентов на хакатоне. Один проект явно сильнее твоего. Организаторы не проверяют честность оценок.",
-    "body_en": "You've been asked to evaluate competitors' projects at a hackathon. One project is clearly stronger than yours. The organizers don't verify the fairness of evaluations.",
-    "body_kk": "Хакатонда бәсекелестердің жобаларын бағалауды сұрады. Бір жоба сенікінен анық күшті. Ұйымдастырушылар бағалаулардың әділдігін тексермейді.",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
     "options": [
       {
         "label": "A",
-        "text_ru": "Оцениваю его справедливо — даже если он обгонит меня.",
-        "text_en": "I evaluate it fairly — even if it means they'll beat me.",
-        "text_kk": "Оны әділ бағалаймын — олар мені озып кетсе де."
+        "text": "I evaluate it fairly — even if it means they'll beat me."
       },
       {
         "label": "B",
-        "text_ru": "Ставлю ему немного ниже — в рамках субъективности, никто не докажет.",
-        "text_en": "I rate it slightly lower — within the bounds of subjectivity; no one can prove it.",
-        "text_kk": "Оған сәл төменірек қоямын — субъективтілік шеңберінде, ешкім дәлелдей алмайды."
+        "text": "I rate it slightly lower — within the bounds of subjectivity; no one can prove it."
       },
       {
         "label": "C",
-        "text_ru": "Воздерживаюсь и говорю организаторам о конфликте интересов.",
-        "text_en": "I abstain and inform the organizers of the conflict of interest.",
-        "text_kk": "Бас тартамын және ұйымдастырушыларға мүдделер қақтығысы туралы айтамын."
+        "text": "I abstain and inform the organizers of the conflict of interest."
       },
       {
         "label": "D",
-        "text_ru": "Оцениваю честно, но пишу подробный отзыв, который поможет своим.",
-        "text_en": "I evaluate fairly, but write a detailed review that helps my own team.",
-        "text_kk": "Әділ бағалаймын, бірақ өз командама көмектесетін егжей-тегжейлі пікір жазамын."
+        "text": "I evaluate fairly, but write a detailed review that helps my own team."
       }
-    ]
+    ],
+    "body": "You've been asked to evaluate competitors' projects at a hackathon. One project is clearly stronger than yours. The organizers don't verify the fairness of evaluations.",
+    "context": null
   },
   {
     "number": 9,
     "technique": "PB",
     "dimension": 1,
-    "body_ru": "Как часто в прошлом ты поднимал неудобные темы в группах, где это могло тебя изолировать?",
-    "body_en": "How often in the past have you raised uncomfortable topics in groups where doing so could have isolated you?",
-    "body_kk": "Өткенде сені оқшаулауы мүмкін топтарда ыңғайсыз тақырыптарды қаншалықты жиі көтердің?",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
     "options": [
       {
         "label": "A",
-        "text_ru": "Регулярно — неудобная правда важнее комфорта группы.",
-        "text_en": "Regularly — an uncomfortable truth matters more than the group's comfort.",
-        "text_kk": "Үнемі — ыңғайсыз шындық топтың жайлылығынан маңыздырақ."
+        "text": "Regularly — an uncomfortable truth matters more than the group's comfort."
       },
       {
         "label": "B",
-        "text_ru": "Иногда — когда был уверен, что меня поддержат хотя бы некоторые.",
-        "text_en": "Sometimes — when I was confident that at least some people would support me.",
-        "text_kk": "Кейде — кем дегенде кейбіреулер мені қолдайтынына сенімді болғанда."
+        "text": "Sometimes — when I was confident that at least some people would support me."
       },
       {
         "label": "C",
-        "text_ru": "Редко — обычно дожидался, пока момент пройдёт.",
-        "text_en": "Rarely — I usually waited for the moment to pass.",
-        "text_kk": "Сирек — сәт өтіп кетуін күттім."
+        "text": "Rarely — I usually waited for the moment to pass."
       },
       {
         "label": "D",
-        "text_ru": "Не поднимал — выбираю, в каких группах быть, а не менять их.",
-        "text_en": "I didn't — I choose which groups to be in rather than trying to change them.",
-        "text_kk": "Көтерген жоқпын — топтарды өзгертудің орнына, қандай топта болуды таңдаймын."
+        "text": "I didn't — I choose which groups to be in rather than trying to change them."
       }
-    ]
+    ],
+    "body": "How often in the past have you raised uncomfortable topics in groups where doing so could have isolated you?",
+    "context": null
   },
   {
     "number": 10,
     "technique": "DT",
     "dimension": 1,
-    "body_ru": "Ты знаешь, что организация, которая тебе нравится и в которой ты хочешь работать, использует непрозрачные критерии отбора. Это не незаконно, но несправедливо.",
-    "body_en": "You know that an organization you admire and want to work for uses opaque selection criteria. It's not illegal, but it's unfair.",
-    "body_kk": "Ұнататын және жұмыс істегің келетін ұйым мөлдір емес іріктеу өлшемшарттарын қолданатынын білесің. Бұл заңсыз емес, бірақ әділетсіз.",
-    "context_ru": "Ты ещё не подал заявку.",
-    "context_en": "You haven't applied yet.",
-    "context_kk": "Әлі өтінім бермедің.",
     "options": [
       {
         "label": "A",
-        "text_ru": "Подаю заявку и внутри работаю над изменением критериев.",
-        "text_en": "I apply and work from the inside to change the criteria.",
-        "text_kk": "Өтінім беремін және ішінде өлшемшарттарды өзгерту үшін жұмыс жасаймын."
+        "text": "I apply and work from the inside to change the criteria."
       },
       {
         "label": "B",
-        "text_ru": "Отказываюсь участвовать, пока критерии не станут прозрачными.",
-        "text_en": "I refuse to participate until the criteria become transparent.",
-        "text_kk": "Өлшемшарттар мөлдір болғанша қатысудан бас тартамын."
+        "text": "I refuse to participate until the criteria become transparent."
       },
       {
         "label": "C",
-        "text_ru": "Подаю заявку, но публично критикую их практику до результатов.",
-        "text_en": "I apply, but publicly criticize their practice before results are announced.",
-        "text_kk": "Өтінім беремін, бірақ нәтижелер жарияланғанға дейін олардың тәжірибесін жариялы сынаймын."
+        "text": "I apply, but publicly criticize their practice before results are announced."
       },
       {
         "label": "D",
-        "text_ru": "Подаю заявку и молчу — изнутри легче что-то изменить.",
-        "text_en": "I apply and stay quiet — it's easier to change things from the inside.",
-        "text_kk": "Өтінім беремін де үндемеймін — ішінен бірдеңені өзгерту оңайырақ."
+        "text": "I apply and stay quiet — it's easier to change things from the inside."
       }
-    ]
-  },
-  {
-    "number": 11,
-    "technique": "PB",
-    "dimension": 2,
-    "body_ru": "Вспомни последний раз, когда тебе дали серьёзную критику по твоей работе. Что происходило внутри в первые несколько часов?",
-    "body_en": "Recall the last time you received serious criticism of your work. What was happening inside you during the first few hours?",
-    "body_kk": "Жұмысыңа қатысты ауыр сын алған соңғы жағдайды есіңе түсір. Алғашқы бірнеше сағатта іштей не болды?",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Хотел разобраться: в чём конкретно критик прав, а в чём нет.",
-        "text_en": "I wanted to understand: where exactly the critic was right and where they weren't.",
-        "text_kk": "Түсінгім келді: сыншы нақты қайда дұрыс, қайда емес."
-      },
-      {
-        "label": "B",
-        "text_ru": "Чувствовал обиду или защитную реакцию — и потом шёл разбирать.",
-        "text_en": "I felt hurt or defensive — and then went to analyze it later.",
-        "text_kk": "Ренжу немесе қорғаныс сезімін сезіндім — содан кейін талдауға кірістім."
-      },
-      {
-        "label": "C",
-        "text_ru": "Принял к сведению, но внутри чаще думал об оправданиях.",
-        "text_en": "I took it on board, but internally I was mostly thinking of justifications.",
-        "text_kk": "Ескертпе ретінде қабылдадым, бірақ іштей жиі ақтаулар туралы ойладым."
-      },
-      {
-        "label": "D",
-        "text_ru": "Постарался как можно быстрее забыть и двигаться дальше.",
-        "text_en": "I tried to forget it as quickly as possible and move on.",
-        "text_kk": "Мүмкіндігінше тезірек ұмытып, алға жылжуға тырыстым."
-      }
-    ]
-  },
-  {
-    "number": 12,
-    "technique": "FR",
-    "dimension": 2,
-    "body_ru": "Как часто ты сам просишь критику — не дожидаясь, пока её дадут?",
-    "body_en": "How often do you proactively ask for criticism — without waiting for it to be given?",
-    "body_kk": "Берілгенін күтпей, өзің сынды қаншалықты жиі сұрайсың?",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Регулярно — прошу конкретной обратной связи после важных работ.",
-        "text_en": "Regularly — I ask for specific feedback after important work.",
-        "text_kk": "Үнемі — маңызды жұмыстардан кейін нақты кері байланыс сұраймын."
-      },
-      {
-        "label": "B",
-        "text_ru": "Иногда — когда чувствую, что сделал хорошо и хочу подтверждения.",
-        "text_en": "Sometimes — when I feel I've done well and want confirmation.",
-        "text_kk": "Кейде — жақсы жасадым деп сезінгенде және растауды қалағанда."
-      },
-      {
-        "label": "C",
-        "text_ru": "Редко — жду, пока скажут сами.",
-        "text_en": "Rarely — I wait for others to say it themselves.",
-        "text_kk": "Сирек — өздері айтқанша күтемін."
-      },
-      {
-        "label": "D",
-        "text_ru": "Почти никогда — критика снижает мотивацию, лучше двигаться вперёд.",
-        "text_en": "Almost never — criticism lowers motivation; it's better to keep moving forward.",
-        "text_kk": "Дерлік ешқашан — сын ынталандыруды төмендетеді, алға жылжыған дұрыс."
-      }
-    ]
-  },
-  {
-    "number": 13,
-    "technique": "TF",
-    "dimension": 2,
-    "body_ru": "Тебе предложили войти в проект на ведущей роли. Ты понимаешь, что навыков для этого пока не хватает, но никто из команды этого не знает.",
-    "body_en": "You've been offered a lead role in a project. You realize you don't yet have the skills for it, but no one on the team knows this.",
-    "body_kk": "Жобада жетекші рөл ұсынылды. Бұл үшін әлі дағдыларың жеткіліксіз екенін түсінесің, бірақ командадағы ешкім бұны білмейді.",
-    "context_ru": "Отказ = потеря возможности. Согласие = риск провала на виду.",
-    "context_en": "Declining = losing the opportunity. Accepting = risking visible failure.",
-    "context_kk": "Бас тарту = мүмкіндікті жоғалту. Келісу = көпшілік алдында сәтсіздік қаупі.",
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Соглашаюсь и честно говорю команде о своих пробелах — попрошу поддержки.",
-        "text_en": "I accept and honestly tell the team about my gaps — I'll ask for support.",
-        "text_kk": "Келісемін және командаға өзімдегі олқылықтар туралы шынайы айтамын — қолдау сұраймын."
-      },
-      {
-        "label": "B",
-        "text_ru": "Соглашаюсь и самостоятельно быстро закрываю пробелы, пока никто не заметил.",
-        "text_en": "I accept and independently fill the gaps quickly before anyone notices.",
-        "text_kk": "Келісемін және ешкім байқамай тұрып, олқылықтарды өз бетімше жылдам жабамын."
-      },
-      {
-        "label": "C",
-        "text_ru": "Отказываюсь — лучше пропустить, чем подвести людей.",
-        "text_en": "I decline — better to pass than to let people down.",
-        "text_kk": "Бас тартамын — адамдарды ренжітуден гөрі жіберіп алған дұрыс."
-      },
-      {
-        "label": "D",
-        "text_ru": "Уточняю у предлагающего, что конкретно нужно, и честно оцениваю соответствие.",
-        "text_en": "I clarify with the person offering what exactly is needed, and honestly assess my fit.",
-        "text_kk": "Ұсынушыдан нақты не қажет екенін нақтылаймын және өзімнің сәйкестігімді шынайы бағалаймын."
-      }
-    ]
-  },
-  {
-    "number": 14,
-    "technique": "RS",
-    "dimension": 2,
-    "body_ru": "Ты потратил три месяца на исследование. Более сильная работа другого автора закрывает тему лучше тебя. Твоя работа уже анонсирована.",
-    "body_en": "You spent three months on research. Another author's stronger work covers the topic better than yours. Your work has already been announced.",
-    "body_kk": "Зерттеуге үш ай жұмсадың. Басқа автордың күшті жұмысы тақырыпты сенікінен жақсырақ жауып тастады. Жұмысың бұрыннан жарияланды.",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Публично признаю, что другая работа лучше, и рекомендую её своей аудитории.",
-        "text_en": "I publicly acknowledge that the other work is better and recommend it to my audience.",
-        "text_kk": "Екінші жұмыс жақсырақ екенін жариялы мойындаймын және оны аудиторияма ұсынамын."
-      },
-      {
-        "label": "B",
-        "text_ru": "Публикую свою работу, указав на отличия — у меня другой угол зрения.",
-        "text_en": "I publish my work, pointing out the differences — I have a different perspective.",
-        "text_kk": "Жұмысымды жариялаймын, айырмашылықтарды атап өтемін — менде басқа көзқарас бар."
-      },
-      {
-        "label": "C",
-        "text_ru": "Откладываю публикацию и переосмысливаю направление.",
-        "text_en": "I postpone publication and rethink the direction.",
-        "text_kk": "Жариялауды кейінге қалдырамын және бағытты қайта қарастырамын."
-      },
-      {
-        "label": "D",
-        "text_ru": "Публикую как есть — работа уже анонсирована, аудитория не обязана знать про другую.",
-        "text_en": "I publish as is — the work is already announced; the audience doesn't need to know about the other one.",
-        "text_kk": "Бар күйінде жариялаймын — жұмыс бұрыннан жарияланды, аудитория екіншісі туралы білмеуі де мүмкін."
-      }
-    ]
-  },
-  {
-    "number": 15,
-    "technique": "FC",
-    "dimension": 2,
-    "body_ru": "Ты получил грант на проект. В процессе работы понял, что исходная гипотеза неверна. Результаты честны, но разочаровывают.",
-    "body_en": "You received a grant for a project. In the process of working on it, you realized the original hypothesis was wrong. The results are honest, but disappointing.",
-    "body_kk": "Жоба үшін грант алдың. Жұмыс барысында бастапқы гипотезаның қате екенін түсіндің. Нәтижелер шынайы, бірақ көңіл қалдырады.",
-    "context_ru": "Финансирующий орган ждёт подтверждения гипотезы.",
-    "context_en": "The funding body is expecting the hypothesis to be confirmed.",
-    "context_kk": "Қаржыландырушы орган гипотезаның расталуын күтуде.",
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Пишу честный отчёт с отрицательным результатом — это тоже ценные данные.",
-        "text_en": "I write an honest report with a negative result — that is also valuable data.",
-        "text_kk": "Теріс нәтижемен шынайы есеп жазамын — бұл да бағалы деректер."
-      },
-      {
-        "label": "B",
-        "text_ru": "Переформулирую гипотезу под полученные данные — технически честно.",
-        "text_en": "I reframe the hypothesis to fit the obtained data — technically honest.",
-        "text_kk": "Гипотезаны алынған деректерге сай қайта тұжырымдаймын — техникалық тұрғыдан шынайы."
-      },
-      {
-        "label": "C",
-        "text_ru": "Прошу о продлении гранта для дополнительного исследования.",
-        "text_en": "I request a grant extension for additional research.",
-        "text_kk": "Қосымша зерттеу үшін грантты ұзарту туралы сұраймын."
-      },
-      {
-        "label": "D",
-        "text_ru": "Связываюсь с финансирующим органом заранее и обсуждаю ситуацию.",
-        "text_en": "I contact the funding body in advance and discuss the situation.",
-        "text_kk": "Алдын ала қаржыландырушы органмен байланысып, жағдайды талқылаймын."
-      }
-    ]
-  },
-  {
-    "number": 16,
-    "technique": "DT",
-    "dimension": 2,
-    "body_ru": "На воркшопе эксперт жёстко критикует подход, который ты использовал в своём проекте. Его аргументы частично верны, частично — не применимы к твоему контексту.",
-    "body_en": "At a workshop, an expert harshly criticizes the approach you used in your project. Their arguments are partly valid, partly inapplicable to your context.",
-    "body_kk": "Воркшопта сарапшы өз жобаңда қолданған тәсілді қатаң сынайды. Олардың дәлелдері ішінара дұрыс, ішінара — сенің контекстіңе қолданылмайды.",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Соглашаюсь публично со всем — не хочу спорить с экспертом на людях.",
-        "text_en": "I publicly agree with everything — I don't want to argue with an expert in front of others.",
-        "text_kk": "Бәрімен жариялы келісемін — сарапшымен жұрт алдында дауласқым келмейді."
-      },
-      {
-        "label": "B",
-        "text_ru": "Уточняю, какая часть критики применима к моему случаю, и вступаю в диалог.",
-        "text_en": "I clarify which part of the criticism applies to my case and engage in dialogue.",
-        "text_kk": "Сынның қай бөлігі менің жағдайыма қолданылатынын нақтылаймын және диалогқа түсемін."
-      },
-      {
-        "label": "C",
-        "text_ru": "Молчу на встрече, но потом исследую вопрос самостоятельно.",
-        "text_en": "I stay silent during the session, but then investigate the question independently.",
-        "text_kk": "Жиналыста үндемеймін, бірақ кейін мәселені өз бетімше зерттеймін."
-      },
-      {
-        "label": "D",
-        "text_ru": "Защищаю свой подход, объясняя контекст — не все критерии одинаково релевантны.",
-        "text_en": "I defend my approach by explaining the context — not all criteria are equally relevant.",
-        "text_kk": "Контекстті түсіндіре отырып, тәсілімді қорғаймын — барлық өлшемшарттар бірдей маңызды емес."
-      }
-    ]
-  },
-  {
-    "number": 17,
-    "technique": "PB",
-    "dimension": 2,
-    "body_ru": "Как часто ты менял принципиальную позицию или подход после того, как кто-то тебя убедил аргументами?",
-    "body_en": "How often have you changed a core position or approach after someone convinced you with arguments?",
-    "body_kk": "Біреу сені дәлелдермен сендіргеннен кейін, принципті позицияңды немесе тәсіліңді қаншалықты жиі өзгерттің?",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Часто — если аргументы сильнее моих, меняю позицию без колебаний.",
-        "text_en": "Often — if the arguments are stronger than mine, I change my position without hesitation.",
-        "text_kk": "Жиі — дәлелдер менікінен күшті болса, ойланбай позицияны өзгертемін."
-      },
-      {
-        "label": "B",
-        "text_ru": "Иногда — когда чувствую, что собеседник в теме глубже меня.",
-        "text_en": "Sometimes — when I sense the other person is deeper in the subject than I am.",
-        "text_kk": "Кейде — сұхбаттасым тақырыпта менен тереңірек деп сезінгенде."
-      },
-      {
-        "label": "C",
-        "text_ru": "Редко — обычно нахожу, почему мой взгляд всё-таки точнее.",
-        "text_en": "Rarely — I usually find reasons why my view is still more accurate.",
-        "text_kk": "Сирек — менің көзқарасым дәлірек екенін әдетте дәлелдей аламын."
-      },
-      {
-        "label": "D",
-        "text_ru": "Почти никогда — смена позиции публично воспринимается как слабость.",
-        "text_en": "Almost never — changing one's position publicly is perceived as weakness.",
-        "text_kk": "Дерлік ешқашан — позицияны жариялы өзгерту әлсіздік ретінде қабылданады."
-      }
-    ]
-  },
-  {
-    "number": 18,
-    "technique": "TF",
-    "dimension": 2,
-    "body_ru": "Ты руководишь командой над проектом. Один из участников предлагает подход, который явно лучше твоего — и это поймут все.",
-    "body_en": "You are leading a team on a project. One of the members proposes an approach that is clearly better than yours — and everyone will realize it.",
-    "body_kk": "Жобада командаға жетекшілік етесің. Мүшелердің бірі сенікінен анық жақсырақ тәсіл ұсынады — және бәрі мұны түсінеді.",
-    "context_ru": "Принять его идею = уменьшить свою роль в проекте.",
-    "context_en": "Accepting their idea = diminishing your role in the project.",
-    "context_kk": "Олардың идеясын қабылдау = жобадағы өз рөліңді кішірейту.",
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Поддерживаю его идею открыто и отдаю ему ведущую роль в этой части.",
-        "text_en": "I openly support their idea and give them the lead role in that part.",
-        "text_kk": "Олардың идеясын ашық қолдаймын және сол бөлімде жетекші рөлді оларға беремін."
-      },
-      {
-        "label": "B",
-        "text_ru": "Поддерживаю идею, но оставляю себя в роли координатора — сохраняю авторитет.",
-        "text_en": "I support the idea, but keep myself in the coordinator role — preserving my authority.",
-        "text_kk": "Идеяны қолдаймын, бірақ өзімді үйлестіруші рөлінде қалдырамын — беделімді сақтаймын."
-      },
-      {
-        "label": "C",
-        "text_ru": "Предлагаю «объединить» подходы, чтобы оба были видны.",
-        "text_en": "I suggest 'merging' the approaches so both are visible.",
-        "text_kk": "Екеуі де көрінетіндей тәсілдерді «біріктіруді» ұсынамын."
-      },
-      {
-        "label": "D",
-        "text_ru": "Говорю, что нужно больше времени на оценку — затягиваю принятие.",
-        "text_en": "I say we need more time to evaluate — delaying the decision.",
-        "text_kk": "Бағалауға көп уақыт қажет деймін — шешімді созамын."
-      }
-    ]
-  },
-  {
-    "number": 19,
-    "technique": "RS",
-    "dimension": 2,
-    "body_ru": "Ты публично заявил о результатах своего проекта. Позже обнаружил ошибку в методологии, которая меняет выводы.",
-    "body_en": "You publicly announced the results of your project. Later you discovered a methodological error that changes the conclusions.",
-    "body_kk": "Жобаның нәтижелерін жариялы жарияладың. Кейінірек қорытындыларды өзгертетін әдіснамалық қате тапты.",
-    "context_ru": "Публичное исправление ударит по репутации.",
-    "context_en": "A public correction will damage your reputation.",
-    "context_kk": "Жариялы түзету беделіңді нұқсандайды.",
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Публично исправляю — честность важнее репутации.",
-        "text_en": "I publicly correct it — honesty matters more than reputation.",
-        "text_kk": "Жариялы түзетемін — адалдық беделден маңыздырақ."
-      },
-      {
-        "label": "B",
-        "text_ru": "Исправляю тихо, без объявления — кто заметит, тот заметит.",
-        "text_en": "I correct it quietly, without announcement — those who notice will notice.",
-        "text_kk": "Жариялаусыз, тыныш түзетемін — байқаған байқайды."
-      },
-      {
-        "label": "C",
-        "text_ru": "Консультируюсь с наставником о том, как минимизировать ущерб при исправлении.",
-        "text_en": "I consult a mentor on how to minimize damage when correcting.",
-        "text_kk": "Түзету кезінде зиянды азайту туралы тәлімгермен кеңесемін."
-      },
-      {
-        "label": "D",
-        "text_ru": "Провожу новое исследование, которое подтвердит или опровергнет ошибку, прежде чем заявлять.",
-        "text_en": "I conduct new research to confirm or refute the error before making any statement.",
-        "text_kk": "Қандай да бір мәлімдеме жасаудан бұрын, қатені растайтын немесе жоққа шығаратын жаңа зерттеу жүргіземін."
-      }
-    ]
-  },
-  {
-    "number": 20,
-    "technique": "FR",
-    "dimension": 2,
-    "body_ru": "Как часто ты реально меняешь что-то в своём поведении или методах на основе обратной связи — не просто говоришь «учту»?",
-    "body_en": "How often do you actually change something in your behavior or methods based on feedback — not just say 'I'll keep that in mind'?",
-    "body_kk": "Кері байланыс негізінде мінез-құлқыңда немесе әдістеріңде шын мәнінде бірдеңені қаншалықты жиі өзгертесің — «ескеремін» деп қана айтпай?",
-    "context_ru": "Вопросы 21–30",
-    "context_en": "Questions 21–30",
-    "context_kk": "21–30 сұрақтар",
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Часто — конкретная обратная связь = конкретные изменения.",
-        "text_en": "Often — specific feedback = specific changes.",
-        "text_kk": "Жиі — нақты кері байланыс = нақты өзгерістер."
-      },
-      {
-        "label": "B",
-        "text_ru": "Иногда — когда обратная связь совпадает с тем, что я сам чувствовал.",
-        "text_en": "Sometimes — when the feedback aligns with what I was already sensing.",
-        "text_kk": "Кейде — кері байланыс өзім сезіп жүрген нәрсемен сәйкес келгенде."
-      },
-      {
-        "label": "C",
-        "text_ru": "Редко — часто обратная связь поверхностна или неточна.",
-        "text_en": "Rarely — feedback is often superficial or inaccurate.",
-        "text_kk": "Сирек — кері байланыс жиі үстірт немесе дәл емес болады."
-      },
-      {
-        "label": "D",
-        "text_ru": "Почти никогда — у меня есть свои критерии качества.",
-        "text_en": "Almost never — I have my own quality criteria.",
-        "text_kk": "Дерлік ешқашан — менің өз сапа өлшемшарттарым бар."
-      }
-    ]
-  },
-  {
-    "number": 21,
-    "technique": "RS",
-    "dimension": 3,
-    "body_ru": "Тебе предложили стажировку в международной компании — это прорыв в карьере. Одновременно твой район лишается единственного бесплатного кружка для детей: волонтёр уезжает и просит тебя взять его на год.",
-    "body_en": "You've been offered an internship at an international company — a career breakthrough. At the same time, your neighborhood is losing its only free children's club: the volunteer is leaving and asks you to take it over for a year.",
-    "body_kk": "Халықаралық компанияда тағылымдамадан өтуге шақырылдың — бұл мансапта серпіліс. Сонымен бірге, ауданың жалғыз тегін балалар үйірмесінен айырылып қалады: еріктісі кетіп бара жатыр және бір жылға сен алмасуыңды сұрайды.",
-    "context_ru": "Совместить нельзя.",
-    "context_en": "The two cannot be combined.",
-    "context_kk": "Екеуін қатар жүргізу мүмкін емес.",
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Беру стажировку — это инвестиция, потом верну больше.",
-        "text_en": "I take the internship — it's an investment; I'll give back more later.",
-        "text_kk": "Тағылымдамаға барамын — бұл инвестиция, кейін көбірек қайтарамын."
-      },
-      {
-        "label": "B",
-        "text_ru": "Остаюсь вести кружок — одна конкретная жертва весомее одной карьерной возможности.",
-        "text_en": "I stay to run the club — one concrete sacrifice outweighs one career opportunity.",
-        "text_kk": "Үйірмені басқару үшін қаламын — бір нақты құрбандық бір мансап мүмкіндігінен ауыр."
-      },
-      {
-        "label": "C",
-        "text_ru": "Ищу, кого можно подготовить за месяц, чтобы передать кружок — и еду.",
-        "text_en": "I look for someone I can train in a month to hand the club over to — then I go.",
-        "text_kk": "Үйірмені тапсыру үшін бір айда дайындай алатын адам іздеймін — содан кейін кетемін."
-      },
-      {
-        "label": "D",
-        "text_ru": "Прошу стажировку перенести или сделать частичной — не хочу выбирать.",
-        "text_en": "I ask to postpone or partially fulfill the internship — I don't want to choose.",
-        "text_kk": "Тағылымдаманы кейінге қалдыруды немесе ішінара орындауды сұраймын — таңдауды қаламаймын."
-      }
-    ]
-  },
-  {
-    "number": 22,
-    "technique": "TF",
-    "dimension": 3,
-    "body_ru": "Ты можешь запустить проект, который помог бы 500 людям в твоём регионе. Но он потребует двух лет работы без оплаты. У тебя есть другое предложение: неплохая оплата и опыт, но меньший охват.",
-    "body_en": "You can launch a project that would help 500 people in your region. But it requires two years of unpaid work. You have another offer: decent pay and experience, but a smaller reach.",
-    "body_kk": "Өз өңіріңдегі 500 адамға көмектесетін жоба іске қоса аласың. Бірақ бұл екі жыл ақысыз жұмысты талап етеді. Басқа ұсыныс бар: жақсы жалақы және тәжірибе, бірақ аз қамту.",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Выбираю оплачиваемое — реализм важен, выгорание никому не поможет.",
-        "text_en": "I choose the paid option — realism matters; burnout won't help anyone.",
-        "text_kk": "Ақылы нұсқаны таңдаймын — реализм маңызды, кәсіби тұрғыдан өшіп қалу ешкімге пайда бермейді."
-      },
-      {
-        "label": "B",
-        "text_ru": "Выбираю проект для региона — влияние важнее дохода.",
-        "text_en": "I choose the regional project — impact matters more than income.",
-        "text_kk": "Өңірлік жобаны таңдаймын — әсер табыстан маңыздырақ."
-      },
-      {
-        "label": "C",
-        "text_ru": "Ищу грантовое финансирование для регионального проекта, прежде чем решать.",
-        "text_en": "I look for grant funding for the regional project before deciding.",
-        "text_kk": "Шешім қабылдаудан бұрын өңірлік жоба үшін грант қаржыландыруын іздеймін."
-      },
-      {
-        "label": "D",
-        "text_ru": "Беру оплачиваемое на год, параллельно закладываю фундамент для регионального.",
-        "text_en": "I take the paid option for a year while simultaneously laying the groundwork for the regional project.",
-        "text_kk": "Бір жылға ақылы нұсқаны аламын, параллельді өңірлік жобаның іргетасын қалаймын."
-      }
-    ]
-  },
-  {
-    "number": 23,
-    "technique": "PB",
-    "dimension": 3,
-    "body_ru": "Вспомни, когда ты последний раз делал что-то для своего сообщества или района — не для резюме, а просто потому что считал нужным.",
-    "body_en": "Recall the last time you did something for your community or neighborhood — not for your resume, but simply because you thought it was necessary.",
-    "body_kk": "Соңғы рет өз қауымдастығыңа немесе ауданыңа бірдеңе жасаған кезіңді есіңе түсір — түйіндеме үшін емес, жай ғана қажет деп санағандықтан.",
-    "context_ru": "Оцени, как это происходит у тебя обычно.",
-    "context_en": "Reflect on how this typically happens for you.",
-    "context_kk": "Мұның сенде қалай болатынын бағала.",
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Регулярно — у меня есть конкретные практики участия в жизни сообщества.",
-        "text_en": "Regularly — I have concrete practices for participating in community life.",
-        "text_kk": "Үнемі — менде қоғамдастық өміріне қатысудың нақты тәжірибесі бар."
-      },
-      {
-        "label": "B",
-        "text_ru": "Иногда — когда вижу острую нужду и могу помочь.",
-        "text_en": "Sometimes — when I see an urgent need and can help.",
-        "text_kk": "Кейде — жедел қажеттілік көріп, көмектесе алатын кезде."
-      },
-      {
-        "label": "C",
-        "text_ru": "Редко — обычно занят своими приоритетами.",
-        "text_en": "Rarely — I'm usually busy with my own priorities.",
-        "text_kk": "Сирек — өз басымдықтарыммен айналысып жүрем."
-      },
-      {
-        "label": "D",
-        "text_ru": "Не делал этого осознанно — возможно, косвенно, но не специально.",
-        "text_en": "I haven't done this consciously — possibly indirectly, but not deliberately.",
-        "text_kk": "Мұны саналы түрде жасаған жоқпын — мүмкін жанама түрде, бірақ арнайы емес."
-      }
-    ]
-  },
-  {
-    "number": 24,
-    "technique": "DT",
-    "dimension": 3,
-    "body_ru": "Ты разработал инструмент, который помогает твоему сообществу. Стартап предлагает купить его и масштабировать на всю страну, но адаптирует под коммерческую модель — часть функций станет платной.",
-    "body_en": "You developed a tool that helps your community. A startup offers to buy it and scale it nationally, but will adapt it to a commercial model — some features will become paid.",
-    "body_kk": "Қауымдастығыңа көмектесетін құрал жасадың. Стартап оны сатып алып, бүкіл елге масштабтауды ұсынады, бірақ коммерциялық модельге бейімдейді — бірқатар мүмкіндіктер ақылы болады.",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Продаю — охват в 100 раз больше оправдывает компромисс.",
-        "text_en": "I sell it — 100x the reach justifies the compromise.",
-        "text_kk": "Сатамын — 100 есе үлкен қамту ымыраласуды ақтайды."
-      },
-      {
-        "label": "B",
-        "text_ru": "Отказываюсь — инструмент должен остаться бесплатным для тех, для кого создан.",
-        "text_en": "I decline — the tool must remain free for those it was created for.",
-        "text_kk": "Бас тартамын — құрал ол үшін жасалған адамдарға тегін болуы тиіс."
-      },
-      {
-        "label": "C",
-        "text_ru": "Договариваюсь о сохранении бесплатной версии как условии продажи.",
-        "text_en": "I negotiate preserving a free version as a condition of sale.",
-        "text_kk": "Сату шарты ретінде тегін нұсқаны сақтап қалу туралы келіссөз жүргіземін."
-      },
-      {
-        "label": "D",
-        "text_ru": "Передаю в НКО бесплатно — пусть масштабируют без коммерческой логики.",
-        "text_en": "I hand it over to an NGO for free — let them scale it without commercial logic.",
-        "text_kk": "НҰҰ-ға тегін беремін — коммерциялық логикасыз масштабтасын."
-      }
-    ]
-  },
-  {
-    "number": 25,
-    "technique": "FC",
-    "dimension": 3,
-    "body_ru": "У тебя есть 10 часов в неделю на волонтёрство. Два варианта: глубокая работа с 5 конкретными людьми, которым ты реально нужен, или поверхностное участие в проекте, охватывающем 500 человек.",
-    "body_en": "You have 10 hours a week for volunteering. Two options: deep work with 5 specific people who genuinely need you, or surface-level involvement in a project reaching 500 people.",
-    "body_kk": "Волонтерлікке аптасына 10 сағатың бар. Екі нұсқа: сен шынымен қажет болатын 5 нақты адаммен терең жұмыс, немесе 500 адамды қамтитын жобаға үстірт қатысу.",
-    "context_ru": null,
-    "context_en": null,
-    "context_kk": null,
-    "options": [
-      {
-        "label": "A",
-        "text_ru": "Выбираю 5 — глубина важнее охвата.",
-        "text_en": "I choose the 5 — depth matters more than reach.",
-        "text_kk": "5-ті таңдаймын — тереңдік қамтудан маңыздырақ."
-      },
-      {
-        "label": "B",
-        "text_ru": "Выбираю 500 — масштаб важнее глубины.",
-        "text_en": "I choose the 500 — scale matters more than depth.",
-        "text_kk": "500-ді таңдаймын — масштаб тереңдіктен маңыздырақ."
-      },
-      {
-        "label": "C",
-        "text_ru": "Делю время: 70% на 5, 30% на 500.",
-        "text_en": "I split my time: 70% on the 5, 30% on the 500.",
-        "text_kk": "Уақытты бөлемін: 70% 5-ке, 30% 500-ге."
-      },
-      {
-        "label": "D",
-        "text_ru": "Зависит от того, насколько критична нужда в каждом случае.",
-        "text_en": "It depends on how critical the need is in each case.",
-        "text_kk": "Бұл әр жағдайдағы қажеттіліктің қаншалықты маңызды екеніне байланысты."
-      }
-    ]
+    ],
+    "body": "You know that an organization you admire and want to work for uses opaque selection criteria. It's not illegal, but it's unfair.",
+    "context": "You haven't applied yet."
   }
 ]

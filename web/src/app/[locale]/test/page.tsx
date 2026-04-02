@@ -3,17 +3,16 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { QuestionCard } from '@/components/QuestionCard';
-import { getQuestions, createAttempt, submitAnswers, completeAttempt, getProfile, submitProfile } from '@/lib/api';
+import { EssayCard } from '@/components/EssayCard';
+import { getQuestions, createAttempt, submitAnswers, completeAttempt, getProfile, submitProfile, getEssayQuestions, submitEssays } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
-import type { Question } from '@/lib/api';
+import type { Question, EssayQuestion } from '@/lib/api';
 
 type Rankings = Record<string, Record<string, number>>;
 
 function ProfileStep({
-  locale,
   onComplete,
 }: {
-  locale: string;
   onComplete: () => void;
 }) {
   const t = useTranslations('profileStep');
@@ -100,7 +99,7 @@ export default function TestPage() {
   const t = useTranslations('test');
   const router = useRouter();
   const params = useParams();
-  const locale = (params?.locale as string) ?? 'ru';
+  const locale = (params?.locale as string) ?? 'en';
   const { user, _hasHydrated } = useAuthStore();
 
   const [profileCompleted, setProfileCompleted] = useState<boolean | null>(null);
@@ -109,15 +108,22 @@ export default function TestPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [rankings, setRankings] = useState<Rankings>({});
   const [loading, setLoading] = useState(true);
+  const [initError, setInitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const lastSavedRef = useRef(0);
+
+  // Essay phase
+  const [phase, setPhase] = useState<'sjt' | 'essay'>('sjt');
+  const [essayQuestions, setEssayQuestions] = useState<EssayQuestion[]>([]);
+  const [essayIndex, setEssayIndex] = useState(0);
+  const [essayResponses, setEssayResponses] = useState<Record<string, string>>({});
 
   useEffect(() => {
     // Wait for Zustand to hydrate from sessionStorage before checking auth.
     // Without this, user is null on first render even when logged in.
     if (!_hasHydrated) return;
     if (!user) {
-      router.push(`/${locale}/login`);
+      router.push('/login');
       return;
     }
     async function init() {
@@ -130,9 +136,14 @@ export default function TestPage() {
         setProfileCompleted(profileRes.profile_completed);
         setQuestions(qRes.questions);
         setAttemptId(attempt.id);
-      } catch (err) {
+      } catch (err: unknown) {
         console.error('[test] init failed:', err);
-        router.push(`/${locale}/login`);
+        const axiosErr = err as { response?: { data?: { error?: string }; status?: number } };
+        if (axiosErr?.response?.status === 401) {
+          router.push('/login');
+          return;
+        }
+        setInitError(axiosErr?.response?.data?.error ?? 'Failed to initialize test. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -183,7 +194,7 @@ export default function TestPage() {
     }
 
     if (nextIndex >= questions.length) {
-      // Save remaining + complete
+      // Save remaining SJT answers, then transition to essays
       if (attemptId) {
         const remaining = questions
           .slice(lastSavedRef.current)
@@ -192,8 +203,20 @@ export default function TestPage() {
         if (remaining.length > 0) {
           await submitAnswers(attemptId, remaining);
         }
+        // Load essay questions and transition
+        try {
+          const eqs = await getEssayQuestions();
+          if (eqs && eqs.length > 0) {
+            setEssayQuestions(eqs);
+            setEssayIndex(0);
+            setPhase('essay');
+            return;
+          }
+        } catch {
+          // No essay questions — skip to completion
+        }
         await completeAttempt(attemptId);
-        router.push(`/${locale}/test/complete?attempt=${attemptId}`);
+        router.push(`/test/complete?attempt=${attemptId}`);
       }
       return;
     }
@@ -203,6 +226,34 @@ export default function TestPage() {
 
   function handlePrev() {
     if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
+  }
+
+  async function handleEssayNext() {
+    const nextEssay = essayIndex + 1;
+    if (nextEssay >= essayQuestions.length) {
+      // Submit all essays and complete
+      if (attemptId) {
+        setSaving(true);
+        try {
+          const answers = essayQuestions
+            .filter((eq) => essayResponses[eq.id]?.trim())
+            .map((eq) => ({ essay_question_id: eq.id, response: essayResponses[eq.id] }));
+          if (answers.length > 0) {
+            await submitEssays(attemptId, answers);
+          }
+          await completeAttempt(attemptId);
+          router.push(`/test/complete?attempt=${attemptId}`);
+        } finally {
+          setSaving(false);
+        }
+      }
+      return;
+    }
+    setEssayIndex(nextEssay);
+  }
+
+  function handleEssayPrev() {
+    if (essayIndex > 0) setEssayIndex(essayIndex - 1);
   }
 
   const isLast = currentIndex === questions.length - 1;
@@ -216,8 +267,75 @@ export default function TestPage() {
     );
   }
 
+  if (initError) {
+    return (
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+        <div className="max-w-md text-center">
+          <div className="rounded-xl border border-red-800 bg-red-900/20 p-6">
+            <h2 className="text-lg font-semibold text-red-400 mb-2">Error</h2>
+            <p className="text-sm text-gray-300 mb-4">{initError}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors text-sm"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (profileCompleted === false) {
-    return <ProfileStep locale={locale} onComplete={() => setProfileCompleted(true)} />;
+    return <ProfileStep onComplete={() => setProfileCompleted(true)} />;
+  }
+
+  if (phase === 'essay' && essayQuestions.length > 0) {
+    const currentEssay = essayQuestions[essayIndex];
+    const essayProgress = ((essayIndex + 1) / essayQuestions.length) * 100;
+    const isLastEssay = essayIndex === essayQuestions.length - 1;
+    const currentResponse = essayResponses[currentEssay?.id] ?? '';
+
+    return (
+      <div className="min-h-screen bg-gray-950 text-white">
+        <div className="fixed top-0 left-0 right-0 z-10 bg-gray-900 border-b border-gray-800">
+          <div className="h-1 bg-emerald-600 transition-all duration-300" style={{ width: `${essayProgress}%` }} />
+          <div className="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between text-sm text-gray-400">
+            <span>Essay {essayIndex + 1}/{essayQuestions.length}</span>
+            <span className="text-xs">{saving ? 'Saving...' : ''}</span>
+          </div>
+        </div>
+
+        <div className="max-w-3xl mx-auto px-6 pt-20 pb-32">
+          <EssayCard
+            question={currentEssay}
+            value={currentResponse}
+            onChange={(v) => setEssayResponses((prev) => ({ ...prev, [currentEssay.id]: v }))}
+            current={essayIndex + 1}
+            total={essayQuestions.length}
+          />
+        </div>
+
+        <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800">
+          <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
+            <button
+              onClick={handleEssayPrev}
+              disabled={essayIndex === 0}
+              className="px-5 py-2.5 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Previous
+            </button>
+            <button
+              onClick={handleEssayNext}
+              disabled={!currentResponse.trim()}
+              className="px-6 py-2.5 rounded-lg bg-emerald-600 font-semibold hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              {isLastEssay ? 'Submit & Finish' : 'Next'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (!currentQuestion) return null;
@@ -240,7 +358,6 @@ export default function TestPage() {
       <div className="max-w-3xl mx-auto px-6 pt-20 pb-32">
         <QuestionCard
           question={currentQuestion}
-          locale={locale}
           rankings={currentRankings}
           onChange={handleRankChange}
           total={questions.length}

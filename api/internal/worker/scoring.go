@@ -94,7 +94,7 @@ func (e *scoringEngine) pass2Insights(compactAnswers []model.CompactAnswer, ques
 			if ans.D == dim {
 				body := fmt.Sprintf("Question %d (dim %d)", ans.N, ans.D)
 				if q, ok := questions[ans.N]; ok {
-					body = q.BodyRu
+					body = q.Body
 				}
 				richAnswers = append(richAnswers, richAnswer{
 					N: ans.N, Dim: ans.D, Tech: ans.T, Body: body, Rank: ans.R,
@@ -162,6 +162,71 @@ func defaultScores() map[string]int {
 		scores[fmt.Sprintf("%d", i)] = 50
 	}
 	return scores
+}
+
+func (e *scoringEngine) pass3EssayScoring(essays []*essayForScoring) (*model.EssayScoreResult, string, int, error) {
+	if len(essays) == 0 {
+		return nil, "", 0, nil
+	}
+
+	type essayInput struct {
+		ID       string `json:"id"`
+		Question string `json:"question"`
+		Response string `json:"response"`
+	}
+
+	inputs := make([]essayInput, len(essays))
+	for i, e := range essays {
+		inputs[i] = essayInput{ID: e.QuestionID, Question: e.QuestionBody, Response: e.Response}
+	}
+	inputJSON, _ := json.Marshal(inputs)
+
+	system := `You are an expert essay assessor for a university leadership program. Your feedback is read by the admissions committee to make decisions. Be specific and evidence-based — always quote or reference concrete phrases from the candidate's response. Return ONLY valid JSON.`
+
+	user := fmt.Sprintf(`Score these candidate essays on 4 rubric dimensions (0-100 each):
+- critical_thinking: depth of analysis, considering multiple perspectives, logical reasoning
+- argumentation: clear structure (claim → evidence → conclusion), coherence, evidence-based claims
+- self_reflection: genuine self-awareness, growth mindset, honest assessment of own role
+- specificity: concrete examples with names/dates/details, real situations (not vague platitudes)
+
+For each essay, provide:
+- scores on all 4 dimensions (0-100)
+- an overall score (0-100) = weighted average of the 4 dimensions
+- a "feedback" string: 3-4 sentences for the review committee. MUST:
+  (1) Quote or paraphrase a specific part of the response that supports the highest-scoring rubric
+  (2) Quote or paraphrase a specific part that explains the lowest-scoring rubric
+  (3) Give one concrete suggestion for improvement
+  Do NOT use generic phrases like "well-written" or "could be better". Point to the text.
+
+Essays:
+%s
+
+Return ONLY this JSON:
+{
+  "per_essay": [{"essay_question_id":"id","critical_thinking":int,"argumentation":int,"self_reflection":int,"specificity":int,"score":int,"feedback":"..."}],
+  "overall": int
+}
+The "overall" field is the average of all per-essay scores.`, string(inputJSON))
+
+	resp, tokens, err := e.ai.Complete(system, user, 1500)
+	if err != nil {
+		return nil, "", 0, fmt.Errorf("pass3EssayScoring: ai: %w", err)
+	}
+
+	jsonStr := extractJSON(resp)
+
+	var result model.EssayScoreResult
+	if err := json.Unmarshal([]byte(jsonStr), &result); err != nil {
+		result = model.EssayScoreResult{Overall: 50}
+	}
+
+	return &result, resp, tokens, nil
+}
+
+type essayForScoring struct {
+	QuestionID   string
+	QuestionBody string
+	Response     string
 }
 
 func getDimsBelow(scores map[string]int, threshold int) []int {

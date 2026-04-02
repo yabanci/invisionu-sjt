@@ -36,17 +36,17 @@ func (s *AnalysisStore) GetByAttemptID(ctx context.Context, attemptID uuid.UUID)
 	a := &model.Analysis{}
 	// pq cannot scan NULL JSONB into *json.RawMessage (named []byte type); use plain []byte.
 	// pq cannot scan NULL INT into **int; use sql.NullInt64.
-	var dimScores, redFlags, interviewRecs, adjustedScores, frictionBreakdown []byte
+	var dimScores, redFlags, interviewRecs, adjustedScores, frictionBreakdown, essayScores []byte
 	var consistency, tokensUsed sql.NullInt64
 	var frictionScore sql.NullFloat64
 	err := s.db.QueryRowContext(ctx,
 		`SELECT id, attempt_id, status, dimension_scores, red_flags, interview_recs,
 		        consistency_score, tokens_used, created_at,
-		        friction_score, adjusted_scores, friction_breakdown
+		        friction_score, adjusted_scores, friction_breakdown, essay_scores
 		 FROM analyses WHERE attempt_id = $1`, attemptID,
 	).Scan(&a.ID, &a.AttemptID, &a.Status, &dimScores, &redFlags,
 		&interviewRecs, &consistency, &tokensUsed, &a.CreatedAt,
-		&frictionScore, &adjustedScores, &frictionBreakdown)
+		&frictionScore, &adjustedScores, &frictionBreakdown, &essayScores)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -69,7 +69,18 @@ func (s *AnalysisStore) GetByAttemptID(ctx context.Context, attemptID uuid.UUID)
 	if frictionScore.Valid {
 		a.FrictionScore = &frictionScore.Float64
 	}
+	a.EssayScores = json.RawMessage(essayScores)
 	return a, nil
+}
+
+func (s *AnalysisStore) SaveEssayScores(ctx context.Context, attemptID uuid.UUID, essayScores json.RawMessage) error {
+	_, err := s.db.ExecContext(ctx,
+		`UPDATE analyses SET essay_scores = $2 WHERE attempt_id = $1`,
+		attemptID, essayScores)
+	if err != nil {
+		return fmt.Errorf("AnalysisStore.SaveEssayScores: %w", err)
+	}
+	return nil
 }
 
 

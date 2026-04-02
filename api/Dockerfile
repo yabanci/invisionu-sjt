@@ -1,4 +1,4 @@
-FROM golang:1.24-alpine AS builder
+FROM golang:1.25-alpine AS builder
 ENV GOTOOLCHAIN=auto
 WORKDIR /app
 COPY go.mod go.sum ./
@@ -12,5 +12,6 @@ WORKDIR /app
 COPY --from=builder /app/api .
 COPY --from=builder /app/internal/db/migrations ./internal/db/migrations
 COPY --from=builder /app/questions_seed.json .
+COPY --from=builder /app/essay_questions_seed.json .
 EXPOSE 8080
 CMD ["./api"]

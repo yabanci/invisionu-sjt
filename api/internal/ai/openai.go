@@ -8,12 +8,11 @@ import (
 	"net/http"
 )
 
-const openaiAPIURL = "https://api.openai.com/v1/chat/completions"
-
 type openaiProvider struct {
-	apiKey string
-	model  string
-	http   *http.Client
+	apiKey  string
+	model   string
+	baseURL string
+	http    *http.Client
 }
 
 type openaiRequest struct {
@@ -55,7 +54,8 @@ func (p *openaiProvider) Complete(system, userMsg string, maxTokens int) (string
 		return "", 0, fmt.Errorf("openai.Complete: marshal: %w", err)
 	}
 
-	req, err := http.NewRequest(http.MethodPost, openaiAPIURL, bytes.NewReader(body))
+	url := p.baseURL + "/chat/completions"
+	req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
 		return "", 0, fmt.Errorf("openai.Complete: new request: %w", err)
 	}

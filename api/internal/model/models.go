@@ -44,10 +44,8 @@ type Session struct {
 }
 
 type Option struct {
-	Label  string `json:"label"`
-	TextRu string `json:"text_ru"`
-	TextEn string `json:"text_en"`
-	TextKk string `json:"text_kk"`
+	Label string `json:"label"`
+	Text  string `json:"text"`
 }
 
 type Question struct {
@@ -55,12 +53,8 @@ type Question struct {
 	Number    int             `json:"number"`
 	Technique string          `json:"technique"`
 	Dimension int             `json:"dimension"`
-	BodyRu    string          `json:"body_ru"`
-	BodyEn    string          `json:"body_en"`
-	BodyKk    string          `json:"body_kk"`
-	ContextRu *string         `json:"context_ru,omitempty"`
-	ContextEn *string         `json:"context_en,omitempty"`
-	ContextKk *string         `json:"context_kk,omitempty"`
+	Body      string          `json:"body"`
+	Context   *string         `json:"context,omitempty"`
 	Options   json.RawMessage `json:"options"`
 	Active    bool            `json:"active"`
 	CreatedAt time.Time       `json:"created_at"`
@@ -108,6 +102,25 @@ type Analysis struct {
 	FrictionScore    *float64        `json:"friction_score,omitempty"`
 	AdjustedScores   json.RawMessage `json:"adjusted_scores,omitempty"`
 	FrictionBreakdown json.RawMessage `json:"friction_breakdown,omitempty"`
+	// Essay scores
+	EssayScores      json.RawMessage `json:"essay_scores,omitempty"`
+}
+
+type EssayQuestion struct {
+	ID        uuid.UUID `json:"id"`
+	Number    int       `json:"number"`
+	Body      string    `json:"body"`
+	Dimension int       `json:"dimension"`
+	Active    bool      `json:"active"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type EssayAnswer struct {
+	ID              uuid.UUID `json:"id"`
+	AttemptID       uuid.UUID `json:"attempt_id"`
+	EssayQuestionID uuid.UUID `json:"essay_question_id"`
+	Response        string    `json:"response"`
+	CreatedAt       time.Time `json:"created_at"`
 }
 
 type Invite struct {
@@ -160,4 +173,19 @@ type PairFlag struct {
 type InsightResult struct {
 	RedFlags      []RedFlag      `json:"red_flags"`
 	InterviewRecs []InterviewRec `json:"interview_recs"`
+}
+
+type EssayScoreResult struct {
+	PerEssay []PerEssayScore `json:"per_essay"`
+	Overall  int             `json:"overall"`
+}
+
+type PerEssayScore struct {
+	EssayQuestionID  string `json:"essay_question_id"`
+	CriticalThinking int    `json:"critical_thinking"`
+	Argumentation    int    `json:"argumentation"`
+	SelfReflection   int    `json:"self_reflection"`
+	Specificity      int    `json:"specificity"`
+	Score            int    `json:"score"`
+	Feedback         string `json:"feedback"`
 }
