@@ -30,9 +30,13 @@ func (s *QuestionStore) List(ctx context.Context) ([]*model.Question, error) {
 	var questions []*model.Question
 	for rows.Next() {
 		q := &model.Question{}
+		var idealRanking []byte
 		if err := rows.Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension,
-			&q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt); err != nil {
+			&q.Body, &q.Context, &q.Options, &idealRanking, &q.Active, &q.CreatedAt); err != nil {
 			return nil, fmt.Errorf("QuestionStore.List: scan: %w", err)
+		}
+		if idealRanking != nil {
+			q.IdealRanking = json.RawMessage(idealRanking)
 		}
 		questions = append(questions, q)
 	}
@@ -41,16 +45,20 @@ func (s *QuestionStore) List(ctx context.Context) ([]*model.Question, error) {
 
 func (s *QuestionStore) GetByID(ctx context.Context, id uuid.UUID) (*model.Question, error) {
 	q := &model.Question{}
+	var idealRanking []byte
 	err := s.db.QueryRowContext(ctx,
 		`SELECT id, number, technique, dimension, body, context, options, ideal_ranking, active, created_at
 		 FROM questions WHERE id = $1`, id,
 	).Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension,
-		&q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt)
+		&q.Body, &q.Context, &q.Options, &idealRanking, &q.Active, &q.CreatedAt)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, fmt.Errorf("QuestionStore.GetByID: %w", err)
+	}
+	if idealRanking != nil {
+		q.IdealRanking = json.RawMessage(idealRanking)
 	}
 	return q, nil
 }
@@ -99,7 +107,7 @@ func (s *QuestionStore) Create(ctx context.Context, number int, technique string
 		 VALUES ($1, $2, $3, $4, $5, $6)
 		 RETURNING id, number, technique, dimension, body, context, options, active, created_at`,
 		number, technique, dimension, body, context2, options,
-	).Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension, &q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt)
+	).Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension, &q.Body, &q.Context, &q.Options, &q.Active, &q.CreatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("QuestionStore.Create: %w", err)
 	}
@@ -116,10 +124,11 @@ func (s *QuestionStore) Update(ctx context.Context, id uuid.UUID, body, context2
 
 	// Lock the row to prevent concurrent modifications
 	q := &model.Question{}
+	var idealRanking []byte
 	err = tx.QueryRowContext(ctx,
 		`SELECT id, number, technique, dimension, body, context, options, ideal_ranking, active, created_at
 		 FROM questions WHERE id = $1 FOR UPDATE`, id,
-	).Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension, &q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt)
+	).Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension, &q.Body, &q.Context, &q.Options, &idealRanking, &q.Active, &q.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("QuestionStore.Update: question not found")
 	}
@@ -172,9 +181,13 @@ func (s *QuestionStore) ListAll(ctx context.Context) ([]*model.Question, error) 
 	var questions []*model.Question
 	for rows.Next() {
 		q := &model.Question{}
+		var idealRanking []byte
 		if err := rows.Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension,
-			&q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt); err != nil {
+			&q.Body, &q.Context, &q.Options, &idealRanking, &q.Active, &q.CreatedAt); err != nil {
 			return nil, fmt.Errorf("QuestionStore.ListAll: scan: %w", err)
+		}
+		if idealRanking != nil {
+			q.IdealRanking = json.RawMessage(idealRanking)
 		}
 		questions = append(questions, q)
 	}
