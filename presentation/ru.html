@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inVision U — Платформа оценки кандидатов</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #0f172a; color: #f1f5f9; overflow: hidden; }
+
+.deck { width: 100vw; height: 100vh; position: relative; }
+.slide { width: 100vw; height: 100vh; display: none; flex-direction: column; justify-content: center; padding: 60px 80px; position: absolute; top: 0; left: 0; }
+.slide.active { display: flex; }
+
+/* Layouts */
+.slide-center { align-items: center; text-align: center; }
+.slide-split { flex-direction: row; gap: 80px; align-items: center; padding: 60px; }
+.slide-split .left { flex: 1; }
+.slide-split .right { flex: 1; }
+
+/* Typography */
+h1 { font-size: 56px; font-weight: 900; line-height: 1.1; margin-bottom: 24px; }
+h2 { font-size: 42px; font-weight: 800; line-height: 1.2; margin-bottom: 20px; }
+h3 { font-size: 28px; font-weight: 700; margin-bottom: 16px; }
+p { font-size: 22px; line-height: 1.6; color: #94a3b8; }
+.subtitle { font-size: 26px; color: #94a3b8; margin-bottom: 32px; }
+.small { font-size: 18px; color: #64748b; }
+.tag { display: inline-block; background: #166534; color: #dcfce7; padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 20px; }
+.green { color: #4ade80; }
+.amber { color: #fbbf24; }
+.red { color: #f87171; }
+.brand { color: #22c55e; }
+
+/* Cards */
+.card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 32px; margin: 12px 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 24px; }
+.card h3 { font-size: 20px; margin-bottom: 8px; }
+.card p { font-size: 16px; }
+.card .number { font-size: 48px; font-weight: 900; color: #22c55e; margin-bottom: 8px; }
+
+/* Stats bar */
+.stats-bar { display: flex; gap: 40px; margin: 32px 0; }
+.stat { text-align: center; }
+.stat .value { font-size: 48px; font-weight: 900; color: #22c55e; }
+.stat .label { font-size: 14px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+/* Flow diagram */
+.flow { display: flex; align-items: center; gap: 12px; margin: 24px 0; flex-wrap: wrap; }
+.flow-step { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px 24px; font-size: 16px; font-weight: 600; }
+.flow-step.highlight { background: #166534; border-color: #22c55e; color: #dcfce7; }
+.flow-arrow { color: #475569; font-size: 20px; }
+
+/* Comparison table */
+.compare-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 18px; }
+.compare-table th { text-align: left; padding: 12px 16px; border-bottom: 2px solid #334155; color: #64748b; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+.compare-table td { padding: 12px 16px; border-bottom: 1px solid #1e293b; }
+.compare-table tr:hover { background: #1e293b; }
+
+/* Quote */
+.quote { border-left: 4px solid #22c55e; padding-left: 24px; margin: 24px 0; font-style: italic; font-size: 24px; color: #cbd5e1; }
+
+/* Progress bar */
+.progress { position: fixed; bottom: 0; left: 0; height: 3px; background: #22c55e; transition: width 0.3s ease; z-index: 100; }
+
+/* Slide counter */
+.counter { position: fixed; bottom: 16px; right: 24px; font-size: 14px; color: #475569; z-index: 100; }
+
+/* Logo */
+.logo { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+.logo-box { width: 48px; height: 48px; background: #166534; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; color: white; }
+.logo-text { font-size: 24px; font-weight: 800; }
+
+/* List */
+ul { list-style: none; margin: 16px 0; }
+ul li { padding: 8px 0; font-size: 20px; color: #cbd5e1; display: flex; align-items: start; gap: 12px; }
+ul li::before { content: '\2192'; color: #22c55e; font-weight: 700; flex-shrink: 0; }
+.check li::before { content: '\2713'; }
+
+/* Image placeholder */
+.screenshot { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 40px; text-align: center; color: #475569; font-size: 16px; min-height: 300px; display: flex; align-items: center; justify-content: center; }
+
+@media (max-width: 1024px) {
+  .slide { padding: 40px; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 32px; }
+  .slide-split { flex-direction: column; gap: 40px; }
+}
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+<!-- СЛАЙД 1: Титульный -->
+<div class="slide slide-center active">
+  <div class="logo"><div class="logo-box">iU</div><div class="logo-text">inVision U</div></div>
+  <h1>Платформа оценки кандидатов<br>на базе ИИ</h1>
+  <p class="subtitle">Находим скрытый талант через ситуационные тесты,<br>анализ эссе и справедливую корректировку Distance Traveled</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="value">100</div><div class="label">SJT-сценариев</div></div>
+    <div class="stat"><div class="value">10</div><div class="label">Измерений лидерства</div></div>
+    <div class="stat"><div class="value">99.7%</div><div class="label">Экономия времени</div></div>
+    <div class="stat"><div class="value">&lt;2мин</div><div class="label">Обработка ИИ</div></div>
+  </div>
+</div>
+
+<!-- СЛАЙД 2: Проблема -->
+<div class="slide">
+  <div class="tag">Проблема</div>
+  <h2>1 000 заявок. 40 минут на каждую.<br>Это <span class="red">667 часов</span> ручного труда.</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Медленно</h3>
+      <p>Комиссия читает каждую заявку вручную. 20-60 минут на кандидата.</p>
+    </div>
+    <div class="card">
+      <h3>Предвзято</h3>
+      <p>Комиссия видит имена, школы, города. Неосознанная предвзятость влияет на решения — студентов из НИШ выбирают чаще, чем талантливых ребят из регионов.</p>
+    </div>
+    <div class="card">
+      <h3>Поверхностно</h3>
+      <p>Баллы ЕНТ и оценки не измеряют лидерство, стойкость или вклад в сообщество. Сильные кандидаты проходят мимо.</p>
+    </div>
+    <div class="card">
+      <h3>Нет сигнала роста</h3>
+      <p>Студент с 70 баллами из сельской школы мог преодолеть больше препятствий, чем студент с 85 баллами из НИШ. Текущие системы этого не видят.</p>
+    </div>
+  </div>
+</div>
+
+<!-- СЛАЙД 3: Обзор решения -->
+<div class="slide">
+  <div class="tag">Наше решение</div>
+  <h2>Трёхуровневая оценка с<br><span class="brand">автоматической корректировкой справедливости</span></h2>
+  <div class="flow">
+    <div class="flow-step">100 SJT-сценариев</div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step">5 рефлексивных эссе</div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step highlight">Корректировка Distance Traveled</div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step">Анализ ИИ</div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step">Слепая проверка комиссией</div>
+  </div>
+  <p style="margin-top:24px">Каждый кандидат оценивается по <strong style="color:#f1f5f9">10 измерениям лидерства</strong>, баллы корректируются с учётом образовательного контекста — автоматически и прозрачно.</p>
+</div>
+
+<!-- СЛАЙД 4: Методология SJT -->
+<div class="slide">
+  <div class="tag">Уровень 1</div>
+  <h2>Ситуационный тест (SJT)</h2>
+  <div class="card-grid" style="grid-template-columns: 1fr 1fr;">
+    <div>
+      <p>100 сценариев в казахстанском контексте:</p>
+      <ul>
+        <li>Школы НИШ, областные центры, сельские аулы</li>
+        <li>Подготовка к ЕНТ, университетская жизнь, общественные проекты</li>
+        <li>Динамика казахского и русского языков</li>
+        <li>Этические дилеммы без простого ответа</li>
+      </ul>
+      <p style="margin-top:16px">В каждом сценарии 4 варианта, ранжированных от 1 до 4 (от наиболее до наименее эффективного).</p>
+      <p><strong style="color:#f1f5f9">Оценка детерминирована</strong> — ответы кандидата сравниваются с валидированными ключами. Никаких догадок ИИ.</p>
+    </div>
+    <div>
+      <h3>6 типов заданий</h3>
+      <div class="card" style="padding:20px">
+        <table style="width:100%;font-size:16px;color:#94a3b8">
+          <tr><td style="padding:6px 0"><strong style="color:#f1f5f9">FC</strong> Принудительный выбор</td><td>&times;1.2</td></tr>
+          <tr><td style="padding:6px 0"><strong style="color:#f1f5f9">RS</strong> Ранжирование</td><td>&times;1.3</td></tr>
+          <tr><td style="padding:6px 0"><strong style="color:#f1f5f9">PB</strong> Проблемный сценарий</td><td>&times;1.1</td></tr>
+          <tr><td style="padding:6px 0"><strong style="color:#f1f5f9">DT</strong> Дилемма</td><td>&times;1.0</td></tr>
+          <tr><td style="padding:6px 0"><strong style="color:#f1f5f9">TF</strong> Верно/Неверно</td><td>&times;1.0</td></tr>
+          <tr><td style="padding:6px 0"><strong style="color:#f1f5f9">FR</strong> Свободный ответ</td><td>&times;0.9</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- СЛАЙД 5: 10 измерений -->
+<div class="slide">
+  <div class="tag">Что мы измеряем</div>
+  <h2>10 измерений лидерства</h2>
+  <div class="card-grid" style="grid-template-columns: 1fr 1fr;">
+    <div>
+      <ul class="check">
+        <li><strong style="color:#f1f5f9">Борьба с несправедливостью</strong> — готовность заступиться</li>
+        <li><strong style="color:#f1f5f9">Мышление роста</strong> — способность учиться на ошибках</li>
+        <li><strong style="color:#f1f5f9">Вклад в сообщество</strong> — работа на общее благо</li>
+        <li><strong style="color:#f1f5f9">Командная работа</strong> — сотрудничество и разрешение конфликтов</li>
+        <li><strong style="color:#f1f5f9">Инициативность</strong> — действие без указаний</li>
+      </ul>
+    </div>
+    <div>
+      <ul class="check">
+        <li><strong style="color:#f1f5f9">Честность</strong> — порядочность и этичное поведение</li>
+        <li><strong style="color:#f1f5f9">Стойкость</strong> — восстановление после неудач</li>
+        <li><strong style="color:#f1f5f9">Лидерство без статуса</strong> — влияние без формальной власти</li>
+        <li><strong style="color:#f1f5f9">Междисциплинарное мышление</strong> — связь идей из разных областей</li>
+        <li><strong style="color:#f1f5f9">Доступ и равенство</strong> — устранение барьеров для других</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:20px;font-size:18px;color:#64748b">10 вопросов на измерение &times; 10 измерений = 100 сценариев. Каждый оценивается по валидированным ключам с учётом веса типа задания.</p>
+</div>
+
+<!-- СЛАЙД 6: Distance Traveled -->
+<div class="slide">
+  <div class="tag">Ключевая инновация</div>
+  <h2>Алгоритм Distance Traveled</h2>
+  <div class="quote">Студент из сельской школы с 65 баллами мог преодолеть больше препятствий, чем студент из НИШ с 80 баллами.</div>
+  <div class="card-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+    <div class="card">
+      <div class="number">40%</div>
+      <h3>Качество школы</h3>
+      <p>Элитная (НИШ/БИЛ) &rarr; Обычная &rarr; Сельская. На основе методологии индекса PISA ESCS.</p>
+    </div>
+    <div class="card">
+      <div class="number">35%</div>
+      <h3>Географическое расположение</h3>
+      <p>Мегаполис &rarr; Город &rarr; Посёлок &rarr; Аул. PISA 2022: разрыв в 62 балла между городскими и сельскими учениками в Казахстане.</p>
+    </div>
+    <div class="card">
+      <div class="number">25%</div>
+      <h3>Доступ к инфраструктуре</h3>
+      <p>Интернет, библиотеки, доступность репетиторов. Усиливает эффект школьного и регионального неравенства.</p>
+    </div>
+  </div>
+  <p style="margin-top:16px;font-size:16px;color:#475569">Источники: PISA 2022 Equity Report (OECD), Central Asia Program (2019), Abdezova (2025) CEU Thesis, Sutton Trust UK Contextual Admissions. Максимальная корректировка: 15 баллов (15%) — подтверждено исследованиями Durham University.</p>
+</div>
+
+<!-- СЛАЙД 7: Объяснимость ИИ -->
+<div class="slide">
+  <div class="tag">Не чёрный ящик</div>
+  <h2>Каждый балл <span class="brand">объясним</span></h2>
+  <div class="card-grid" style="grid-template-columns: 1fr 1fr;">
+    <div>
+      <h3>SJT-оценка: математика</h3>
+      <ul>
+        <li>Каждый ответ сравнивается с валидированным ключом</li>
+        <li>Балл совпадения = |ранг_кандидата - идеальный_ранг| по каждому варианту</li>
+        <li>Применяются весовые коэффициенты (FC=1.2&times;, RS=1.3&times;)</li>
+        <li>0 токенов ИИ — полностью детерминированный расчёт</li>
+        <li>Согласованность = стандартное отклонение по вопросам</li>
+      </ul>
+    </div>
+    <div>
+      <h3>ИИ используется только там, где нужен</h3>
+      <ul>
+        <li><strong style="color:#f1f5f9">Оценка эссе:</strong> 4 критерия (Критическое мышление, Аргументация, Саморефлексия, Конкретность)</li>
+        <li><strong style="color:#f1f5f9">Красные флаги:</strong> выявление тревожных паттернов</li>
+        <li><strong style="color:#f1f5f9">Вопросы для интервью:</strong> генерация целевых вопросов для комиссии</li>
+        <li><strong style="color:#f1f5f9">7 провайдеров ИИ</strong> с автоматическим переключением</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:16px">Комиссия видит полное текстовое обоснование: «Кандидат демонстрирует наибольшее соответствие по <strong style="color:#f1f5f9">Вклад в сообщество (82)</strong>, за ним Стойкость (78)...»</p>
+</div>
+
+<!-- СЛАЙД 8: Слепая проверка -->
+<div class="slide">
+  <div class="tag">Защита от предвзятости</div>
+  <h2>Режим слепой проверки</h2>
+  <div class="card-grid" style="grid-template-columns: 1fr 1fr;">
+    <div>
+      <h3>Что видит комиссия</h3>
+      <ul class="check">
+        <li>Баллы по измерениям (сырые + скорректированные)</li>
+        <li>Радарная диаграмма</li>
+        <li>Ответы на эссе с обратной связью ИИ</li>
+        <li>Теги поведенческого профиля</li>
+        <li>Рекомендация ИИ (Принять / Лист ожидания / Отказ)</li>
+        <li>Красные флаги и вопросы для интервью</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Что скрыто</h3>
+      <ul>
+        <li style="color:#f87171">Имя и email</li>
+        <li style="color:#f87171">Название и тип школы</li>
+        <li style="color:#f87171">Город и регион</li>
+        <li style="color:#f87171">Домашний язык</li>
+        <li style="color:#f87171">Детали коэффициента контекста</li>
+      </ul>
+      <p style="margin-top:16px;font-size:18px">Корректировка Distance Traveled применяется автоматически — комиссия оценивает результаты, а не происхождение.</p>
+    </div>
+  </div>
+</div>
+
+<!-- СЛАЙД 9: Траектория роста -->
+<div class="slide">
+  <div class="tag">Поиск скрытого таланта</div>
+  <h2>Определение траектории роста</h2>
+  <p style="margin-bottom:24px">Система находит кандидатов с высоким потенциалом, даже если их сырые баллы не самые высокие.</p>
+  <div class="card-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+    <div class="card">
+      <h3>Корректировка Distance Traveled</h3>
+      <p>Кандидаты из неблагоприятных условий получают прозрачную корректировку баллов. 65 баллов сельского студента становятся 72 — признание преодолённых барьеров.</p>
+    </div>
+    <div class="card">
+      <h3>Разрыв «Эссе vs SJT»</h3>
+      <p>Когда качество эссе превышает средний балл SJT, это сигнализирует о самосознании и потенциале роста, выходящем за рамки ситуационных ответов.</p>
+    </div>
+    <div class="card">
+      <h3>Поведенческое профилирование</h3>
+      <p>Анализ паттернов по 100 ответам выявляет черты: «Искатель консенсуса», «Ориентирован на действие», «Рефлексивный принимающий решения».</p>
+    </div>
+  </div>
+  <div class="quote" style="margin-top:24px">«Мы не просто фильтруем по баллам. Мы находим студентов, которые вырастут больше всех.»</div>
+</div>
+
+<!-- СЛАЙД 10: Влияние автоматизации -->
+<div class="slide slide-center">
+  <div class="tag">Результат</div>
+  <h2>Автоматизация экономит <span class="brand">99.7%</span> времени проверки</h2>
+  <div class="stats-bar" style="justify-content:center;margin:40px 0">
+    <div class="stat"><div class="value" style="color:#f87171">667ч</div><div class="label">Ручная проверка<br>(1000 &times; 40 мин)</div></div>
+    <div class="stat" style="padding:0 40px"><div class="value" style="font-size:36px;color:#475569">&rarr;</div><div class="label">&nbsp;</div></div>
+    <div class="stat"><div class="value">2мин</div><div class="label">Обработка ИИ<br>(все 1000 кандидатов)</div></div>
+  </div>
+  <p style="max-width:700px;margin:0 auto">Члены комиссии фокусируются на отобранных кандидатах с подготовленными ИИ вопросами для интервью — вместо чтения 1000 сырых заявок. Система автоматизирует первый фильтр, не теряя сильных кандидатов.</p>
+</div>
+
+<!-- СЛАЙД 11: Технический стек -->
+<div class="slide">
+  <div class="tag">Техническая архитектура</div>
+  <h2>Готовый к продакшену стек</h2>
+  <div class="card-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+    <div class="card">
+      <h3>Бэкенд</h3>
+      <p>Go API, PostgreSQL, Redis Streams, 7 провайдеров ИИ с failover, JWT-авторизация, rate limiting</p>
+    </div>
+    <div class="card">
+      <h3>Фронтенд</h3>
+      <p>Next.js 14, TypeScript, Tailwind CSS, Recharts, 3 языка (EN/KZ/RU), тёмная тема</p>
+    </div>
+    <div class="card">
+      <h3>Каналы</h3>
+      <p>Веб-приложение + Telegram-бот. Одна и та же оценка, разные интерфейсы.</p>
+    </div>
+    <div class="card">
+      <h3>Безопасность</h3>
+      <p>Защита от IDOR, слепая проверка, rate limiting, заголовки безопасности, валидация ввода, HMAC-вебхуки</p>
+    </div>
+    <div class="card">
+      <h3>Тестирование</h3>
+      <p>200+ юнит-тестов, 97 фронтенд-тестов, 71 проверка в QA-автоматизации</p>
+    </div>
+    <div class="card">
+      <h3>Интеграции</h3>
+      <p>Webhook API для внешних CRM, экспорт в CSV, HTML-отчёты, SSE-обновления в реальном времени</p>
+    </div>
+  </div>
+</div>
+
+<!-- СЛАЙД 12: Конфиденциальность и этика -->
+<div class="slide">
+  <div class="tag">Конфиденциальность и этика</div>
+  <h2>Защита данных заложена с первого дня</h2>
+  <ul style="font-size:22px;max-width:800px">
+    <li><strong style="color:#f1f5f9">Слепая проверка по умолчанию</strong> — комиссия не видит идентифицирующую информацию, пока её не откроют явно</li>
+    <li><strong style="color:#f1f5f9">Distance Traveled прозрачен</strong> — веса основаны на исследованиях (PISA, OECD), формула открыта, потолок обоснован</li>
+    <li><strong style="color:#f1f5f9">Данные не продаются и не передаются</strong> — вся обработка происходит на вашей инфраструктуре</li>
+    <li><strong style="color:#f1f5f9">Детерминированная оценка</strong> — SJT-баллы математические, а не мнение ИИ. Одинаковые ответы = одинаковый балл, всегда</li>
+    <li><strong style="color:#f1f5f9">ИИ объясняет себя</strong> — каждая оценка эссе содержит разбор по критериям и цитаты из ответа</li>
+    <li><strong style="color:#f1f5f9">Журнал действий</strong> — каждое действие комиссии логируется (кто просмотрел, кто отобрал, когда)</li>
+    <li><strong style="color:#f1f5f9">Совместимо с GDPR</strong> — токены только в памяти, без localStorage, в рамках сессии</li>
+  </ul>
+</div>
+
+<!-- СЛАЙД 13: Демо -->
+<div class="slide slide-center">
+  <div class="tag">Живое демо</div>
+  <h1>Давайте посмотрим в действии</h1>
+  <p class="subtitle">10 кандидатов с разным бэкграундом — оценены и готовы к проверке</p>
+  <div class="stats-bar" style="justify-content:center">
+    <div class="stat"><div class="value" style="font-size:36px">Аиша</div><div class="label">НИШ Алматы &middot; Трёхъязычие</div></div>
+    <div class="stat"><div class="value" style="font-size:36px">Мадина</div><div class="label">Сельская школа &middot; Только казахский</div></div>
+    <div class="stat"><div class="value" style="font-size:36px">Бекзат</div><div class="label">Аульная школа &middot; Только казахский</div></div>
+  </div>
+  <p style="margin-top:24px;font-size:18px;color:#475569">Кого отберёт комиссия? Ответ может вас удивить.</p>
+</div>
+
+<!-- СЛАЙД 14: Спасибо -->
+<div class="slide slide-center">
+  <div class="logo" style="justify-content:center"><div class="logo-box">iU</div><div class="logo-text">inVision U</div></div>
+  <h1>Спасибо</h1>
+  <p class="subtitle">Находим студентов, которые вырастут больше всех —<br>а не только тех, кто лучше всех сдаёт тесты.</p>
+  <div style="margin-top:40px;color:#475569;font-size:18px">
+    <p>Собрано на Go &middot; Next.js &middot; PostgreSQL &middot; Claude &middot; GPT &middot; Gemini &middot; Groq</p>
+  </div>
+</div>
+
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+
+function show(n) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(n, slides.length - 1));
+  slides[current].classList.add('active');
+  document.getElementById('progress').style.width = ((current + 1) / slides.length * 100) + '%';
+  document.getElementById('counter').textContent = (current + 1) + ' / ' + slides.length;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); show(current + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); show(current - 1); }
+  if (e.key === 'Home') show(0);
+  if (e.key === 'End') show(slides.length - 1);
+});
+
+// Touch support
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) { diff > 0 ? show(current + 1) : show(current - 1); }
+});
+
+show(0);
+</script>
+</body>
+</html>

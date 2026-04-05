@@ -36,17 +36,21 @@ func (s *AnalysisStore) GetByAttemptID(ctx context.Context, attemptID uuid.UUID)
 	a := &model.Analysis{}
 	// pq cannot scan NULL JSONB into *json.RawMessage (named []byte type); use plain []byte.
 	// pq cannot scan NULL INT into **int; use sql.NullInt64.
-	var dimScores, redFlags, interviewRecs, adjustedScores, frictionBreakdown, essayScores []byte
+	var dimScores, redFlags, interviewRecs, adjustedScores, frictionBreakdown, essayScores, growthAreas, behavioralTags, dimExplanations []byte
 	var consistency, tokensUsed sql.NullInt64
 	var frictionScore sql.NullFloat64
 	err := s.db.QueryRowContext(ctx,
 		`SELECT id, attempt_id, status, dimension_scores, red_flags, interview_recs,
 		        consistency_score, tokens_used, created_at,
-		        friction_score, adjusted_scores, friction_breakdown, essay_scores
+		        friction_score, adjusted_scores, friction_breakdown, essay_scores,
+		        growth_areas, behavioral_tags, dimension_explanations,
+		        processing_started_at, processing_finished_at
 		 FROM analyses WHERE attempt_id = $1`, attemptID,
 	).Scan(&a.ID, &a.AttemptID, &a.Status, &dimScores, &redFlags,
 		&interviewRecs, &consistency, &tokensUsed, &a.CreatedAt,
-		&frictionScore, &adjustedScores, &frictionBreakdown, &essayScores)
+		&frictionScore, &adjustedScores, &frictionBreakdown, &essayScores,
+		&growthAreas, &behavioralTags, &dimExplanations,
+		&a.ProcessingStartedAt, &a.ProcessingFinishedAt)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -70,7 +74,37 @@ func (s *AnalysisStore) GetByAttemptID(ctx context.Context, attemptID uuid.UUID)
 		a.FrictionScore = &frictionScore.Float64
 	}
 	a.EssayScores = json.RawMessage(essayScores)
+	a.GrowthAreas = json.RawMessage(growthAreas)
+	a.BehavioralTags = json.RawMessage(behavioralTags)
+	a.DimensionExplanations = json.RawMessage(dimExplanations)
 	return a, nil
+}
+
+// SaveExplanations saves dimension explanations and processing timestamps.
+func (s *AnalysisStore) SaveExplanations(ctx context.Context, attemptID uuid.UUID, explanations json.RawMessage) error {
+	_, err := s.db.ExecContext(ctx,
+		`UPDATE analyses SET dimension_explanations = $2 WHERE attempt_id = $1`,
+		attemptID, explanations)
+	if err != nil {
+		return fmt.Errorf("AnalysisStore.SaveExplanations: %w", err)
+	}
+	return nil
+}
+
+// MarkProcessingStart records when AI processing begins.
+func (s *AnalysisStore) MarkProcessingStart(ctx context.Context, attemptID uuid.UUID) error {
+	_, err := s.db.ExecContext(ctx,
+		`UPDATE analyses SET processing_started_at = NOW(), status = 'processing' WHERE attempt_id = $1`,
+		attemptID)
+	return err
+}
+
+// MarkProcessingEnd records when AI processing finishes.
+func (s *AnalysisStore) MarkProcessingEnd(ctx context.Context, attemptID uuid.UUID) error {
+	_, err := s.db.ExecContext(ctx,
+		`UPDATE analyses SET processing_finished_at = NOW() WHERE attempt_id = $1`,
+		attemptID)
+	return err
 }
 
 func (s *AnalysisStore) SaveEssayScores(ctx context.Context, attemptID uuid.UUID, essayScores json.RawMessage) error {

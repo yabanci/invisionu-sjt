@@ -8,6 +8,13 @@ import (
 	"time"
 )
 
+type AIProviderConfig struct {
+	Provider string
+	APIKey   string
+	Model    string
+	BaseURL  string
+}
+
 type Config struct {
 	Port          string
 	DatabaseURL   string
@@ -19,6 +26,7 @@ type Config struct {
 	AIAPIKey      string
 	AIModel       string
 	AIBaseURL     string
+	AIFallbacks   []AIProviderConfig
 	CORSOrigins   []string
 	AdminEmail    string
 	AdminPassword string
@@ -56,6 +64,28 @@ func Load() (*Config, error) {
 
 	refreshDays, _ := strconv.Atoi(getEnv("JWT_REFRESH_DAYS", "30"))
 	cfg.RefreshExpiry = time.Duration(refreshDays) * 24 * time.Hour
+
+	// Parse fallback providers
+	fallbackRaw := getEnv("AI_FALLBACK_PROVIDERS", "")
+	if fallbackRaw != "" {
+		for _, p := range strings.Split(fallbackRaw, ",") {
+			p = strings.TrimSpace(p)
+			if p == "" {
+				continue
+			}
+			prefix := strings.ToUpper(p)
+			key := getEnv("AI_"+prefix+"_KEY", "")
+			if key == "" {
+				continue
+			}
+			cfg.AIFallbacks = append(cfg.AIFallbacks, AIProviderConfig{
+				Provider: p,
+				APIKey:   key,
+				Model:    getEnv("AI_"+prefix+"_MODEL", ""),
+				BaseURL:  getEnv("AI_"+prefix+"_BASE_URL", ""),
+			})
+		}
+	}
 
 	return cfg, nil
 }

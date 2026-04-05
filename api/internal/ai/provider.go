@@ -26,16 +26,24 @@ func New(providerName, apiKey, model, baseURL string) (Provider, error) {
 			m = "claude-sonnet-4-5"
 		}
 		return &anthropicProvider{apiKey: apiKey, model: m, http: httpClient}, nil
-	case "openai", "groq", "gemini":
+	case "openai", "groq", "gemini", "cerebras", "together", "openrouter":
 		m := model
 		u := baseURL
-		switch {
-		case providerName == "groq" && m == "":
-			m = "llama-3.3-70b-versatile"
-		case providerName == "gemini" && m == "":
-			m = "gemini-2.0-flash"
-		case m == "":
-			m = "gpt-4o"
+		if m == "" {
+			switch providerName {
+			case "groq":
+				m = "llama-3.3-70b-versatile"
+			case "gemini":
+				m = "gemini-2.0-flash"
+			case "cerebras":
+				m = "llama-3.3-70b"
+			case "together":
+				m = "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+			case "openrouter":
+				m = "meta-llama/llama-3.3-70b-instruct:free"
+			default:
+				m = "gpt-4o"
+			}
 		}
 		if u == "" {
 			switch providerName {
@@ -43,12 +51,18 @@ func New(providerName, apiKey, model, baseURL string) (Provider, error) {
 				u = "https://api.groq.com/openai/v1"
 			case "gemini":
 				u = "https://generativelanguage.googleapis.com/v1beta/openai"
+			case "cerebras":
+				u = "https://api.cerebras.ai/v1"
+			case "together":
+				u = "https://api.together.xyz/v1"
+			case "openrouter":
+				u = "https://openrouter.ai/api/v1"
 			default:
 				u = "https://api.openai.com/v1"
 			}
 		}
 		return &openaiProvider{apiKey: apiKey, model: m, baseURL: u, http: httpClient}, nil
 	default:
-		return nil, fmt.Errorf("ai.New: unknown provider %q (supported: anthropic, openai, groq, gemini)", providerName)
+		return nil, fmt.Errorf("ai.New: unknown provider %q (supported: anthropic, openai, groq, gemini, cerebras, together, openrouter)", providerName)
 	}
 }

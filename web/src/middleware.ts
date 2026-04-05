@@ -1,9 +1,9 @@
 import createMiddleware from 'next-intl/middleware';
 
 export default createMiddleware({
-  locales: ['en'],
+  locales: ['en', 'kk', 'ru'],
   defaultLocale: 'en',
-  localePrefix: 'never',
+  localePrefix: 'as-needed',
 });
 
 export const config = {

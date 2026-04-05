@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inVision U — Candidate Assessment Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:#0f172a;color:#f1f5f9;overflow:hidden}
+.slide{width:100vw;height:100vh;display:none;flex-direction:column;justify-content:center;padding:60px 80px;position:absolute;top:0;left:0}
+.slide.active{display:flex}
+.slide-center{align-items:center;text-align:center}
+h1{font-size:52px;font-weight:900;line-height:1.1;margin-bottom:24px}
+h2{font-size:40px;font-weight:800;line-height:1.2;margin-bottom:20px}
+h3{font-size:24px;font-weight:700;margin-bottom:12px}
+p{font-size:20px;line-height:1.6;color:#94a3b8}
+.tag{display:inline-block;background:#166534;color:#dcfce7;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:16px}
+.green{color:#4ade80}.red{color:#f87171}.brand{color:#22c55e}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:28px;margin:8px 0}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.card .number{font-size:44px;font-weight:900;color:#22c55e;margin-bottom:4px}
+.card p{font-size:15px}
+.stats-bar{display:flex;gap:40px;margin:28px 0}
+.stat .value{font-size:44px;font-weight:900;color:#22c55e}
+.stat .label{font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.flow{display:flex;align-items:center;gap:10px;margin:20px 0;flex-wrap:wrap}
+.flow-step{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px 20px;font-size:15px;font-weight:600}
+.flow-step.hl{background:#166534;border-color:#22c55e;color:#dcfce7}
+.flow-arrow{color:#475569;font-size:18px}
+ul{list-style:none;margin:12px 0}
+ul li{padding:6px 0;font-size:18px;color:#cbd5e1;display:flex;align-items:start;gap:10px}
+ul li::before{content:'→';color:#22c55e;font-weight:700;flex-shrink:0}
+.quote{border-left:4px solid #22c55e;padding-left:20px;margin:20px 0;font-style:italic;font-size:22px;color:#cbd5e1}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo-box{width:44px;height:44px;background:#166534;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:white}
+.logo-text{font-size:22px;font-weight:800}
+.progress{position:fixed;bottom:0;left:0;height:3px;background:#22c55e;transition:width .3s;z-index:100}
+.counter{position:fixed;bottom:14px;right:20px;font-size:13px;color:#475569;z-index:100}
+.small{font-size:16px;color:#475569}
+@media(max-width:1024px){.slide{padding:32px}h1{font-size:36px}h2{font-size:28px}}
+</style>
+</head>
+<body>
+
+<!-- S1: Title -->
+<div class="slide slide-center active">
+<div class="logo" style="justify-content:center"><div class="logo-box">iU</div><div class="logo-text">inVision U</div></div>
+<h1>AI-Powered Candidate<br>Assessment Platform</h1>
+<p style="font-size:24px;color:#94a3b8;margin-bottom:28px">Finding hidden talent through situational judgment,<br>essay analysis, and Distance Traveled fairness scoring</p>
+<div class="stats-bar" style="justify-content:center">
+<div class="stat"><div class="value">100</div><div class="label">SJT Scenarios</div></div>
+<div class="stat"><div class="value">10</div><div class="label">Dimensions</div></div>
+<div class="stat"><div class="value">99.7%</div><div class="label">Time Saved</div></div>
+<div class="stat"><div class="value">&lt;2min</div><div class="label">Processing</div></div>
+</div>
+</div>
+
+<!-- S2: Problem -->
+<div class="slide">
+<div class="tag">Problem</div>
+<h2>1,000 candidates × 40 min = <span class="red">667 hours</span></h2>
+<div class="card-grid">
+<div class="card"><h3>Slow</h3><p>20-60 minutes per application. Committee reads everything manually.</p></div>
+<div class="card"><h3>Biased</h3><p>NIS student looks great on paper. Rural student doesn't. But who has more potential?</p></div>
+<div class="card"><h3>Surface-Level</h3><p>ENT scores don't measure leadership, resilience, or community impact.</p></div>
+<div class="card"><h3>No Growth Signal</h3><p>A 70 from a rural school may mean more than an 85 from NIS. Systems can't see this.</p></div>
+</div>
+</div>
+
+<!-- S3: Solution -->
+<div class="slide">
+<div class="tag">Solution</div>
+<h2>Three-layer assessment with<br><span class="brand">automatic fairness adjustment</span></h2>
+<div class="flow">
+<div class="flow-step">100 SJT Scenarios</div><div class="flow-arrow">→</div>
+<div class="flow-step">5 Reflective Essays</div><div class="flow-arrow">→</div>
+<div class="flow-step hl">Distance Traveled</div><div class="flow-arrow">→</div>
+<div class="flow-step">AI Analysis</div><div class="flow-arrow">→</div>
+<div class="flow-step">Committee Review</div>
+</div>
+<p style="margin-top:20px">10 leadership dimensions scored with validated answer keys. Scores adjusted for educational context. AI explains every decision.</p>
+</div>
+
+<!-- S4: Distance Traveled -->
+<div class="slide">
+<div class="tag">Core Innovation</div>
+<h2>Distance Traveled Algorithm</h2>
+<div class="quote">A student from a rural school who scores 65 may have overcome more barriers than one from NIS who scores 80.</div>
+<div class="card-grid" style="grid-template-columns:1fr 1fr 1fr">
+<div class="card"><div class="number">40%</div><h3>School Quality</h3><p>Elite → Standard → Rural. PISA ESCS methodology.</p></div>
+<div class="card"><div class="number">35%</div><h3>Geography</h3><p>62-point PISA gap between urban and rural in Kazakhstan.</p></div>
+<div class="card"><div class="number">25%</div><h3>Infrastructure</h3><p>Internet, libraries, tutoring access.</p></div>
+</div>
+<p class="small" style="margin-top:12px">Sources: PISA 2022, Central Asia Program, Sutton Trust. Max adjustment: 15 points (validated by Durham University).</p>
+</div>
+
+<!-- S5: Explainability -->
+<div class="slide">
+<div class="tag">Not a Black Box</div>
+<h2>Every score is <span class="brand">explainable</span></h2>
+<div class="card-grid" style="grid-template-columns:1fr 1fr">
+<div>
+<h3>SJT: Deterministic</h3>
+<ul>
+<li>Each answer vs validated answer key</li>
+<li>Technique weights: FC=1.2×, RS=1.3×</li>
+<li>0 AI tokens — fully mathematical</li>
+<li>Consistency from standard deviation</li>
+</ul>
+</div>
+<div>
+<h3>AI: Only Where Needed</h3>
+<ul>
+<li>Essay rubric: Critical Thinking, Argumentation, Self-Reflection, Specificity</li>
+<li>Red flags with cited evidence</li>
+<li>AI-generated interview questions</li>
+<li>7 providers with automatic failover</li>
+</ul>
+</div>
+</div>
+<p style="margin-top:16px">Committee sees narrative: "Strongest alignment with <strong style="color:#f1f5f9">Community Impact (82)</strong>, areas for development include <strong style="color:#f1f5f9">Initiative (42)</strong>..."</p>
+</div>
+
+<!-- S6: Growth -->
+<div class="slide">
+<div class="tag">Finding Hidden Talent</div>
+<h2>Growth Trajectory Detection</h2>
+<div class="card-grid" style="grid-template-columns:1fr 1fr 1fr">
+<div class="card"><h3>Distance Traveled</h3><p>Rural student's 65 becomes 72. Recognizes barriers overcome.</p></div>
+<div class="card"><h3>Essay vs SJT Gap</h3><p>High self-reflection + developing SJT scores = growth potential.</p></div>
+<div class="card"><h3>Behavioral Profile</h3><p>100 answers reveal patterns: "Consensus-Seeker", "Action-Oriented".</p></div>
+</div>
+<div class="quote" style="margin-top:20px">Don't filter by scores. Find the students who will grow the most.</div>
+</div>
+
+<!-- S7: Impact -->
+<div class="slide slide-center">
+<div class="tag">Impact</div>
+<h2><span class="brand">667 hours</span> → <span class="brand">2 minutes</span></h2>
+<div class="stats-bar" style="justify-content:center;margin:36px 0">
+<div class="stat"><div class="value" style="color:#f87171">667h</div><div class="label">Manual Review</div></div>
+<div class="stat" style="padding:0 30px"><div class="value" style="font-size:32px;color:#475569">→</div><div class="label">&nbsp;</div></div>
+<div class="stat"><div class="value">2min</div><div class="label">AI Processing</div></div>
+</div>
+<p style="max-width:640px;margin:0 auto">Committee focuses on shortlisted candidates with AI-prepared insights. The system automates the first filter without losing strong candidates.</p>
+</div>
+
+<!-- S8: Tech -->
+<div class="slide">
+<div class="tag">Technology</div>
+<h2>Production-Ready</h2>
+<div class="card-grid" style="grid-template-columns:1fr 1fr 1fr">
+<div class="card"><h3>Backend</h3><p>Go, PostgreSQL, Redis, JWT, rate limiting, 7 AI providers</p></div>
+<div class="card"><h3>Frontend</h3><p>Next.js, TypeScript, 3 languages, Telegram bot</p></div>
+<div class="card"><h3>Security</h3><p>IDOR protection, input validation, audit log, HMAC webhooks</p></div>
+<div class="card"><h3>Testing</h3><p>200+ backend tests, 97 frontend tests, automated QA suite</p></div>
+<div class="card"><h3>Integration</h3><p>Webhook API, CSV export, HTML reports for board meetings</p></div>
+<div class="card"><h3>Scoring</h3><p>Deterministic from answer keys. AI only for essays + insights.</p></div>
+</div>
+</div>
+
+<!-- S9: Demo -->
+<div class="slide slide-center">
+<div class="tag">Live Demo</div>
+<h1>Let's see it work</h1>
+<p style="font-size:22px;color:#94a3b8;margin-bottom:24px">10 candidates from different backgrounds — who should the committee shortlist?</p>
+</div>
+
+<!-- S10: Thank You -->
+<div class="slide slide-center">
+<div class="logo" style="justify-content:center"><div class="logo-box">iU</div><div class="logo-text">inVision U</div></div>
+<h1>Thank you</h1>
+<p style="font-size:24px;color:#94a3b8">Finding the students who will grow the most —<br>not just the ones who test the best.</p>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter"></div>
+<script>
+const S=document.querySelectorAll('.slide');let c=0;
+function go(n){S[c].classList.remove('active');c=Math.max(0,Math.min(n,S.length-1));S[c].classList.add('active');document.getElementById('progress').style.width=((c+1)/S.length*100)+'%';document.getElementById('counter').textContent=(c+1)+'/'+S.length}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(c+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(c-1)}});
+let tx=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX});document.addEventListener('touchend',e=>{const d=tx-e.changedTouches[0].clientX;if(Math.abs(d)>50){d>0?go(c+1):go(c-1)}});
+go(0);
+</script>
+</body>
+</html>

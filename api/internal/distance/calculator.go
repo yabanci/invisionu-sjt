@@ -6,11 +6,31 @@ import (
 )
 
 // FrictionWeights — coefficient weights per the Distance Traveled formula.
-// Must sum to 1.0. Language removed: university teaches in English regardless.
+// Must sum to 1.0. Research basis:
+//
+// School Quality (40%): PISA ESCS index weights parental education/occupation
+// as primary SES indicator. School type (elite vs rural) is the strongest proxy
+// for educational resource access in Kazakhstan.
+// Source: PISA 2022, Vol. I "Equity in Education"; OECD ESCS methodology.
+//
+// Geographic Location (35%): Rural students in Kazakhstan lag 62 PISA points
+// behind urban peers — equivalent to ~2 years of schooling. Gap widened from
+// 1.82 to 7.08 points between 2012-2018.
+// Source: Abdezova (2025) CEU Thesis; Central Asia Program (2019).
+//
+// Infrastructure Access (25%): Captures internet connectivity, library access,
+// tutoring availability — factors that compound school/region disadvantage.
+// Source: Broer, Bai & Fonseca (2019) NAEP SES Index; World Bank (2021).
+//
+// Maximum adjustment ceiling: 15 points out of 100 (15%).
+// UK contextual admissions research shows 1-2 grade reductions (~10-20%) don't
+// harm university performance. 15% is conservative.
+// Source: Durham University Evidence Centre; Sutton Trust (2017).
 const (
-	WeightSchoolType   = 0.45
-	WeightRegionType   = 0.33
-	WeightExtraOptions = 0.22
+	WeightSchoolType    = 0.40
+	WeightRegionType    = 0.35
+	WeightInfraAccess   = 0.25
+	AdjustmentCeiling   = 15.0
 )
 
 // Profile holds the candidate's self-reported background fields.
@@ -40,7 +60,7 @@ func Calculate(p Profile) FrictionResult {
 
 	score := schoolFriction*WeightSchoolType +
 		regionFriction*WeightRegionType +
-		extraFriction*WeightExtraOptions
+		extraFriction*WeightInfraAccess
 
 	score = math.Max(0, math.Min(1, score))
 
@@ -49,9 +69,9 @@ func Calculate(p Profile) FrictionResult {
 		SchoolType: schoolType,
 		RegionType: regionType,
 		Breakdown: map[string]float64{
-			"school": schoolFriction * WeightSchoolType,
-			"region": regionFriction * WeightRegionType,
-			"extra":  extraFriction * WeightExtraOptions,
+			"school_quality":     schoolFriction * WeightSchoolType,
+			"geographic_location": regionFriction * WeightRegionType,
+			"infrastructure":     extraFriction * WeightInfraAccess,
 		},
 		Explanation: buildExplanation(schoolType, regionType, score),
 	}

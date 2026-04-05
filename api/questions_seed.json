@@ -3,250 +3,1400 @@
     "number": 1,
     "technique": "FC",
     "dimension": 1,
+    "body": "You learn that the grant distribution in your NIS program doesn't violate any rules, but clearly favors candidates whose parents work in the akimat. None of those affected have asked you to do anything.",
+    "context": "Raising this means becoming the uncomfortable person in the room.",
     "options": [
-      {
-        "label": "A",
-        "text": "I document specific cases and report them to the oversight body — anonymously."
-      },
-      {
-        "label": "B",
-        "text": "I speak directly with the organizers: describe the pattern and ask for an explanation."
-      },
-      {
-        "label": "C",
-        "text": "I tell those who are affected — let them decide what to do."
-      },
-      {
-        "label": "D",
-        "text": "I point it out publicly — to make the problem visible, even if I face criticism."
-      }
+      {"label": "A", "text": "I document specific cases and present them to the program coordinator — calmly, with evidence."},
+      {"label": "B", "text": "I speak directly with the organizers: describe the pattern and ask for an explanation."},
+      {"label": "C", "text": "I tell those who are affected — let them decide what to do."},
+      {"label": "D", "text": "I decide it's not my problem — the rules technically weren't broken."}
     ],
-    "body": "You learn that the grant distribution in the program doesn't violate any rules, but clearly favors candidates with the right connections. None of those affected have asked you to do anything.",
-    "context": "Raising this means becoming the uncomfortable person in the room."
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   },
   {
     "number": 2,
     "technique": "TF",
     "dimension": 1,
+    "body": "Your team won an Astana Hub hackathon grant. After the announcement, you overhear that the jury confused your project with another — stronger — submission from a team in Shymkent. Correcting the error would void your win.",
+    "context": "The money has already been transferred. No one asked you.",
     "options": [
-      {
-        "label": "A",
-        "text": "I inform the organizers — even if it costs us the grant."
-      },
-      {
-        "label": "B",
-        "text": "I stay silent. We were officially evaluated; no rules were broken."
-      },
-      {
-        "label": "C",
-        "text": "I discuss it with the team and we decide together — this affects everyone."
-      },
-      {
-        "label": "D",
-        "text": "I anonymously hint to the organizers that they should double-check."
-      }
+      {"label": "A", "text": "I inform the organizers — even if it costs us the grant."},
+      {"label": "B", "text": "I discuss it with the team and we decide together — this affects everyone."},
+      {"label": "C", "text": "I anonymously hint to the organizers that they should double-check."},
+      {"label": "D", "text": "I stay silent. We were officially evaluated; no rules were broken."}
     ],
-    "body": "Your team won a grant. After the announcement, you overhear that the jury confused your work with another — stronger — submission. Correcting the error would void your win.",
-    "context": "The money has already been distributed. No one asked you."
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   },
   {
     "number": 3,
     "technique": "PB",
     "dimension": 1,
+    "body": "At your NIS, the English teacher consistently gives lower speaking marks to students who speak with a Kazakh accent, while students who speak with a Russian accent receive higher scores. You've noticed the pattern over two terms.",
+    "context": "The teacher is well-liked by the administration.",
     "options": [
-      {
-        "label": "A",
-        "text": "I raise the issue myself, even if no one else responds."
-      },
-      {
-        "label": "B",
-        "text": "I wait for someone else to speak first — then I support them."
-      },
-      {
-        "label": "C",
-        "text": "I talk about it in private conversations, but not publicly."
-      },
-      {
-        "label": "D",
-        "text": "I weigh whether the outcome is worth the conflict — and often decide not to intervene."
-      }
+      {"label": "A", "text": "I collect examples from multiple students' grade books and bring the data to the department head."},
+      {"label": "B", "text": "I raise it directly with the teacher — respectfully explain what I've noticed."},
+      {"label": "C", "text": "I talk about it with affected classmates in private, but don't escalate."},
+      {"label": "D", "text": "I decide accents naturally affect speaking scores — maybe the teacher is right."}
     ],
-    "body": "Recall a real situation where you witnessed an unfair decision. How do you typically behave in such situations?",
-    "context": null
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   },
   {
     "number": 4,
     "technique": "FR",
     "dimension": 1,
+    "body": "During an ENT preparation course in Aktobe, you discover that students who paid for the 'premium' tier are getting leaked questions. You're in the standard tier. The course organizer is your older cousin's friend.",
+    "context": null,
     "options": [
-      {
-        "label": "A",
-        "text": "Almost always — if I see injustice, I speak up."
-      },
-      {
-        "label": "B",
-        "text": "Sometimes — when the situation is serious enough and there is a chance of being heard."
-      },
-      {
-        "label": "C",
-        "text": "Rarely — I usually decide it's not my place or it won't make a difference."
-      },
-      {
-        "label": "D",
-        "text": "Almost never — conflict with those in authority costs too much."
-      }
+      {"label": "A", "text": "I report it to the official ENT oversight body with screenshots as evidence."},
+      {"label": "B", "text": "I confront the course organizer directly — tell them I know and it needs to stop."},
+      {"label": "C", "text": "I warn other standard-tier students so they can switch courses."},
+      {"label": "D", "text": "I drop the course quietly — it's not my responsibility to police this."}
     ],
-    "body": "How often do you actually challenge decisions made by those in authority (teachers, organizers, managers) when you believe they are unfair?",
-    "context": null
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   },
   {
     "number": 5,
     "technique": "DT",
     "dimension": 1,
+    "body": "Your school principal in Kyzylorda cancelled a robotics olympiad trip for rural students, citing 'budget constraints.' You know the budget exists — it was redirected to renovate the teachers' lounge.",
+    "context": "The principal respects you. A conflict would destroy that relationship, and you need their recommendation for Nazarbayev University.",
     "options": [
-      {
-        "label": "A",
-        "text": "I go directly to the principal: ask questions about the budget without accusing."
-      },
-      {
-        "label": "B",
-        "text": "I organize an alternative event without school resources."
-      },
-      {
-        "label": "C",
-        "text": "I collect signatures from students and parents — building pressure."
-      },
-      {
-        "label": "D",
-        "text": "I write to the district education department — going above the principal."
-      }
+      {"label": "A", "text": "I go to the principal with specific budget figures — ask questions without accusing."},
+      {"label": "B", "text": "I organize crowdfunding among parents and alumni to fund the trip independently."},
+      {"label": "C", "text": "I collect signatures from affected students and present them as a petition."},
+      {"label": "D", "text": "I write to the regional education department — going above the principal."}
     ],
-    "body": "Your school's principal cancelled an event for students from other districts, citing 'budget constraints.' You know the money exists — it's just a matter of different priorities.",
-    "context": "The principal respects you. A conflict would destroy that."
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   },
   {
     "number": 6,
     "technique": "RS",
     "dimension": 1,
+    "body": "You witness a respected Bolashak alumnus mentor taking credit for a participant's mobile app idea at a pitch competition in Almaty. The participant is a quiet girl from Semey who doesn't know.",
+    "context": "Speaking up means losing your access to his network, which you need for internship placements.",
     "options": [
-      {
-        "label": "A",
-        "text": "I tell the participant what I saw — let them decide how to act."
-      },
-      {
-        "label": "B",
-        "text": "I speak to the mentor privately — tell them what I saw and that it was wrong."
-      },
-      {
-        "label": "C",
-        "text": "I stay silent. It's not my conflict, and the cost is too high."
-      },
-      {
-        "label": "D",
-        "text": "I document and save it — in case the participant decides to address it themselves."
-      }
+      {"label": "A", "text": "I tell the participant directly what I saw — she deserves to know and decide."},
+      {"label": "B", "text": "I speak to the mentor privately — tell them what I saw and that it needs to be corrected."},
+      {"label": "C", "text": "I document the evidence and save it — in case the participant decides to act later."},
+      {"label": "D", "text": "I stay silent. It's not my conflict, and the career cost is too high."}
     ],
-    "body": "You witness a respected program mentor taking credit for a participant's idea. Speaking up means losing your access to the program.",
-    "context": "The participant doesn't know about it."
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   },
   {
     "number": 7,
     "technique": "FC",
     "dimension": 1,
+    "body": "A Bolashak scholarship application requirement demands an original research paper, but you learn that several applicants from wealthy families in Astana hired ghostwriters. You're writing yours alone from your аул.",
+    "context": "Reporting this will delay the entire selection cycle, including your own application.",
     "options": [
-      {
-        "label": "A",
-        "text": "I raise the issue now, even if it delays my application."
-      },
-      {
-        "label": "B",
-        "text": "I submit my application first, then raise the issue — I won't sacrifice my spot for principle."
-      },
-      {
-        "label": "C",
-        "text": "I raise it anonymously through the feedback form — no delay for myself."
-      },
-      {
-        "label": "D",
-        "text": "I tell other applicants — let them raise it; I have more to lose."
-      }
+      {"label": "A", "text": "I raise the issue with the selection committee now, even if it delays my application."},
+      {"label": "B", "text": "I submit my application first, then formally raise the concern afterward."},
+      {"label": "C", "text": "I raise it anonymously through the feedback form — protecting myself while flagging the problem."},
+      {"label": "D", "text": "I tell other honest applicants — let them decide whether to act; I have too much to lose."}
     ],
-    "body": "A program rule works against the very people the program is meant to help — applicants without financial means. The organizers haven't noticed. You can raise the issue, but it will slow down your own application process.",
-    "context": null
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   },
   {
     "number": 8,
     "technique": "TF",
     "dimension": 1,
+    "body": "At a national debate tournament in Astana, you've been asked to evaluate competitors' cases. One team from Pavlodar has a clearly stronger case than yours. The organizers don't verify evaluator fairness.",
+    "context": null,
     "options": [
-      {
-        "label": "A",
-        "text": "I evaluate it fairly — even if it means they'll beat me."
-      },
-      {
-        "label": "B",
-        "text": "I rate it slightly lower — within the bounds of subjectivity; no one can prove it."
-      },
-      {
-        "label": "C",
-        "text": "I abstain and inform the organizers of the conflict of interest."
-      },
-      {
-        "label": "D",
-        "text": "I evaluate fairly, but write a detailed review that helps my own team."
-      }
+      {"label": "A", "text": "I abstain from evaluating that team and inform the organizers of my conflict of interest."},
+      {"label": "B", "text": "I evaluate them fairly — even if it means they advance over my team."},
+      {"label": "C", "text": "I evaluate fairly, but write detailed notes that help my own team prepare a counter-strategy."},
+      {"label": "D", "text": "I rate them slightly lower — within the bounds of subjectivity; no one can prove bias."}
     ],
-    "body": "You've been asked to evaluate competitors' projects at a hackathon. One project is clearly stronger than yours. The organizers don't verify the fairness of evaluations.",
-    "context": null
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   },
   {
     "number": 9,
     "technique": "PB",
     "dimension": 1,
+    "body": "In your NIS class, the history teacher consistently presents Soviet-era events without mentioning the Kazakh famine (Asharshylyk). Several Kazakh-speaking students are uncomfortable but no one speaks up.",
+    "context": "The teacher is Russian-speaking and may not intend any harm.",
     "options": [
-      {
-        "label": "A",
-        "text": "Regularly — an uncomfortable truth matters more than the group's comfort."
-      },
-      {
-        "label": "B",
-        "text": "Sometimes — when I was confident that at least some people would support me."
-      },
-      {
-        "label": "C",
-        "text": "Rarely — I usually waited for the moment to pass."
-      },
-      {
-        "label": "D",
-        "text": "I didn't — I choose which groups to be in rather than trying to change them."
-      }
+      {"label": "A", "text": "I raise it in class respectfully — ask the teacher to include this perspective with specific sources I've prepared."},
+      {"label": "B", "text": "I approach the teacher privately after class — suggest additional materials."},
+      {"label": "C", "text": "I discuss it with classmates and we write a collective letter to the department."},
+      {"label": "D", "text": "I let it go — changing one teacher's syllabus won't change the system."}
     ],
-    "body": "How often in the past have you raised uncomfortable topics in groups where doing so could have isolated you?",
-    "context": null
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   },
   {
     "number": 10,
     "technique": "DT",
     "dimension": 1,
+    "body": "A well-known Kazakh tech company you dream of interning at uses opaque hiring criteria that consistently favor graduates from three Almaty universities, excluding equally qualified candidates from regional universities.",
+    "context": "You haven't applied yet. You attend one of the favored universities.",
     "options": [
-      {
-        "label": "A",
-        "text": "I apply and work from the inside to change the criteria."
-      },
-      {
-        "label": "B",
-        "text": "I refuse to participate until the criteria become transparent."
-      },
-      {
-        "label": "C",
-        "text": "I apply, but publicly criticize their practice before results are announced."
-      },
-      {
-        "label": "D",
-        "text": "I apply and stay quiet — it's easier to change things from the inside."
-      }
+      {"label": "A", "text": "I apply and use the internship to advocate internally for transparent, skills-based hiring criteria."},
+      {"label": "B", "text": "I write a public LinkedIn post analyzing the hiring patterns with data — before applying."},
+      {"label": "C", "text": "I refuse to apply until the criteria become transparent — on principle."},
+      {"label": "D", "text": "I apply and stay quiet — I'll benefit from the system and change things later when I have power."}
     ],
-    "body": "You know that an organization you admire and want to work for uses opaque selection criteria. It's not illegal, but it's unfair.",
-    "context": "You haven't applied yet."
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 11,
+    "technique": "RS",
+    "dimension": 2,
+    "body": "You scored 89 on your first ENT mock exam — 21 points below your target for Nazarbayev University. Your classmates who scored 110+ seem to study effortlessly. You have 4 months left.",
+    "context": "Your parents invested in an expensive tutor who isn't helping much.",
+    "options": [
+      {"label": "A", "text": "I analyze which subjects lost me the most points and build a targeted daily study plan, switching tutors if needed."},
+      {"label": "B", "text": "I ask the high-scoring classmates about their actual study methods — maybe I can adapt their approach."},
+      {"label": "C", "text": "I increase my study hours significantly — more time should mean more points."},
+      {"label": "D", "text": "I lower my target university — 89 might be enough for a different program."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 12,
+    "technique": "FC",
+    "dimension": 2,
+    "body": "You failed your first driving test in Astana. Your friends passed on the first try. Your father says 'our family doesn't fail at things.'",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I sign up for the next available test date, review my specific mistakes, and practice those maneuvers."},
+      {"label": "B", "text": "I ask the instructor for honest feedback on what went wrong and request extra practice sessions."},
+      {"label": "C", "text": "I feel embarrassed but sign up again — I'll just try harder."},
+      {"label": "D", "text": "I delay retaking it — I'm clearly not ready and don't want to fail again."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 13,
+    "technique": "DT",
+    "dimension": 2,
+    "body": "You've been learning Python for 6 months through an online course, but your first real project — a school schedule app — completely failed during the demo at an IT competition in Karaganda. The code crashed in front of judges.",
+    "context": "Your teammate blames you for choosing Python instead of a 'simpler' approach.",
+    "options": [
+      {"label": "A", "text": "I debug the crash, understand exactly why it happened, and rebuild the broken module — treating this as the real learning experience."},
+      {"label": "B", "text": "I ask the judges for specific technical feedback and use it to improve for the next competition."},
+      {"label": "C", "text": "I switch to a simpler tech stack — maybe my teammate was right about reducing complexity."},
+      {"label": "D", "text": "I step back from coding projects — clearly I'm not cut out for competitive programming."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 14,
+    "technique": "TF",
+    "dimension": 2,
+    "body": "Your NIS physics teacher returns your exam with a 62%. You studied hard. Your friend who barely studied got 78%. Which response is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Review each wrong answer to understand the gap between what I studied and what was tested — adjust my preparation method."},
+      {"label": "B", "text": "Ask the teacher to walk through my mistakes so I can identify blind spots in my understanding."},
+      {"label": "C", "text": "Study even harder for the next exam using the same method — persistence pays off."},
+      {"label": "D", "text": "Conclude that physics isn't my strength and focus my energy on subjects where I naturally score higher."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 15,
+    "technique": "PB",
+    "dimension": 2,
+    "body": "You moved from a small аул school near Turkestan to NIS Astana. In your first term, you ranked last in your class. Back home, you were always first.",
+    "context": "Some classmates have been studying English since age 5. You started at 12.",
+    "options": [
+      {"label": "A", "text": "I create a personal development plan: identify the 3 biggest skill gaps and allocate daily time to each."},
+      {"label": "B", "text": "I find classmates willing to study together — their level will pull me up faster."},
+      {"label": "C", "text": "I work twice as hard across all subjects — effort will close the gap eventually."},
+      {"label": "D", "text": "I consider transferring back — maybe NIS was a mistake and I'd be better off where I was succeeding."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 16,
+    "technique": "FR",
+    "dimension": 2,
+    "body": "You applied to 5 summer research programs and got rejected from all 5. Your younger sibling got accepted to their first choice. Your parents keep comparing you two at dinner.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I request feedback from each program on why I was rejected, identify the pattern, and strengthen those areas for next cycle."},
+      {"label": "B", "text": "I find alternative ways to gain research experience — approach local university professors directly."},
+      {"label": "C", "text": "I apply to 10 programs next time — increasing quantity should improve my odds."},
+      {"label": "D", "text": "I stop applying to competitive programs — I'll find success in less selective paths."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 17,
+    "technique": "FC",
+    "dimension": 2,
+    "body": "During a group project at Nazarbayev University, your data analysis approach was criticized by the professor as 'fundamentally flawed' in front of 30 students. Your analysis was actually correct but used an unconventional method.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I prepare a clear written explanation of my methodology with supporting literature and present it to the professor in office hours."},
+      {"label": "B", "text": "I ask the professor to explain specifically what's flawed — I'm open to being wrong but need to understand."},
+      {"label": "C", "text": "I redo the analysis using the conventional method — it's not worth the fight."},
+      {"label": "D", "text": "I accept the criticism publicly — the professor has more experience, so they're probably right."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 18,
+    "technique": "DT",
+    "dimension": 2,
+    "body": "You've been practicing dombyra for 3 years and entered a regional competition in Aktau. You placed last. A younger student who started 6 months ago placed first. Your teacher says 'some people have natural talent, and some don't.'",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I watch the winner's performance, analyze what makes it effective, and ask my teacher to help me develop those specific skills."},
+      {"label": "B", "text": "I find a different teacher who might offer a better training approach."},
+      {"label": "C", "text": "I practice more hours per day — eventually quantity of practice must translate to quality."},
+      {"label": "D", "text": "I accept I lack natural talent for dombyra and redirect my time to activities where I have more aptitude."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 19,
+    "technique": "RS",
+    "dimension": 2,
+    "body": "You started a small YouTube channel explaining math concepts in Kazakh. After 3 months, you have 12 subscribers. Your friend started a similar channel in Russian and has 5,000 subscribers.",
+    "context": "Your family says you're wasting time. The Kazakh-language educational content space is nearly empty.",
+    "options": [
+      {"label": "A", "text": "I study what works on my friend's channel, adapt those techniques, but keep creating in Kazakh — the audience will grow as I improve."},
+      {"label": "B", "text": "I ask my 12 subscribers what they want — use their feedback to make better content."},
+      {"label": "C", "text": "I switch to Russian — the audience is simply larger."},
+      {"label": "D", "text": "I stop the channel — the numbers speak for themselves."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 20,
+    "technique": "PB",
+    "dimension": 2,
+    "body": "Your first semester GPA at KBTU was 2.1. You're on academic probation. Your parents took out a loan to pay your tuition. You genuinely tried hard.",
+    "context": "Several classmates who seem to study less have GPAs above 3.5.",
+    "options": [
+      {"label": "A", "text": "I visit each professor during office hours to understand where my understanding breaks down, and I restructure how I study based on their feedback."},
+      {"label": "B", "text": "I form a study group with the higher-performing students and observe how they approach problems differently."},
+      {"label": "C", "text": "I cut all social activities and study from 6am to midnight — maximum hours should fix this."},
+      {"label": "D", "text": "I consider switching to an easier major — maybe computer science isn't for me."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 21,
+    "technique": "PB",
+    "dimension": 3,
+    "body": "Your аул near Taraz has no public library. The nearest one is 40km away. You have a collection of 200+ books you've finished reading. Several younger kids in the village have asked to borrow them.",
+    "context": "There's an empty room in the old village club building.",
+    "options": [
+      {"label": "A", "text": "I organize a community mini-library in the empty room — create a simple lending system and ask other families to donate books too."},
+      {"label": "B", "text": "I lend my books directly to the kids who asked — at least they'll have something to read."},
+      {"label": "C", "text": "I post about the situation on social media — maybe an organization will build a library."},
+      {"label": "D", "text": "I suggest the kids use online resources — physical libraries are outdated anyway."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 22,
+    "technique": "FC",
+    "dimension": 3,
+    "body": "Your NIS class is raising money for a graduation trip to Turkey. You know that 4 classmates from lower-income families can't afford the trip and will be left out.",
+    "context": "The class voted on the destination. Those 4 students voted for a cheaper option and lost.",
+    "options": [
+      {"label": "A", "text": "I propose a fund where everyone contributes what they can, with the class covering the gap — and I offer to contribute extra myself."},
+      {"label": "B", "text": "I privately organize a few wealthier classmates to sponsor the 4 students without making it public."},
+      {"label": "C", "text": "I suggest the class reconsider the destination to somewhere everyone can afford."},
+      {"label": "D", "text": "I feel bad but accept the majority decision — it's how democracy works."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 23,
+    "technique": "DT",
+    "dimension": 3,
+    "body": "You created a free Telegram bot that helps students practice ENT math questions. It's become popular — 3,000 users. A company offers to buy it for 500,000 tenge. They'll make it paid-only.",
+    "context": "You need money for university. Many users are from rural areas and can't afford paid resources.",
+    "options": [
+      {"label": "A", "text": "I decline the sale, keep it free, and find alternative funding — ads, voluntary donations, or a grant for educational tech."},
+      {"label": "B", "text": "I negotiate: sell it but with a condition that a free tier remains for students who can prove financial need."},
+      {"label": "C", "text": "I sell it — I need the money, and someone else can build a free alternative."},
+      {"label": "D", "text": "I sell it and use the money to build a new, better free tool later."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 24,
+    "technique": "RS",
+    "dimension": 3,
+    "body": "There's been severe flooding in Atyrau. Your university in Almaty is organizing a donation drive. You could donate money, volunteer for a weekend trip to help, or organize a larger campus-wide response.",
+    "context": "You have midterms in 2 weeks.",
+    "options": [
+      {"label": "A", "text": "I organize a structured campus-wide response — delegate tasks, coordinate with local NGOs in Atyrau, and still manage my study schedule."},
+      {"label": "B", "text": "I volunteer for the weekend trip — physical help matters more than money."},
+      {"label": "C", "text": "I donate money and share the donation link with my network."},
+      {"label": "D", "text": "I focus on midterms — I can help more effectively after exams."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 25,
+    "technique": "TF",
+    "dimension": 3,
+    "body": "Your neighborhood in Kostanay has a problem with stray dogs. Elderly residents are afraid to walk outside. The akimat hasn't responded to complaints. Which approach is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Organize a neighborhood group: document the problem, contact animal shelters, propose a TNR (trap-neuter-return) program to the akimat with a specific plan."},
+      {"label": "B", "text": "Start a petition with signatures and submit it officially to the akimat with media attention."},
+      {"label": "C", "text": "Post about it on local social media groups to raise awareness and pressure officials."},
+      {"label": "D", "text": "Call the akimat hotline repeatedly until someone responds."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 26,
+    "technique": "FR",
+    "dimension": 3,
+    "body": "You notice that international students at your university in Almaty are isolated — they eat alone, struggle with Kazakh/Russian, and rarely participate in student events. No one seems to care.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I create a buddy program pairing international students with locals — organized, with regular meetups and language exchange sessions."},
+      {"label": "B", "text": "I personally befriend a few international students and introduce them to my friend group."},
+      {"label": "C", "text": "I suggest the student council add an international integration event to their calendar."},
+      {"label": "D", "text": "I think it's the university's responsibility to integrate them — not mine."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 27,
+    "technique": "PB",
+    "dimension": 3,
+    "body": "Your school in Oral (Uralsk) has a beautiful courtyard that's become a dumping ground. The janitor has given up, and the administration says there's no budget for landscaping.",
+    "context": "It's spring. You have basic gardening knowledge from helping your ата.",
+    "options": [
+      {"label": "A", "text": "I organize a weekend subbotnik: recruit classmates, get donated supplies from local shops, and create a maintenance schedule."},
+      {"label": "B", "text": "I start cleaning and planting myself — others will see and eventually join."},
+      {"label": "C", "text": "I create a proposal for the administration with a low-cost landscaping plan and ask for permission."},
+      {"label": "D", "text": "I complain on the school's social media page to pressure the administration into acting."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 28,
+    "technique": "DT",
+    "dimension": 3,
+    "body": "You run a popular Instagram account about student life in Kazakhstan (15K followers). A tobacco company DMs you offering 200,000 tenge for one 'subtle' product placement. Your followers are mostly 16-19 year olds.",
+    "context": "You could use the money for your community coding bootcamp project.",
+    "options": [
+      {"label": "A", "text": "I decline immediately — my audience trusts me and I won't promote tobacco to teenagers regardless of the cause."},
+      {"label": "B", "text": "I decline and publicly share that I was approached — to warn other student influencers."},
+      {"label": "C", "text": "I decline but try to negotiate a sponsorship from a non-harmful brand instead."},
+      {"label": "D", "text": "I accept — the coding bootcamp will help more people than one ad will hurt."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 29,
+    "technique": "FC",
+    "dimension": 3,
+    "body": "After the January 2022 events, your community in Almaty is still traumatized. Many small business owners lost everything. You're 17 and have no money but have free time during winter break.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I organize a volunteer group: map which businesses need help, match volunteers to tasks, coordinate with existing relief efforts."},
+      {"label": "B", "text": "I personally help one specific family I know — clean their shop, help with paperwork."},
+      {"label": "C", "text": "I set up an online fundraiser and share it across my networks."},
+      {"label": "D", "text": "I share posts about the situation on social media to keep attention on the issue."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 30,
+    "technique": "TF",
+    "dimension": 3,
+    "body": "Your village near Taldykorgan has elderly people who can't access their government e-services (eGov) because they don't understand smartphones. Their pension payments and utility subsidies depend on it.",
+    "context": "You're home for summer break from university.",
+    "options": [
+      {"label": "A", "text": "I set up weekly sessions at the village hall teaching groups of elderly residents how to use eGov, creating simple Kazakh-language guides they can keep."},
+      {"label": "B", "text": "I go door-to-door helping each person individually with their most urgent eGov tasks."},
+      {"label": "C", "text": "I help my own grandparents and their immediate neighbors — I can't help everyone."},
+      {"label": "D", "text": "I report the digital access gap to the local akimat — it's the government's job to train people."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 31,
+    "technique": "DT",
+    "dimension": 4,
+    "body": "Your NIS team has 5 members working on a science project for a national competition. Two members (both strong students) have a personal conflict and refuse to work together. The deadline is in 3 weeks.",
+    "context": "You're not the team leader, but the leader is avoiding the situation.",
+    "options": [
+      {"label": "A", "text": "I talk to each person separately, understand both sides, then facilitate a conversation focused on the project — not the personal issue."},
+      {"label": "B", "text": "I propose splitting tasks so the two never need to interact directly — work around the conflict."},
+      {"label": "C", "text": "I tell the team leader they need to handle it — it's their responsibility."},
+      {"label": "D", "text": "I suggest replacing one of them — the project is more important than feelings."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 32,
+    "technique": "FC",
+    "dimension": 4,
+    "body": "During a group presentation at KIMEP, you realize your teammate's section contains factual errors. You're about to present in 10 minutes. Correcting them publicly would embarrass your teammate.",
+    "context": "The professor grades both content accuracy and teamwork.",
+    "options": [
+      {"label": "A", "text": "I quietly pull my teammate aside, point out the specific errors, and help them fix the slides before we present."},
+      {"label": "B", "text": "I subtly correct the errors during my own section — covering for my teammate without calling them out."},
+      {"label": "C", "text": "I say nothing — teamwork means presenting a unified front even with mistakes."},
+      {"label": "D", "text": "I mention during the Q&A that 'we may need to double-check some figures' — hedging without blaming."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 33,
+    "technique": "RS",
+    "dimension": 4,
+    "body": "Your university project team in Almaty has 4 members: you, a very dominant student who talks over everyone, a shy international student from Uzbekistan, and a student who agrees with whoever spoke last.",
+    "context": "The dominant student's ideas are often good but not always the best.",
+    "options": [
+      {"label": "A", "text": "I establish a structured process: everyone writes ideas first, then each person presents — ensuring all voices are heard equally."},
+      {"label": "B", "text": "I directly ask the quiet student for their opinion during meetings and actively create space for them."},
+      {"label": "C", "text": "I privately tell the dominant student to let others speak more."},
+      {"label": "D", "text": "I let dynamics play out naturally — strong personalities just lead, and that's okay."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 34,
+    "technique": "PB",
+    "dimension": 4,
+    "body": "You're organizing a hackathon team at NIS Astana. Your best friend wants to join, but they lack the technical skills. A very skilled student you don't know well also wants to join. You have one spot left.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I choose the skilled student for this team, but help my friend find another team or role where they can contribute and learn."},
+      {"label": "B", "text": "I choose the skilled student — the team needs the best chance to win; I explain honestly to my friend."},
+      {"label": "C", "text": "I choose my friend — team chemistry matters more than raw skill."},
+      {"label": "D", "text": "I expand the team to include both — even though it complicates coordination."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 35,
+    "technique": "TF",
+    "dimension": 4,
+    "body": "In a group chat for a university project, two teammates are arguing aggressively about the database design. Messages are getting personal. The deadline is tomorrow. Which action is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Suggest moving to a video call immediately — text arguments escalate; then facilitate by focusing on project requirements, not opinions."},
+      {"label": "B", "text": "Privately message each person to de-escalate, then propose a compromise solution in the group chat."},
+      {"label": "C", "text": "Post a neutral summary of both positions and call a vote among all team members."},
+      {"label": "D", "text": "Just pick one approach and implement it yourself — faster than waiting for them to agree."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 36,
+    "technique": "FR",
+    "dimension": 4,
+    "body": "You're part of a volunteer team cleaning up Burabay National Park. The team leader assigns you to pick up trash near the lake, but you notice the hiking trail team is severely understaffed and struggling.",
+    "context": "The team leader doesn't like people questioning their assignments.",
+    "options": [
+      {"label": "A", "text": "I approach the leader respectfully: 'I noticed the trail team needs help — would it be better if I joined them since the lake area has enough people?'"},
+      {"label": "B", "text": "I finish my lake assignment quickly, then go help the trail team on my own initiative."},
+      {"label": "C", "text": "I follow my assignment exactly — the leader has a plan and I should trust it."},
+      {"label": "D", "text": "I go help the trail team without asking — results matter more than hierarchy."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 37,
+    "technique": "DT",
+    "dimension": 4,
+    "body": "Your debate team in Shymkent has one slot for the national tournament. Two equally qualified members both deserve it. You're the team captain who must decide. One is your close friend; the other is newer but slightly more consistent in recent performances.",
+    "context": "Your friend has been on the team for 3 years. The newer member joined 6 months ago.",
+    "options": [
+      {"label": "A", "text": "I use transparent, pre-agreed criteria (recent scores, consistency) and select the newer member — then personally support my friend through the disappointment."},
+      {"label": "B", "text": "I hold a final practice debate between them and let the team vote — removing the decision from myself."},
+      {"label": "C", "text": "I select my friend — loyalty and experience should count for something."},
+      {"label": "D", "text": "I ask the coach to make the decision — it shouldn't fall on me."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 38,
+    "technique": "FC",
+    "dimension": 4,
+    "body": "During a group project at Satbayev University, one member has done almost no work. The other three of you have covered their part. The project is due tomorrow.",
+    "context": "The non-contributing member recently had family issues, but hasn't communicated anything to the team.",
+    "options": [
+      {"label": "A", "text": "I call them directly — express concern, ask what's going on, and discuss how we can still fairly present everyone's contributions."},
+      {"label": "B", "text": "I message them privately explaining we've noticed their absence and offering to help if something's wrong."},
+      {"label": "C", "text": "I tell the professor about the unequal contribution — it's not fair to the rest of us."},
+      {"label": "D", "text": "I say nothing and submit with all four names — confrontation isn't worth it."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 39,
+    "technique": "PB",
+    "dimension": 4,
+    "body": "You're leading a multicultural student event at Nazarbayev University. The Kazakh students want traditional music and beshbarmak. The international students want Western pop music and an 'international food court.' You can't fully accommodate both due to budget.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I design a hybrid event: Kazakh cultural segment first, then blended music, with a food area mixing both — and involve representatives from both groups in planning."},
+      {"label": "B", "text": "I create a committee with equal Kazakh and international representation and let them negotiate the program together."},
+      {"label": "C", "text": "I prioritize the Kazakh cultural elements — international students chose to come to Kazakhstan."},
+      {"label": "D", "text": "I put it to a vote among all students — majority wins."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 40,
+    "technique": "RS",
+    "dimension": 4,
+    "body": "Your study group for ENT preparation has 6 people. One member consistently arrives late, disrupts focus by chatting, and doesn't follow the schedule. But they're popular and removing them would split the group.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I talk to them privately: acknowledge their social value but be direct about how the behavior affects everyone's preparation."},
+      {"label": "B", "text": "I propose clear group rules (arrival time, phone policy, focus periods) that apply to everyone — not targeting them specifically."},
+      {"label": "C", "text": "I create a separate, smaller study group with the serious members — effectively leaving without confrontation."},
+      {"label": "D", "text": "I tolerate it — group harmony is more important than efficiency during stressful ENT season."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 41,
+    "technique": "FC",
+    "dimension": 5,
+    "body": "You notice that your NIS school's website hasn't been updated in 2 years. Important information (schedule changes, event announcements) only reaches students through informal WhatsApp groups, which new students don't know about.",
+    "context": "No one has been assigned to manage the website.",
+    "options": [
+      {"label": "A", "text": "I create a proposal for the administration: I'll maintain the site as a volunteer, outline what I'll update and how often, and ask for login access."},
+      {"label": "B", "text": "I build a simple student info Telegram channel myself and start posting updates — solving the problem without waiting for permission."},
+      {"label": "C", "text": "I suggest it to the student council — they should take this on."},
+      {"label": "D", "text": "I add new students to the WhatsApp groups when I notice them — the informal system works fine."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 42,
+    "technique": "TF",
+    "dimension": 5,
+    "body": "It's your first week at a new internship in Astana. You've finished your assigned tasks early. Your supervisor is in a meeting. Other interns are scrolling their phones. Which action is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Explore the codebase/documents to understand the broader project, prepare questions, and identify areas where I could contribute next."},
+      {"label": "B", "text": "Ask another team member if they need help with anything."},
+      {"label": "C", "text": "Wait for the supervisor to return and ask for more tasks."},
+      {"label": "D", "text": "Use the downtime to study for your own coursework — you're not being paid to do extra."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 43,
+    "technique": "DT",
+    "dimension": 5,
+    "body": "You're a first-year student at SDU. You notice that the university cafeteria throws away large amounts of food daily while students in the dormitory often can't afford meals. No system exists to connect the two.",
+    "context": "The university hasn't asked for input on this.",
+    "options": [
+      {"label": "A", "text": "I design a simple food redistribution plan, talk to the cafeteria manager and dorm head, and pilot a 'free meals from surplus' program."},
+      {"label": "B", "text": "I start informally collecting leftover food myself and distributing it to dorm students who need it."},
+      {"label": "C", "text": "I write a detailed letter to the university administration proposing a food waste program."},
+      {"label": "D", "text": "I post about the food waste on social media to pressure the university into acting."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 44,
+    "technique": "RS",
+    "dimension": 5,
+    "body": "Your village near Zhezkazgan has a broken street light that makes the main road dangerous at night. Multiple people have complained to the akimat for months with no result.",
+    "context": "You're 17. Adults in the village have given up.",
+    "options": [
+      {"label": "A", "text": "I research the specific akimat process, file a formal written complaint with photos and incident reports, and follow up with a deadline."},
+      {"label": "B", "text": "I organize neighbors to temporarily solve the problem (solar-powered lights, reflective markers) while continuing to push the akimat."},
+      {"label": "C", "text": "I write about it on social media and tag the akim's official accounts."},
+      {"label": "D", "text": "I accept it — if the adults couldn't fix it, a 17-year-old certainly can't."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 45,
+    "technique": "PB",
+    "dimension": 5,
+    "body": "Your university department in Karaganda has no mentorship program. First-year students constantly struggle with the same problems you figured out the hard way: which electives to take, how to find research opportunities, which professors are approachable.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I create a structured mentorship program: recruit senior students, match them with first-years, create a shared document with key advice, and get department approval."},
+      {"label": "B", "text": "I personally mentor 3-4 first-year students and share my experience."},
+      {"label": "C", "text": "I write a detailed guide document and share it in the department Telegram group."},
+      {"label": "D", "text": "I suggest the idea to the department head — let the administration organize it."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 46,
+    "technique": "FR",
+    "dimension": 5,
+    "body": "You're at a Model UN conference in Almaty. During a break, you overhear that the audio system for tomorrow's plenary session is broken. The organizers seem overwhelmed and haven't noticed. You have basic technical skills.",
+    "context": "You're a delegate, not an organizer.",
+    "options": [
+      {"label": "A", "text": "I approach the organizers, tell them about the audio issue, and offer to help troubleshoot it since I have some technical knowledge."},
+      {"label": "B", "text": "I check the audio system myself first — if it's a simple fix, I'll just handle it."},
+      {"label": "C", "text": "I tell the organizers about the problem but leave the fix to them — it's their event."},
+      {"label": "D", "text": "I mention it to another delegate — someone will eventually tell the organizers."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 47,
+    "technique": "FC",
+    "dimension": 5,
+    "body": "You notice that your school's exam preparation process is chaotic — students don't know which topics to prioritize, past exams aren't organized, and everyone wastes time on low-probability questions.",
+    "context": "You've already created a personal system that works well for you.",
+    "options": [
+      {"label": "A", "text": "I adapt my system into a shared resource: create a topic-priority matrix based on past exam analysis and share it with the entire class."},
+      {"label": "B", "text": "I share my system with close friends who ask for help."},
+      {"label": "C", "text": "I suggest the teacher create an official study guide — they have access to better data."},
+      {"label": "D", "text": "I keep my system private — it's my competitive advantage."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 48,
+    "technique": "DT",
+    "dimension": 5,
+    "body": "During winter in Astana, you notice that the bus stop near your university has no shelter, and students wait in -30°C wind for 20+ minutes. The university shuttle doesn't cover that route.",
+    "context": "You're a student with no official position or budget.",
+    "options": [
+      {"label": "A", "text": "I gather data (number of students affected, wait times, temperatures), create a formal proposal, and present it to both the university and the city transport department."},
+      {"label": "B", "text": "I start an online petition and share it widely to pressure the city or university to act."},
+      {"label": "C", "text": "I organize a carpool system among students with cars for the coldest months — solve it ourselves."},
+      {"label": "D", "text": "I adapt my own schedule to avoid that bus stop — the city will eventually install a shelter."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 49,
+    "technique": "TF",
+    "dimension": 5,
+    "body": "Your NIS school has a robotics lab that's locked most of the time because there's no teacher willing to supervise after hours. Several students, including you, want to use it for competition prep.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Propose a student-supervised model to the administration: trained senior students oversee the lab during specific hours, with safety protocols and sign-in sheets."},
+      {"label": "B", "text": "Find a teacher willing to supervise even once a week and build from there."},
+      {"label": "C", "text": "Ask the administration to hire a lab assistant — it's their job to provide resources."},
+      {"label": "D", "text": "Practice robotics at home with personal equipment instead."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 50,
+    "technique": "RS",
+    "dimension": 5,
+    "body": "You're studying at a café in Almaty when you notice an elderly man struggling to use the ATM machine outside. He seems confused and slightly distressed. You have an assignment due in 2 hours.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I go outside, ask if he needs help, walk him through the ATM process step by step, and make sure his transaction completes successfully."},
+      {"label": "B", "text": "I ask the café staff to help him — they're closer and it's partly their neighborhood."},
+      {"label": "C", "text": "I keep working — he'll figure it out or ask someone else."},
+      {"label": "D", "text": "I call out 'do you need help?' from the door — if he says yes, I'll go."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 51,
+    "technique": "TF",
+    "dimension": 6,
+    "body": "You find a USB drive in the NIS library containing another student's completed coursework that's identical to an assignment you haven't started yet. The assignment is due tomorrow. Which approach is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Return the USB to the librarian's lost-and-found, then start my own assignment from scratch — even if it means staying up all night."},
+      {"label": "B", "text": "Return the USB and use the file structure as a reference for how to approach the assignment — but write everything myself."},
+      {"label": "C", "text": "Keep the USB, copy the structure and some content, but change enough to avoid detection."},
+      {"label": "D", "text": "Copy the work — the deadline is impossible otherwise, and I'll learn the material later."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 52,
+    "technique": "FC",
+    "dimension": 6,
+    "body": "Your ENT tutor in Astana gives you access to a 'special question bank' that looks suspiciously like actual upcoming exam questions. Other students in the course are using it enthusiastically.",
+    "context": "You paid 150,000 tenge for this course. Your parents saved for months.",
+    "options": [
+      {"label": "A", "text": "I stop using the question bank, report my concerns to the ENT administration, and prepare using legitimate materials only."},
+      {"label": "B", "text": "I stop using it and ask the tutor directly whether these are leaked questions — giving them a chance to explain."},
+      {"label": "C", "text": "I use it for practice but don't memorize answers — I'll still learn the material my way."},
+      {"label": "D", "text": "I use it fully — everyone else is, and my parents' money shouldn't go to waste."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 53,
+    "technique": "DT",
+    "dimension": 6,
+    "body": "Your friend at NIS asks you to write a recommendation for them for a scholarship. You know them well. They're a good person but not an exceptional student — the scholarship is for academic excellence.",
+    "context": "They specifically asked you to 'make it strong' because they really need the money.",
+    "options": [
+      {"label": "A", "text": "I write an honest recommendation highlighting their real strengths — work ethic, character — while being truthful about their academic level."},
+      {"label": "B", "text": "I tell my friend honestly that I can recommend their character but can't exaggerate their academics — and suggest they also ask a teacher who knows their coursework."},
+      {"label": "C", "text": "I write a glowing recommendation — they need the money and a letter won't hurt anyone."},
+      {"label": "D", "text": "I decline to write it — I don't want to put my name on something that stretches the truth."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 54,
+    "technique": "PB",
+    "dimension": 6,
+    "body": "During a timed online quiz at your university, the system glitches and shows you the answer key for 3 seconds before the questions load. No one else seems to have seen it. The quiz is worth 15% of your grade.",
+    "context": "You've been struggling in this course and need a good grade.",
+    "options": [
+      {"label": "A", "text": "I immediately email the professor about the glitch and ask to take an alternative version of the quiz."},
+      {"label": "B", "text": "I take the quiz honestly without using what I accidentally saw, and mention the glitch to the professor afterward."},
+      {"label": "C", "text": "I take the quiz and try to forget what I saw — technically I didn't cheat."},
+      {"label": "D", "text": "I use the information — it was the system's fault, not mine."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 55,
+    "technique": "RS",
+    "dimension": 6,
+    "body": "You're managing finances for your student club at KBTU. After an event, you have 45,000 tenge left over. The club rules are vague about surpluses. Your co-organizer suggests splitting it between the organizers as a 'bonus for hard work.'",
+    "context": "You worked 60+ hours on this event for free. The money wouldn't be missed.",
+    "options": [
+      {"label": "A", "text": "I document the surplus in the club finances, report it to the advisor, and propose using it for the next event — regardless of what my co-organizer thinks."},
+      {"label": "B", "text": "I refuse the split and suggest we create a clear surplus policy for future events."},
+      {"label": "C", "text": "I use the surplus to buy supplies the club needs — technically spending it on the club, but without formal approval."},
+      {"label": "D", "text": "I agree to the split — we earned it, and no rule explicitly says we can't."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 56,
+    "technique": "FR",
+    "dimension": 6,
+    "body": "You accidentally discover that your group project partner at Nazarbayev University plagiarized their entire literature review section from a paper written in Turkish — betting that the professor can't read Turkish.",
+    "context": "The project is submitted under both your names. The deadline has passed.",
+    "options": [
+      {"label": "A", "text": "I tell my partner immediately that I know, insist we inform the professor together, and offer to rewrite the section even if it means a late penalty."},
+      {"label": "B", "text": "I confront my partner and demand they rewrite the section — then we submit an updated version with an explanation to the professor."},
+      {"label": "C", "text": "I rewrite the section myself and submit the update, telling the professor I 'found errors' — protecting my partner without lying about the content."},
+      {"label": "D", "text": "I say nothing — the professor likely won't catch it, and confrontation would destroy the partnership."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 57,
+    "technique": "TF",
+    "dimension": 6,
+    "body": "A local business in Atyrau offers your student coding team 300,000 tenge to build their website. After you finish, they ask you to add fake customer reviews to make the site look established. Which response is most effective?",
+    "context": "They haven't paid the final 150,000 tenge yet.",
+    "options": [
+      {"label": "A", "text": "Refuse to add fake reviews, explain that it's deceptive to customers, and deliver the site without them — even if they withhold payment."},
+      {"label": "B", "text": "Refuse the fake reviews but offer to build a legitimate review system that encourages real customers to leave feedback."},
+      {"label": "C", "text": "Add a 'testimonials' section with vague, non-specific positive statements — technically not fake individual reviews."},
+      {"label": "D", "text": "Add the fake reviews — it's their business and their decision; you're just the developer."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 58,
+    "technique": "DT",
+    "dimension": 6,
+    "body": "You're applying for a summer internship at a tech company in Astana. The application asks if you have 'experience with machine learning.' You took one online course and completed 3 small projects, but have no professional ML experience.",
+    "context": "The other applicants from Almaty universities likely have more experience. Honestly saying 'some coursework' might eliminate you.",
+    "options": [
+      {"label": "A", "text": "I honestly describe my level: 'Completed coursework and 3 personal projects in ML' — and let the quality of my portfolio speak for itself."},
+      {"label": "B", "text": "I say 'yes' and list my specific projects with links — technically I do have experience, even if limited."},
+      {"label": "C", "text": "I write 'familiar with ML concepts, actively learning' — understating slightly to be safe."},
+      {"label": "D", "text": "I say 'experienced in ML' — everyone exaggerates on applications, and I'll learn fast on the job."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 59,
+    "technique": "FC",
+    "dimension": 6,
+    "body": "Your classmate at NIS confides that they cheated on the biology final by photographing the exam and sharing answers via AirDrop. They scored 95%. You scored 82% honestly. The teacher is considering curving the class grade based on high performers.",
+    "context": "If you report it, your classmate will be expelled. They're also your neighbor from the same аул.",
+    "options": [
+      {"label": "A", "text": "I tell my classmate directly that what they did was wrong and give them 48 hours to self-report — otherwise I will report it."},
+      {"label": "B", "text": "I report it to the teacher anonymously — the curve affects everyone's honest work."},
+      {"label": "C", "text": "I confront my classmate privately but don't report — I hope the guilt will prevent them from doing it again."},
+      {"label": "D", "text": "I stay silent — expulsion is too severe a consequence, and it's not my role to police others."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 60,
+    "technique": "PB",
+    "dimension": 6,
+    "body": "You made a significant coding error in your team's project that deleted 2 days of your teammate's work. You could fix it with a backup without anyone knowing the error was yours.",
+    "context": "Your team trusts you as the most reliable member.",
+    "options": [
+      {"label": "A", "text": "I immediately tell the team what happened, restore from backup, and implement safeguards (version control, automated backups) to prevent it from recurring."},
+      {"label": "B", "text": "I tell the affected teammate directly, apologize, and restore their work — then suggest better version control for everyone."},
+      {"label": "C", "text": "I restore from backup silently and implement version control — the problem is fixed and won't happen again."},
+      {"label": "D", "text": "I restore from backup silently — no harm done, and admitting the mistake would damage trust unnecessarily."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 61,
+    "technique": "RS",
+    "dimension": 7,
+    "body": "You've just received 4 university rejections in one week — Nazarbayev University, KAIST, and two European universities. Your safety school accepted you, but you feel like a failure. Your parents are visibly disappointed.",
+    "context": "Your classmates are celebrating their acceptances on Instagram.",
+    "options": [
+      {"label": "A", "text": "I allow myself to feel disappointed for a day, then analyze each rejection for patterns, research what I can improve, and make a concrete plan — gap year, transfer, or excelling at my safety school."},
+      {"label": "B", "text": "I talk to someone I trust about how I feel, then focus on making the most of the university that accepted me."},
+      {"label": "C", "text": "I immediately start planning to reapply next year — I won't accept anything less than my target."},
+      {"label": "D", "text": "I withdraw from social media and isolate until the pain passes — I need time alone."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 62,
+    "technique": "FC",
+    "dimension": 7,
+    "body": "You're halfway through a semester at KBTU when your parents in Mangystau call to say your father lost his job. They can't pay next semester's tuition. Your scholarship only covers 60%.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I immediately research every available option: additional scholarships, part-time work, payment plans, emergency student funds — and create a realistic budget for the next 6 months."},
+      {"label": "B", "text": "I go to the financial aid office and explain my situation honestly — ask what options exist."},
+      {"label": "C", "text": "I look for a full-time job and consider going part-time on my studies."},
+      {"label": "D", "text": "I consider dropping out this semester to work and save — I can return later."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 63,
+    "technique": "TF",
+    "dimension": 7,
+    "body": "During ENT week, you wake up with a severe migraine. You've studied for 6 months. The exam is in 3 hours. There's no makeup date. Which approach is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Take pain medication, use the remaining 3 hours to rest (not cram), and go take the exam — adjusting my strategy to focus on my strongest sections first."},
+      {"label": "B", "text": "Call a parent or friend to drive me so I save energy, take medication, and do my best."},
+      {"label": "C", "text": "Push through the pain and use the 3 hours to review weak topics — every point matters."},
+      {"label": "D", "text": "Try to get a medical exemption — taking the exam in this state will hurt my score."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 64,
+    "technique": "PB",
+    "dimension": 7,
+    "body": "Your startup project — a Kazakh-language learning app — failed after 8 months of work. You invested your savings (200,000 tenge) and 1,000+ hours. Your team disbanded. The app has 47 users.",
+    "context": "You're 19. Your friends who got jobs after school are earning stable salaries.",
+    "options": [
+      {"label": "A", "text": "I conduct a thorough post-mortem: what worked, what failed, what I learned — then decide whether to pivot, restart, or apply the skills elsewhere."},
+      {"label": "B", "text": "I talk to the 47 users to understand what they actually need — maybe the idea isn't dead, just the execution."},
+      {"label": "C", "text": "I get a stable job to recover financially and plan to try again later with more resources."},
+      {"label": "D", "text": "I conclude that startups aren't for me and focus on a traditional career path."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 65,
+    "technique": "DT",
+    "dimension": 7,
+    "body": "You were selected as team captain for the national math olympiad. In the first round, you made a calculation error that cost your team 40 points. Your team lost by 12 points. Everyone knows it was your mistake.",
+    "context": "The team invested months of preparation. Some members are publicly angry at you.",
+    "options": [
+      {"label": "A", "text": "I acknowledge the mistake publicly to the team, take responsibility without making excuses, then privately process my emotions and prepare to lead the team forward."},
+      {"label": "B", "text": "I apologize to the team and offer to step down as captain if they've lost confidence in me."},
+      {"label": "C", "text": "I apologize but remind everyone that I also scored the highest in other sections — it wasn't all my fault."},
+      {"label": "D", "text": "I resign as captain — I can't lead a team that blames me."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 66,
+    "technique": "FR",
+    "dimension": 7,
+    "body": "You moved to Almaty for university and experience severe homesickness. You miss your family in your аул near Zhezkazgan. Your grades are dropping. You cry most evenings. You've never lived away from home before.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I acknowledge what I'm feeling is normal, establish a routine (regular calls home, exercise, fixed study times), and visit the university counselor to build coping strategies."},
+      {"label": "B", "text": "I find other students from similar backgrounds and build a support network — shared experience helps."},
+      {"label": "C", "text": "I throw myself into academics and activities to stay busy — the feelings will fade with time."},
+      {"label": "D", "text": "I consider transferring to a university closer to home — mental health is more important than prestige."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 67,
+    "technique": "RS",
+    "dimension": 7,
+    "body": "A close friend who you studied with for years unexpectedly betrays your trust — shares your private university application essay with others, claiming the ideas were originally theirs. You confront them and they deny it.",
+    "context": "You have no proof. Your mutual friends are taking sides.",
+    "options": [
+      {"label": "A", "text": "I focus on what I can control: gather any evidence I have, inform the relevant universities, and distance myself from this person — without starting a public war."},
+      {"label": "B", "text": "I state my truth calmly to our mutual friends once, then stop engaging — I won't let this derail my applications."},
+      {"label": "C", "text": "I confront them publicly with all details — everyone should know who they really are."},
+      {"label": "D", "text": "I rewrite my essay completely to avoid any overlap — easier than fighting."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 68,
+    "technique": "FC",
+    "dimension": 7,
+    "body": "You're presenting your research at a student conference in Astana when a well-known professor publicly calls your methodology 'naive and poorly designed.' The audience of 200 people includes potential future advisors.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I thank the professor for the feedback, ask them to specify which aspects they'd improve, and use the exchange to demonstrate intellectual maturity."},
+      {"label": "B", "text": "I calmly defend my methodology by explaining my reasoning, acknowledging limitations I'm already aware of."},
+      {"label": "C", "text": "I agree with the criticism to avoid confrontation — this professor has more power than me."},
+      {"label": "D", "text": "I feel humiliated and rush through the rest of my presentation — the damage is done."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 69,
+    "technique": "TF",
+    "dimension": 7,
+    "body": "Your laptop with your entire thesis draft (3 months of work) dies 2 weeks before submission. You had no backup. Your advisor says an extension is not possible.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Attempt data recovery immediately, then regardless of the result — reconstruct what I can from memory, notes, and cited sources, working 16-hour days if needed."},
+      {"label": "B", "text": "Take a professional data recovery service and simultaneously start rewriting the sections I remember best."},
+      {"label": "C", "text": "Panic, then ask classmates if they have any sections I shared with them for feedback."},
+      {"label": "D", "text": "Accept that I'll submit an incomplete thesis and take the grade penalty."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 70,
+    "technique": "DT",
+    "dimension": 7,
+    "body": "You've been training for the national track team for 2 years. Three months before the competition, you tear your ACL during practice. The doctor says 6 months recovery minimum. Your coach has already announced you as a team member.",
+    "context": "This was supposed to be your year.",
+    "options": [
+      {"label": "A", "text": "I accept the medical reality, start rehabilitation immediately, support the team from the sidelines, and set my new goal for the next competition cycle."},
+      {"label": "B", "text": "I get a second medical opinion while beginning rehab — but prepare mentally for the possibility I can't compete."},
+      {"label": "C", "text": "I push to compete anyway with painkillers and a brace — I've worked too hard to stop now."},
+      {"label": "D", "text": "I quit the team entirely — if I can't compete this year, the window has closed."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 71,
+    "technique": "FR",
+    "dimension": 8,
+    "body": "Your university class of 30 students has a group project, but no one is stepping up to organize. The professor assigned no leader. It's been a week of silence in the group chat. The deadline is in 3 weeks.",
+    "context": "You're not the most experienced or popular student in the class.",
+    "options": [
+      {"label": "A", "text": "I post a clear message in the group chat: propose a meeting time, suggest a task breakdown, and volunteer to coordinate — without claiming the 'leader' title."},
+      {"label": "B", "text": "I privately message 2-3 motivated students and form a core group, then bring a plan to the larger group."},
+      {"label": "C", "text": "I complete my own section and share it — hoping it motivates others to do theirs."},
+      {"label": "D", "text": "I wait for someone else to step up — I don't want to seem bossy."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 72,
+    "technique": "FC",
+    "dimension": 8,
+    "body": "During a student council meeting at NIS, the president proposes a policy that you believe will harm students from lower-income families. The president is popular and well-connected. Most council members seem ready to agree.",
+    "context": "You're a junior council member. This is your first year.",
+    "options": [
+      {"label": "A", "text": "I raise my specific concerns about the impact on lower-income students, present an alternative, and ask the council to hear from affected students before voting."},
+      {"label": "B", "text": "I vote against and explain my reasoning — even if I'm the only dissenting voice."},
+      {"label": "C", "text": "I approach the president privately after the meeting to share my concerns."},
+      {"label": "D", "text": "I go along with the vote — I'm new and need to build political capital before spending it."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 73,
+    "technique": "DT",
+    "dimension": 8,
+    "body": "You're the youngest member of a university research team. The senior members consistently dismiss your data analysis suggestions during meetings, even though you've found errors in their approach. The professor doesn't attend team meetings.",
+    "context": "You're a second-year student. The others are fourth-years and master's students.",
+    "options": [
+      {"label": "A", "text": "I prepare a written analysis comparing both approaches with evidence, present it professionally at the next meeting, and suggest we test both methods on a sample."},
+      {"label": "B", "text": "I implement my analysis independently on a subset of the data and share the results — letting the evidence speak."},
+      {"label": "C", "text": "I escalate to the professor — they should know about the methodological issues."},
+      {"label": "D", "text": "I defer to the senior members — they have more experience, and I could be wrong."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 74,
+    "technique": "RS",
+    "dimension": 8,
+    "body": "Your dormitory floor at Satbayev University has a noise problem. Students play loud music until 3am. The RA has given up. Quiet students are sleep-deprived and their grades are suffering.",
+    "context": "The noisy students are popular and socially powerful. You're well-liked by both groups.",
+    "options": [
+      {"label": "A", "text": "I organize a floor meeting, facilitate an honest conversation about mutual respect, and help the group establish quiet hours that everyone agrees to."},
+      {"label": "B", "text": "I approach the loudest students personally — as a friend, not an authority — and explain the impact on others."},
+      {"label": "C", "text": "I escalate to the dormitory administration — formal rules need formal enforcement."},
+      {"label": "D", "text": "I buy earplugs and adapt — confronting popular students isn't worth the social cost."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 75,
+    "technique": "TF",
+    "dimension": 8,
+    "body": "You're a volunteer coordinator for a community project in Aktobe. The team has 15 volunteers but they're disorganized, demotivated, and several have stopped showing up. You have no formal authority to enforce anything. Which approach is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Have individual conversations to understand each person's motivation, then restructure tasks to match their interests and skills — making the work feel meaningful."},
+      {"label": "B", "text": "Create visible progress tracking (shared document, weekly updates) so everyone sees how their work contributes to the whole."},
+      {"label": "C", "text": "Set up a recognition system — public praise for contributions, small rewards for consistency."},
+      {"label": "D", "text": "Replace the unreliable volunteers with new, more committed people."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 76,
+    "technique": "PB",
+    "dimension": 8,
+    "body": "At a summer camp in Burabay, you're grouped with students from different cities. The group has no assigned leader. Two students immediately start competing for control — giving contradictory instructions and undermining each other.",
+    "context": "The group needs to complete a challenge in 2 hours.",
+    "options": [
+      {"label": "A", "text": "I redirect attention to the task: 'Let's list what needs to be done first, then decide who's best for each part' — focusing on the work, not the power struggle."},
+      {"label": "B", "text": "I privately tell both competing students that their conflict is hurting the group and suggest they split responsibilities."},
+      {"label": "C", "text": "I pick the student I think is more competent and publicly support their lead."},
+      {"label": "D", "text": "I start working on my own part and let the two sort it out."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 77,
+    "technique": "FR",
+    "dimension": 8,
+    "body": "Your friend group at university always eats at the same expensive café. You know that two friends in the group can't afford it but are too embarrassed to say so. They've been skipping lunches.",
+    "context": "No one has appointed you as the group's social coordinator.",
+    "options": [
+      {"label": "A", "text": "I casually suggest trying cheaper places — frame it as 'I found this great spot' rather than 'some of us can't afford this' — normalizing affordable options."},
+      {"label": "B", "text": "I start rotating suggestions: one day expensive café, one day canteen, one day home-cooked — creating natural variety."},
+      {"label": "C", "text": "I privately tell the struggling friends they can be honest with the group — offer to bring it up with them."},
+      {"label": "D", "text": "I personally offer to cover their meals sometimes — direct help is better than changing the group's habits."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 78,
+    "technique": "FC",
+    "dimension": 8,
+    "body": "During a class discussion at NIS Almaty, the teacher asks for opinions on a controversial topic. You notice that students from Kazakh-medium classes are staying silent while Russian-medium students dominate the conversation in Russian.",
+    "context": "The discussion is officially bilingual, but social dynamics favor Russian speakers.",
+    "options": [
+      {"label": "A", "text": "I switch to Kazakh in my own contribution and directly invite a Kazakh-medium student by name: 'Aisha, сен не ойлайсың?' — creating space without lecturing about language dynamics."},
+      {"label": "B", "text": "I suggest to the teacher that we alternate between Kazakh and Russian for each speaker — structural solution."},
+      {"label": "C", "text": "I privately encourage the Kazakh-medium students to speak up after class."},
+      {"label": "D", "text": "I participate in Russian like everyone else — the teacher will manage inclusion."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 79,
+    "technique": "DT",
+    "dimension": 8,
+    "body": "You've informally become the person everyone in your dorm at NU comes to for advice — academic, personal, even mental health issues. It's rewarding but exhausting. Last week, three students came to you in crisis on the same night.",
+    "context": "The university counseling center has a 3-week waiting list.",
+    "options": [
+      {"label": "A", "text": "I continue supporting people but set boundaries: specific available hours, redirect emergencies to the crisis hotline, and train 2-3 other students to share the load."},
+      {"label": "B", "text": "I speak to the student affairs office about the counseling center wait times — my experience reveals a systemic gap."},
+      {"label": "C", "text": "I continue helping everyone who comes — they have no other option right now."},
+      {"label": "D", "text": "I step back and redirect everyone to the counseling center — I'm not a professional and might do more harm than good."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 80,
+    "technique": "RS",
+    "dimension": 8,
+    "body": "You're organizing a charity concert at your school in Oskemen. The music teacher wants only classical performances. Students want pop music. The charity's elderly beneficiaries want Kazakh folk songs. You need all three groups to cooperate.",
+    "context": "The concert is in 2 weeks. You're the student organizer with no formal authority over the teacher.",
+    "options": [
+      {"label": "A", "text": "I propose a three-section program (classical, folk, pop) with a unifying theme, frame each group's music as essential to the whole, and show the teacher how it serves the educational mission."},
+      {"label": "B", "text": "I negotiate individually: promise the teacher a prominent classical opening, give students the closing pop segment, and make folk the centerpiece for the beneficiaries."},
+      {"label": "C", "text": "I let the teacher decide the program — they have the most authority."},
+      {"label": "D", "text": "I put the decision to a vote among all performers."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 81,
+    "technique": "PB",
+    "dimension": 9,
+    "body": "You're studying computer science at NU and your history professor assigns a paper on the Silk Road economy. Most CS students treat it as a throwaway assignment. You realize the trade route optimization problems are fundamentally graph theory.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I write the paper connecting Silk Road trade patterns to modern network theory — using graph algorithms to analyze historical trade route efficiency, making both disciplines richer."},
+      {"label": "B", "text": "I mention the graph theory connection in my paper's conclusion as an interesting parallel."},
+      {"label": "C", "text": "I write a standard history paper — the professor wants history, not CS."},
+      {"label": "D", "text": "I write the minimum required — history isn't relevant to my CS career."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 82,
+    "technique": "FC",
+    "dimension": 9,
+    "body": "Your NIS school offers separate science and humanities tracks. You're in the science track but notice that the economics class (humanities track) is discussing market failures — a concept directly related to the game theory you're studying in advanced math.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I attend the economics class during a free period, connect the concepts, and propose a joint presentation to both classes showing how game theory explains market failures."},
+      {"label": "B", "text": "I share relevant game theory resources with the economics students and discuss the connections informally."},
+      {"label": "C", "text": "I add an economics application section to my math project — interdisciplinary perspective."},
+      {"label": "D", "text": "I focus on my science track — cross-pollinating wastes time I need for ENT preparation."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 83,
+    "technique": "DT",
+    "dimension": 9,
+    "body": "You're passionate about both traditional Kazakh music and electronic music production. Your dombyra teacher says electronic music is 'не настоящая музыка.' Your electronic music friends say dombyra is 'outdated.' Neither community accepts your dual interest.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I create a fusion project: produce electronic tracks that sample and build on traditional dombyra compositions — demonstrating that the combination creates something neither can alone."},
+      {"label": "B", "text": "I continue both independently and let the work speak for itself — eventually people will see the connections."},
+      {"label": "C", "text": "I choose one path and master it — trying to combine them dilutes both."},
+      {"label": "D", "text": "I keep them completely separate — play dombyra at home and produce electronic music online."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 84,
+    "technique": "TF",
+    "dimension": 9,
+    "body": "Your biology class at NIS is studying genetics. Your grandmother in the аул has been doing selective animal breeding for decades using traditional knowledge. Your teacher dismisses folk knowledge as 'unscientific.' Which approach is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Document your grandmother's breeding methods, map them to genetic principles in a research paper showing how traditional practice aligns with modern genetics — submit it as an extra credit project."},
+      {"label": "B", "text": "Invite your grandmother (via video call) to explain her methods to the class, then lead a discussion connecting her practices to the textbook."},
+      {"label": "C", "text": "Mention the connection to the teacher privately — they might find it interesting."},
+      {"label": "D", "text": "Accept the teacher's view — anecdotal breeding practices aren't real science."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 85,
+    "technique": "RS",
+    "dimension": 9,
+    "body": "At a student hackathon in Astana, your team needs to build a solution for water management in rural Kazakhstan. Your team has a CS student, a chemistry student, an agriculture student, and you (design). The CS student wants to build an app. The agriculture student wants a physical irrigation system. They're talking past each other.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I facilitate a design thinking session: map the actual water problem first, then show how each discipline's knowledge contributes to a complete solution — sensors (CS) + soil chemistry + irrigation (agriculture) + user interface (design)."},
+      {"label": "B", "text": "I sketch out a system diagram that visually connects everyone's expertise into one integrated solution."},
+      {"label": "C", "text": "I side with the CS student — apps are what hackathon judges expect."},
+      {"label": "D", "text": "I let each person build their component separately and combine them at the end."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 86,
+    "technique": "FR",
+    "dimension": 9,
+    "body": "You're studying urban planning at university and volunteering at a local mosque on weekends. You notice that the mosque's community programs (food distribution, elderly care) face the same logistics problems you study in class — inefficient routes, poor scheduling, no data.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I propose to the mosque committee that I apply my urban planning skills to optimize their distribution routes and scheduling — creating a case study that benefits both my studies and the community."},
+      {"label": "B", "text": "I informally suggest improvements based on what I've learned — without framing it as a formal project."},
+      {"label": "C", "text": "I keep the domains separate — volunteering is spiritual, academics are professional."},
+      {"label": "D", "text": "I write about it in a class paper but don't actually implement changes at the mosque."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 87,
+    "technique": "PB",
+    "dimension": 9,
+    "body": "Your university in Almaty requires a capstone project. You want to combine your major (environmental science) with your hobby (drone photography). Your advisor says 'pick one — this isn't art school.'",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I research published papers using drone imaging for environmental monitoring, build a concrete proposal showing how aerial photography is a legitimate scientific tool, and present it to my advisor with peer-reviewed evidence."},
+      {"label": "B", "text": "I find a different advisor who works in remote sensing — they'll understand the intersection."},
+      {"label": "C", "text": "I do the standard environmental science project my advisor suggests and keep drones as a hobby."},
+      {"label": "D", "text": "I do the standard project but secretly use drone data to enhance my results."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 88,
+    "technique": "FC",
+    "dimension": 9,
+    "body": "You speak Kazakh, Russian, and English fluently. You notice that certain concepts exist in one language but have no equivalent in the others — like the Kazakh concept of 'ұят' having no precise English translation. You're writing a psychology paper in English.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I use multilingual analysis: introduce 'ұят' as a unique psychological concept, compare it to 'shame' and 'стыд' in Russian, and argue that the untranslatable gap itself reveals cultural psychology — enriching the paper."},
+      {"label": "B", "text": "I translate it to the closest English equivalent ('shame-honor') and add a footnote explaining the nuance."},
+      {"label": "C", "text": "I avoid the Kazakh-specific concept — the paper needs to be accessible to an English-speaking audience."},
+      {"label": "D", "text": "I mention it once as a cultural aside but don't build on it analytically."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 89,
+    "technique": "DT",
+    "dimension": 9,
+    "body": "You're a medical student who also plays competitive chess. You read a paper about decision-making under pressure in emergency rooms. It reminds you of tournament chess — time pressure, incomplete information, high stakes. Your classmates think the analogy is 'weird.'",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I develop the analogy into a structured framework: map chess decision patterns to ER triage protocols, present it at a student seminar, and invite both chess players and med students."},
+      {"label": "B", "text": "I write a short blog post exploring the parallel — if it resonates with others, I'll develop it further."},
+      {"label": "C", "text": "I use the chess mental models privately to improve my own clinical decision-making."},
+      {"label": "D", "text": "I drop the analogy — medicine is serious, chess is a game."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 90,
+    "technique": "TF",
+    "dimension": 9,
+    "body": "Your architecture class is designing a community center for a village in the Almaty region. Most classmates are copying Western minimalist designs from Pinterest. You grew up in a yurt and understand the principles behind its circular, communal design. Which approach is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Design a modern community center that applies yurt principles (circular flow, central gathering space, adaptable walls) using contemporary materials — bridging traditional wisdom with modern architecture."},
+      {"label": "B", "text": "Present yurt design principles to the class as inspiration, then let each student incorporate what resonates with them."},
+      {"label": "C", "text": "Design a traditional yurt-shaped building — authentic culture matters more than modern aesthetics."},
+      {"label": "D", "text": "Follow the Western minimalist trend — it's what gets high grades and professional recognition."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 91,
+    "technique": "DT",
+    "dimension": 10,
+    "body": "Your NIS school's coding club meets after school, but the only computer lab available is on the third floor with no elevator. A student in a wheelchair wants to join. The school says there's 'no budget' for accessibility.",
+    "context": "Moving the club to a ground-floor room would mean losing the high-spec computers.",
+    "options": [
+      {"label": "A", "text": "I propose a rotation: some sessions in the ground-floor room with laptops, some in the lab — and simultaneously lobby the school for a ramp or elevator as a long-term fix."},
+      {"label": "B", "text": "I move the entire club to the ground floor and request laptop donations to replace the lab computers."},
+      {"label": "C", "text": "I set up a remote connection so the student can join from a ground-floor computer while everyone else is in the lab."},
+      {"label": "D", "text": "I tell the student about the lab situation and let them decide if they want to participate remotely."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 92,
+    "technique": "FC",
+    "dimension": 10,
+    "body": "Your study group for ENT uses a paid online platform (5,000 tenge/month). Two members from families with financial difficulties can't afford it. They've been using screenshots shared by others, which is technically a violation of the platform's terms.",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I research the platform for student discount or financial hardship programs, and meanwhile create shared notes from the platform content in my own words — legal and accessible."},
+      {"label": "B", "text": "I offer to pay for their subscriptions — direct problem solving."},
+      {"label": "C", "text": "I suggest we all switch to a free platform — equality means everyone uses the same tools."},
+      {"label": "D", "text": "I continue sharing screenshots — the platform is overpriced and the rule is unfair."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 93,
+    "technique": "PB",
+    "dimension": 10,
+    "body": "At your university in Astana, career fairs are only held on weekdays during class hours. Students who work part-time jobs to pay tuition can never attend. You brought this up to the career center and they said 'that's when employers are available.'",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "I collect data on how many working students are excluded, research hybrid/evening formats other universities use, and present a formal proposal to the career center with employer buy-in."},
+      {"label": "B", "text": "I organize an informal evening networking event myself — invite employers willing to come after hours."},
+      {"label": "C", "text": "I create a shared document where working students can submit resumes and I'll deliver them to fair booths."},
+      {"label": "D", "text": "I accept it — employers have schedules too, and career fairs work for most students."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 94,
+    "technique": "TF",
+    "dimension": 10,
+    "body": "Your school's science olympiad team selection is based entirely on a single written test. A student who excels at hands-on lab work but has test anxiety consistently misses the team. She's arguably the best experimentalist in the school. Which approach is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Propose a multi-format selection process to the teachers: written test (50%), lab practical (30%), and past project portfolio (20%) — making the case that this better predicts olympiad performance."},
+      {"label": "B", "text": "Talk to the science department head about adding a practical component to the selection process."},
+      {"label": "C", "text": "Help the student with test-taking strategies so she can pass the current selection."},
+      {"label": "D", "text": "Accept the system — standardized tests are the fairest way to compare students objectively."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 95,
+    "technique": "RS",
+    "dimension": 10,
+    "body": "Your NIS class is planning a field trip to a tech company in Astana. The trip costs 15,000 tenge per student. Five students from rural families can't afford it. The teacher says 'those who can't pay can stay and do an alternative assignment.'",
+    "context": "The field trip includes networking opportunities that could affect future internships.",
+    "options": [
+      {"label": "A", "text": "I organize a class fund where everyone contributes proportionally to their ability — and I approach the tech company about sponsoring the remaining gap."},
+      {"label": "B", "text": "I talk to the teacher privately about why the alternative assignment isn't equitable — these students miss networking, not just sightseeing."},
+      {"label": "C", "text": "I personally help fundraise for the 5 students — bake sale, crowdfunding."},
+      {"label": "D", "text": "I accept the teacher's solution — at least there's an alternative."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 96,
+    "technique": "FR",
+    "dimension": 10,
+    "body": "Your university's student newspaper publishes only in Russian and English. A significant portion of Kazakh-medium students never read it and miss important announcements, event information, and opinion pieces.",
+    "context": "The newspaper editor says 'we don't have Kazakh-language writers.'",
+    "options": [
+      {"label": "A", "text": "I recruit Kazakh-language writers from the journalism and Kazakh philology departments, help them publish a pilot Kazakh section, and demonstrate the demand with readership data."},
+      {"label": "B", "text": "I volunteer to translate the most important articles into Kazakh each week."},
+      {"label": "C", "text": "I start a separate Kazakh-language Telegram channel for student news."},
+      {"label": "D", "text": "I encourage Kazakh-medium students to improve their Russian/English — it'll help them professionally anyway."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 97,
+    "technique": "DT",
+    "dimension": 10,
+    "body": "Your school's debate team operates only in English. Students from Kazakh-medium schools have the analytical skills but lack the English fluency. They're effectively excluded from competitive debate, which is a major extracurricular for university applications.",
+    "context": "The debate coach says English-only is 'international standard.'",
+    "options": [
+      {"label": "A", "text": "I propose a parallel Kazakh-language debate league that feeds into the English program — students build skills in their native language first, then transition."},
+      {"label": "B", "text": "I organize informal debate practice sessions in Kazakh for interested students and help them build confidence before joining the English team."},
+      {"label": "C", "text": "I suggest bilingual debates where teams can argue in either language — judges score logic, not language."},
+      {"label": "D", "text": "I accept the English standard — competitive debate is an English-dominated field globally."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 98,
+    "technique": "FC",
+    "dimension": 10,
+    "body": "Your university's online learning platform has no screen reader support. A visually impaired first-year student in your class can't access lecture recordings, assignments, or course materials independently.",
+    "context": "The university IT department says 'accessibility compliance is planned for next year.'",
+    "options": [
+      {"label": "A", "text": "I immediately help the student access current materials (read assignments aloud, share text versions), while simultaneously filing a formal accessibility complaint and gathering signatures from disability advocacy groups."},
+      {"label": "B", "text": "I organize a group of volunteers to transcribe and describe all course materials for this student until the platform is fixed."},
+      {"label": "C", "text": "I help the student find workaround tools (third-party screen readers, browser extensions) that might partially work."},
+      {"label": "D", "text": "I tell the student to request formal accommodations through the disability office — it's the university's responsibility."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 99,
+    "technique": "PB",
+    "dimension": 10,
+    "body": "Your school in Mangystau has a 'dress code' that technically bans hijab. Two Muslim students have been told to remove their headscarves or face suspension. The rule was written 15 years ago and was intended to ban 'gang symbols.'",
+    "context": "The school administration interprets the rule literally. Other students are divided on the issue.",
+    "options": [
+      {"label": "A", "text": "I research the legal framework (Kazakhstan's religious freedom laws), gather support from parents and students, and present a formal petition to update the dress code with specific proposed language."},
+      {"label": "B", "text": "I speak to the administration directly, arguing that the rule's original intent doesn't apply to hijab and asking for an exception."},
+      {"label": "C", "text": "I organize student awareness about religious freedom — education changes minds faster than petitions."},
+      {"label": "D", "text": "I support the affected students personally but don't get involved in the policy — it's a religious matter, not an equity one."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
+  },
+  {
+    "number": 100,
+    "technique": "TF",
+    "dimension": 10,
+    "body": "Your university dormitory assigns rooms randomly, but in practice, students from the same region cluster together. As a result, students from smaller regions or minority ethnic backgrounds (Uighur, Korean-Kazakh, Uzbek) often end up isolated on empty floors with broken facilities. Which approach is most effective?",
+    "context": null,
+    "options": [
+      {"label": "A", "text": "Propose a data-driven room assignment system to the housing office that ensures diverse mixing, equal facility access, and community-building programs for each floor."},
+      {"label": "B", "text": "Raise the facilities inequality issue with the housing office — at minimum, all floors should be maintained equally regardless of who lives there."},
+      {"label": "C", "text": "Personally invite isolated students to your floor's social events — individual inclusion matters."},
+      {"label": "D", "text": "Accept that people naturally cluster with similar backgrounds — forced mixing creates more tension."}
+    ],
+    "ideal_ranking": {"A": 1, "B": 2, "C": 3, "D": 4}
   }
 ]

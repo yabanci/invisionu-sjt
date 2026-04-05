@@ -339,18 +339,44 @@ func (h *Handler) handleEssayText(ctx context.Context, chatID int64, text string
 	_ = h.states.Save(ctx, st)
 
 	if st.CurrentEssay >= st.TotalEssays {
-		// Submit all essays and complete
-		answers := make([]map[string]string, 0, len(st.EssayAnswers))
-		for qID, response := range st.EssayAnswers {
-			answers = append(answers, map[string]string{
-				"essay_question_id": qID,
-				"response":          response,
-			})
-		}
+		// Submit essays, then SJT answers, then complete
 		if st.Token != "" && st.AttemptID != "" {
-			_ = h.api.SubmitEssays(st.Token, st.AttemptID, answers)
+			// SJT answers first (accumulated in Redis state)
+			if len(st.Answers) > 0 {
+				sjtAnswers := make([]map[string]interface{}, 0, len(st.Answers))
+				for qID, rankings := range st.Answers {
+					sjtAnswers = append(sjtAnswers, map[string]interface{}{
+						"question_id": qID,
+						"rankings":    rankings,
+					})
+				}
+				if err := h.api.SubmitAnswers(st.Token, st.AttemptID, sjtAnswers); err != nil {
+					log.Printf("handleEssayText: submit SJT answers: %v", err)
+				}
+			}
+
+			// Then essays
+			essayAnswers := make([]map[string]string, 0, len(st.EssayAnswers))
+			for qID, response := range st.EssayAnswers {
+				essayAnswers = append(essayAnswers, map[string]string{
+					"essay_question_id": qID,
+					"response":          response,
+				})
+			}
+			if len(essayAnswers) > 0 {
+				if err := h.api.SubmitEssays(st.Token, st.AttemptID, essayAnswers); err != nil {
+					log.Printf("handleEssayText: submit essays: %v", err)
+				}
+			}
+
+			// Finally complete
+			if err := h.api.CompleteAttempt(st.Token, st.AttemptID); err != nil {
+				log.Printf("handleEssayText: complete attempt: %v", err)
+			}
 		}
-		h.completeAttempt(ctx, chatID, st)
+		st.Status = state.StatusCompleted
+		_ = h.states.Save(ctx, st)
+		h.sendMessage(chatID, "🎉 Test complete! Your answers are being scored. Results will be available to the committee.")
 		return
 	}
 
@@ -360,6 +386,20 @@ func (h *Handler) handleEssayText(ctx context.Context, chatID int64, text string
 
 func (h *Handler) completeAttempt(ctx context.Context, chatID int64, st *state.AttemptState) {
 	if st.Token != "" && st.AttemptID != "" {
+		// Submit SJT answers that were accumulated in Redis state
+		if len(st.Answers) > 0 {
+			answers := make([]map[string]interface{}, 0, len(st.Answers))
+			for qID, rankings := range st.Answers {
+				answers = append(answers, map[string]interface{}{
+					"question_id": qID,
+					"rankings":    rankings,
+				})
+			}
+			if err := h.api.SubmitAnswers(st.Token, st.AttemptID, answers); err != nil {
+				log.Printf("completeAttempt: submit answers: %v", err)
+			}
+		}
+
 		if err := h.api.CompleteAttempt(st.Token, st.AttemptID); err != nil {
 			log.Printf("completeAttempt: %v", err)
 		}
@@ -422,8 +462,15 @@ func (h *Handler) sendMessage(chatID int64, text string) {
 	h.bot.Send(msg) //nolint:errcheck
 }
 
-func detectLocale(_ string) string {
-	return "en"
+func detectLocale(langCode string) string {
+	switch strings.ToLower(langCode) {
+	case "kk", "kz":
+		return "kk"
+	case "ru":
+		return "ru"
+	default:
+		return "en"
+	}
 }
 
 func welcomeText(_ string) string {

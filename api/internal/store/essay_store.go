@@ -91,3 +91,18 @@ func (s *EssayStore) BulkInsert(ctx context.Context, questions []model.EssayQues
 	}
 	return tx.Commit()
 }
+
+// CreateQuestion creates a single essay question.
+func (s *EssayStore) CreateQuestion(ctx context.Context, number int, body string, dimension int) (*model.EssayQuestion, error) {
+	eq := &model.EssayQuestion{}
+	err := s.db.QueryRowContext(ctx,
+		`INSERT INTO essay_questions (number, body, dimension)
+		 VALUES ($1, $2, $3)
+		 RETURNING id, number, body, dimension, active, created_at`,
+		number, body, dimension,
+	).Scan(&eq.ID, &eq.Number, &eq.Body, &eq.Dimension, &eq.Active, &eq.CreatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("EssayStore.CreateQuestion: %w", err)
+	}
+	return eq, nil
+}

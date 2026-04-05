@@ -4,14 +4,14 @@ interface Props {
 }
 
 const COLORS: Record<string, string> = {
-  low: 'border-yellow-600 bg-yellow-900/30 text-yellow-300',
-  medium: 'border-orange-600 bg-orange-900/30 text-orange-300',
-  high: 'border-red-600 bg-red-900/30 text-red-300',
+  low: 'border-amber-200 bg-amber-50 text-amber-700',
+  medium: 'border-orange-200 bg-orange-50 text-orange-700',
+  high: 'border-red-200 bg-red-50 text-red-700',
 };
 
 export function FlagBadge({ severity, note }: Props) {
   return (
-    <div className={`rounded-lg border px-4 py-3 text-sm flex items-start gap-3 ${COLORS[severity]}`}>
+    <div className={`rounded-xl border px-4 py-3 text-sm flex items-start gap-3 ${COLORS[severity]}`}>
       <span className="font-semibold uppercase text-xs mt-0.5">{severity}</span>
       <span>{note}</span>
     </div>

@@ -132,3 +132,15 @@ func nullableString(s string) *string {
 	}
 	return &s
 }
+
+// SaveTimeAndProctoring updates the attempt with time spent and proctoring flags.
+func (s *AttemptStore) SaveTimeAndProctoring(ctx context.Context, attemptID uuid.UUID, timeSpent int, proctoringFlags []byte) error {
+	_, err := s.db.ExecContext(ctx,
+		`UPDATE attempts SET time_spent_seconds = $2, proctoring_flags = $3 WHERE id = $1`,
+		attemptID, timeSpent, proctoringFlags,
+	)
+	if err != nil {
+		return fmt.Errorf("AttemptStore.SaveTimeAndProctoring: %w", err)
+	}
+	return nil
+}

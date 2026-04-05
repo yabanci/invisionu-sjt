@@ -32,6 +32,14 @@ type User struct {
 	RegionType       *string    `json:"region_type,omitempty"`
 	FrictionScore    *float64   `json:"friction_score,omitempty"`
 	ProfileCompleted bool       `json:"profile_completed"`
+	// Shortlist workflow
+	CandidateStatus  string     `json:"candidate_status,omitempty"`
+	StatusNote       *string    `json:"status_note,omitempty"`
+	StatusChangedAt  *time.Time `json:"status_changed_at,omitempty"`
+	StatusChangedBy  *uuid.UUID `json:"status_changed_by,omitempty"`
+	EmailNotifications bool     `json:"email_notifications"`
+	BlindMode          bool     `json:"blind_mode"`
+	OnboardingSeen     bool     `json:"onboarding_seen"`
 }
 
 type Session struct {
@@ -49,15 +57,16 @@ type Option struct {
 }
 
 type Question struct {
-	ID        uuid.UUID       `json:"id"`
-	Number    int             `json:"number"`
-	Technique string          `json:"technique"`
-	Dimension int             `json:"dimension"`
-	Body      string          `json:"body"`
-	Context   *string         `json:"context,omitempty"`
-	Options   json.RawMessage `json:"options"`
-	Active    bool            `json:"active"`
-	CreatedAt time.Time       `json:"created_at"`
+	ID           uuid.UUID       `json:"id"`
+	Number       int             `json:"number"`
+	Technique    string          `json:"technique"`
+	Dimension    int             `json:"dimension"`
+	Body         string          `json:"body"`
+	Context      *string         `json:"context,omitempty"`
+	Options      json.RawMessage `json:"options"`
+	IdealRanking json.RawMessage `json:"ideal_ranking,omitempty"` // answer key: {"A":1,"B":2,"C":3,"D":4}
+	Active       bool            `json:"active"`
+	CreatedAt    time.Time       `json:"created_at"`
 }
 
 type Attempt struct {
@@ -66,8 +75,32 @@ type Attempt struct {
 	InviteToken *string    `json:"invite_token,omitempty"`
 	StartedAt   time.Time  `json:"started_at"`
 	CompletedAt *time.Time `json:"completed_at,omitempty"`
-	Channel     string     `json:"channel"`
-	Locale      string     `json:"locale"`
+	Channel         string          `json:"channel"`
+	Locale          string          `json:"locale"`
+	CohortID        *uuid.UUID      `json:"cohort_id,omitempty"`
+	TimeSpentSeconds *int           `json:"time_spent_seconds,omitempty"`
+	ProctoringFlags json.RawMessage `json:"proctoring_flags,omitempty"`
+}
+
+type Cohort struct {
+	ID          uuid.UUID  `json:"id"`
+	Name        string     `json:"name"`
+	Description *string    `json:"description,omitempty"`
+	StartsAt    *time.Time `json:"starts_at,omitempty"`
+	EndsAt      *time.Time `json:"ends_at,omitempty"`
+	Active      bool       `json:"active"`
+	CreatedAt   time.Time  `json:"created_at"`
+}
+
+type AuditEntry struct {
+	ID         uuid.UUID       `json:"id"`
+	ActorID    uuid.UUID       `json:"actor_id"`
+	Action     string          `json:"action"`
+	TargetType string          `json:"target_type"`
+	TargetID   *uuid.UUID      `json:"target_id,omitempty"`
+	Metadata   json.RawMessage `json:"metadata,omitempty"`
+	CreatedAt  time.Time       `json:"created_at"`
+	ActorName  *string         `json:"actor_name,omitempty"`
 }
 
 type Answer struct {
@@ -104,6 +137,13 @@ type Analysis struct {
 	FrictionBreakdown json.RawMessage `json:"friction_breakdown,omitempty"`
 	// Essay scores
 	EssayScores      json.RawMessage `json:"essay_scores,omitempty"`
+	// Growth + behavioral analysis
+	GrowthAreas           json.RawMessage `json:"growth_areas,omitempty"`
+	BehavioralTags        json.RawMessage `json:"behavioral_tags,omitempty"`
+	// Explainability
+	DimensionExplanations json.RawMessage `json:"dimension_explanations,omitempty"`
+	ProcessingStartedAt   *time.Time      `json:"processing_started_at,omitempty"`
+	ProcessingFinishedAt  *time.Time      `json:"processing_finished_at,omitempty"`
 }
 
 type EssayQuestion struct {
@@ -188,4 +228,66 @@ type PerEssayScore struct {
 	Specificity      int    `json:"specificity"`
 	Score            int    `json:"score"`
 	Feedback         string `json:"feedback"`
+}
+
+// Interview Simulator
+
+type InterviewSession struct {
+	ID               uuid.UUID  `json:"id"`
+	CandidateID      uuid.UUID  `json:"candidate_id"`
+	AttemptID        uuid.UUID  `json:"attempt_id"`
+	Status           string     `json:"status"`
+	TargetDimensions []int      `json:"target_dimensions"`
+	CreatedAt        time.Time  `json:"created_at"`
+	CompletedAt      *time.Time `json:"completed_at,omitempty"`
+}
+
+type InterviewMessage struct {
+	ID        uuid.UUID `json:"id"`
+	SessionID uuid.UUID `json:"session_id"`
+	Role      string    `json:"role"`
+	Content   string    `json:"content"`
+	Dimension *int      `json:"dimension,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// Notifications
+
+type Notification struct {
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
+	Type      string    `json:"type"`
+	Title     string    `json:"title"`
+	Body      *string   `json:"body,omitempty"`
+	TargetURL *string   `json:"target_url,omitempty"`
+	Read      bool      `json:"read"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// Webhooks
+
+type Webhook struct {
+	ID        uuid.UUID `json:"id"`
+	URL       string    `json:"url"`
+	Events    []string  `json:"events"`
+	Secret    *string   `json:"secret,omitempty"`
+	Active    bool      `json:"active"`
+	CreatedBy *uuid.UUID `json:"created_by,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// Growth + Behavioral
+
+type GrowthArea struct {
+	Dimension  int    `json:"dimension"`
+	Name       string `json:"name"`
+	Potential  string `json:"potential"`
+	Confidence string `json:"confidence"`
+	Reasoning  string `json:"reasoning"`
+}
+
+type BehavioralTag struct {
+	Tag         string  `json:"tag"`
+	Description string  `json:"description"`
+	Strength    float64 `json:"strength"`
 }

@@ -2,6 +2,422 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer base {
+  ::selection {
+    background-color: #dcfce7;
+    color: #14532d;
+  }
+
+  .dark ::selection {
+    background-color: #166534;
+    color: #dcfce7;
+  }
+
+  .dark body {
+    background-color: #0f172a;
+    color: #e2e8f0;
+  }
+
+  .dark .bg-white {
+    background-color: #1e293b;
+  }
+
+  .dark .bg-gray-50 {
+    background-color: #0f172a;
+  }
+
+  .dark .border-gray-200 {
+    border-color: #334155;
+  }
+
+  .dark .border-gray-100 {
+    border-color: #1e293b;
+  }
+
+  .dark .text-gray-900 {
+    color: #f1f5f9;
+  }
+
+  .dark .text-gray-700 {
+    color: #cbd5e1;
+  }
+
+  .dark .text-gray-600 {
+    color: #94a3b8;
+  }
+
+  .dark .text-gray-500 {
+    color: #94a3b8;
+  }
+
+  .dark .text-gray-400 {
+    color: #64748b;
+  }
+
+  .dark .hover\:bg-gray-50:hover {
+    background-color: #334155;
+  }
+
+  .dark .bg-gray-100 {
+    background-color: #334155;
+  }
+
+  .dark .bg-gray-200 {
+    background-color: #334155;
+  }
+
+  .dark .shadow-sm {
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+  }
+
+  .dark .shadow-lg {
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.4);
+  }
+
+  .dark header {
+    background-color: rgba(15, 23, 42, 0.8);
+    border-color: #334155;
+  }
+
+  /* Brand colors in dark mode */
+  .dark .bg-brand-50 {
+    background-color: #0a2e1a;
+  }
+
+  .dark .bg-brand-50\/50 {
+    background-color: rgba(10, 46, 26, 0.5);
+  }
+
+  .dark .bg-brand-100 {
+    background-color: #14532d;
+  }
+
+  .dark .border-brand-100 {
+    border-color: #166534;
+  }
+
+  .dark .border-brand-200 {
+    border-color: #15803d;
+  }
+
+  .dark .border-brand-300 {
+    border-color: #22c55e;
+  }
+
+  .dark .text-brand-700 {
+    color: #4ade80;
+  }
+
+  .dark .text-brand-600 {
+    color: #22c55e;
+  }
+
+  .dark .text-brand-800 {
+    color: #86efac;
+  }
+
+  .dark .bg-brand-800 {
+    background-color: #166534;
+  }
+
+  .dark .hover\:bg-brand-900:hover {
+    background-color: #14532d;
+  }
+
+  /* Alert/status colors in dark mode */
+  .dark .bg-red-50 {
+    background-color: #450a0a;
+  }
+
+  .dark .border-red-200 {
+    border-color: #991b1b;
+  }
+
+  .dark .text-red-600 {
+    color: #fca5a5;
+  }
+
+  .dark .text-red-500 {
+    color: #f87171;
+  }
+
+  .dark .bg-amber-50 {
+    background-color: #451a03;
+  }
+
+  .dark .bg-green-100 {
+    background-color: #14532d;
+  }
+
+  .dark .bg-yellow-100 {
+    background-color: #422006;
+  }
+
+  .dark .bg-red-100 {
+    background-color: #450a0a;
+  }
+
+  .dark .text-green-700 {
+    color: #4ade80;
+  }
+
+  .dark .text-yellow-700 {
+    color: #fbbf24;
+  }
+
+  .dark .text-red-700 {
+    color: #fca5a5;
+  }
+
+  /* Input fields */
+  .dark input,
+  .dark textarea,
+  .dark select {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: #64748b !important;
+  }
+
+  .dark input:focus,
+  .dark textarea:focus,
+  .dark select:focus {
+    border-color: #22c55e !important;
+  }
+
+  /* Table rows */
+  .dark .hover\:bg-gray-50\/50:hover {
+    background-color: rgba(51, 65, 85, 0.5);
+  }
+
+  .dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #1e293b;
+  }
+
+  /* Modals & overlays */
+  .dark .bg-black\/40 {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
+  /* Footer */
+  .dark footer {
+    background-color: #0f172a;
+    border-color: #1e293b;
+  }
+
+  .dark .bg-gray-50\/50 {
+    background-color: rgba(15, 23, 42, 0.5);
+  }
+
+  /* Gradient backgrounds */
+  .dark .bg-gradient-to-br {
+    background-image: none;
+    background-color: #0f172a;
+  }
+
+  .dark .from-brand-50 {
+    --tw-gradient-from: #0a2e1a;
+  }
+
+  .dark .via-white {
+    --tw-gradient-via: #0f172a;
+  }
+
+  /* Backdrop blur header in dark */
+  .dark .bg-white\/80 {
+    background-color: rgba(15, 23, 42, 0.8);
+  }
+
+  /* Shadow on brand buttons in dark */
+  .dark .shadow-brand-800\/20 {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Text colors that need dark override */
+  .dark .text-gray-300 {
+    color: #475569;
+  }
+
+  .dark .text-xs.text-gray-400 {
+    color: #64748b;
+  }
+
+  /* Hover states for cards */
+  .dark .hover\:shadow-md:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  }
+
+  .dark .hover\:border-brand-100:hover {
+    border-color: #166534;
+  }
+
+  /* Missing text colors for dark mode */
+  .dark .text-gray-800 {
+    color: #e2e8f0;
+  }
+
+  .dark .text-gray-300 {
+    color: #475569;
+  }
+
+  .dark .text-brand-900 {
+    color: #86efac;
+  }
+
+  .dark .text-brand-300 {
+    color: #86efac;
+  }
+
+  .dark .text-brand-200 {
+    color: #bbf7d0;
+  }
+
+  .dark .text-brand-100 {
+    color: #dcfce7;
+  }
+
+  .dark .text-emerald-800 {
+    color: #6ee7b7;
+  }
+
+  .dark .text-emerald-500 {
+    color: #34d399;
+  }
+
+  .dark .text-blue-700 {
+    color: #93c5fd;
+  }
+
+  .dark .text-purple-700 {
+    color: #c4b5fd;
+  }
+
+  .dark .text-teal-700 {
+    color: #5eead4;
+  }
+
+  .dark .text-orange-700 {
+    color: #fdba74;
+  }
+
+  .dark .bg-blue-100 {
+    color: #93c5fd;
+    background-color: #1e3a5f;
+  }
+
+  .dark .bg-purple-100 {
+    color: #c4b5fd;
+    background-color: #2e1065;
+  }
+
+  .dark .bg-teal-100 {
+    color: #5eead4;
+    background-color: #134e4a;
+  }
+
+  .dark .bg-orange-100 {
+    color: #fdba74;
+    background-color: #431407;
+  }
+
+  .dark .bg-orange-50 {
+    background-color: #431407;
+  }
+
+  .dark .border-orange-200 {
+    border-color: #9a3412;
+  }
+
+  .dark .border-emerald-200 {
+    border-color: #065f46;
+  }
+
+  .dark .border-emerald-100 {
+    border-color: #064e3b;
+  }
+
+  .dark .bg-emerald-50 {
+    background-color: #064e3b;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+.fade-in {
+  animation-name: fadeIn;
+}
+
+.slide-in-from-top-1 {
+  animation-name: slideDown;
+}
+
+.slide-in-from-top-2 {
+  animation-name: slideDown;
+  --slide-distance: 8px;
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Focus visible */
+*:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 2px;
+  border-radius: 4px;
 }

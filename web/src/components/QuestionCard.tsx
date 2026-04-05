@@ -10,14 +10,7 @@ interface Props {
 }
 
 const RANKS = [1, 2, 3, 4];
-
-function getBody(q: Question): string {
-  return q.body;
-}
-
-function getOptionText(opt: Question['options'][0]): string {
-  return opt.text;
-}
+const RANK_LABELS = ['Most effective', '2nd best', '3rd best', 'Least effective'];
 
 function rankSymbol(r: number): string {
   return ['①', '②', '③', '④'][r - 1] ?? String(r);
@@ -25,7 +18,6 @@ function rankSymbol(r: number): string {
 
 export function QuestionCard({ question, rankings, onChange, total }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-
   const usedRanks = Object.values(rankings);
   const duplicates = usedRanks.filter((v, i, arr) => arr.indexOf(v) !== i);
 
@@ -44,22 +36,28 @@ export function QuestionCard({ question, rankings, onChange, total }: Props) {
   }, [onChange]);
 
   return (
-    <div ref={containerRef} className="rounded-xl border border-gray-800 bg-gray-900 p-6 flex flex-col gap-6">
+    <div ref={containerRef} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6 flex flex-col gap-5">
       {/* Header */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <span className="text-sm text-gray-500">
-          {question.number}/{total}
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-sm font-medium text-gray-500">
+          Q{question.number}/{total}
         </span>
-        <span className="rounded-full bg-indigo-900/50 border border-indigo-700 px-3 py-0.5 text-xs text-indigo-300">
+        <span className="rounded-full bg-brand-50 border border-brand-200 px-2.5 py-0.5 text-xs text-brand-700 font-medium">
           Dim {question.dimension}
         </span>
-        <span className="rounded-full bg-gray-800 border border-gray-700 px-3 py-0.5 text-xs text-gray-400">
+        <span className="rounded-full bg-gray-100 border border-gray-200 px-2.5 py-0.5 text-xs text-gray-500">
           {question.technique}
         </span>
       </div>
 
       {/* Question body */}
-      <p className="text-white text-base leading-relaxed">{getBody(question)}</p>
+      <p className="text-gray-900 text-sm sm:text-base leading-relaxed">{question.body}</p>
+
+      {/* Ranking guide */}
+      <div className="flex items-center gap-4 text-xs text-gray-400 border-b border-gray-100 pb-3">
+        <span>Rank each option:</span>
+        <span className="flex items-center gap-1">① Most effective → ④ Least effective</span>
+      </div>
 
       {/* Options */}
       <div className="flex flex-col gap-3">
@@ -72,11 +70,17 @@ export function QuestionCard({ question, rankings, onChange, total }: Props) {
               key={opt.label}
               tabIndex={0}
               data-option-label={opt.label}
-              className="rounded-lg border border-gray-700 bg-gray-800 p-4 flex flex-col gap-3 focus:outline-none focus:border-indigo-500"
+              className={`rounded-xl border p-4 flex flex-col gap-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all ${
+                selected !== undefined && !isDuplicate
+                  ? 'border-brand-200 bg-brand-50/50'
+                  : isDuplicate
+                    ? 'border-red-200 bg-red-50/50'
+                    : 'border-gray-200 bg-gray-50 hover:border-gray-300'
+              }`}
             >
               <div className="flex items-start gap-3">
-                <span className="font-mono text-indigo-400 font-bold">{opt.label}</span>
-                <span className="text-gray-300 text-sm leading-relaxed">{getOptionText(opt)}</span>
+                <span className="font-mono text-brand-700 font-bold text-sm mt-0.5">{opt.label}</span>
+                <span className="text-gray-700 text-sm leading-relaxed">{opt.text}</span>
               </div>
               <div className="flex gap-2">
                 {RANKS.map((rank) => {
@@ -85,10 +89,11 @@ export function QuestionCard({ question, rankings, onChange, total }: Props) {
                     <button
                       key={rank}
                       onClick={() => onChange(opt.label, rank)}
-                      className={`w-9 h-9 rounded-lg text-sm font-semibold transition-colors
-                        ${isSelected && !isDuplicate ? 'bg-indigo-600 text-white' : ''}
-                        ${isSelected && isDuplicate ? 'bg-red-600 text-white' : ''}
-                        ${!isSelected ? 'bg-gray-700 text-gray-400 hover:bg-gray-600' : ''}
+                      title={RANK_LABELS[rank - 1]}
+                      className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all
+                        ${isSelected && !isDuplicate ? 'bg-brand-800 text-white shadow-sm scale-105' : ''}
+                        ${isSelected && isDuplicate ? 'bg-red-500 text-white shadow-sm scale-105' : ''}
+                        ${!isSelected ? 'bg-white border border-gray-200 text-gray-400 hover:border-brand-300 hover:text-brand-600 active:scale-95' : ''}
                       `}
                     >
                       {rankSymbol(rank)}
@@ -99,6 +104,14 @@ export function QuestionCard({ question, rankings, onChange, total }: Props) {
             </div>
           );
         })}
+      </div>
+
+      {/* Keyboard hint - desktop only */}
+      <div className="hidden sm:flex items-center gap-1.5 text-xs text-gray-300">
+        <kbd className="px-1.5 py-0.5 rounded bg-gray-100 border border-gray-200 text-gray-400 font-mono text-[10px]">Tab</kbd>
+        <span>to navigate</span>
+        <kbd className="px-1.5 py-0.5 rounded bg-gray-100 border border-gray-200 text-gray-400 font-mono text-[10px]">1-4</kbd>
+        <span>to rank</span>
       </div>
     </div>
   );

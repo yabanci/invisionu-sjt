@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -16,11 +17,12 @@ type AttemptsHandler struct {
 	attempts  *store.AttemptStore
 	analysis  *store.AnalysisStore
 	questions *store.QuestionStore
+	invites   *store.InviteStore
 	redis     *redis.Client
 }
 
-func NewAttemptsHandler(attempts *store.AttemptStore, analysis *store.AnalysisStore, questions *store.QuestionStore, rdb *redis.Client) *AttemptsHandler {
-	return &AttemptsHandler{attempts: attempts, analysis: analysis, questions: questions, redis: rdb}
+func NewAttemptsHandler(attempts *store.AttemptStore, analysis *store.AnalysisStore, questions *store.QuestionStore, invites *store.InviteStore, rdb *redis.Client) *AttemptsHandler {
+	return &AttemptsHandler{attempts: attempts, analysis: analysis, questions: questions, invites: invites, redis: rdb}
 }
 
 func (h *AttemptsHandler) Create(w http.ResponseWriter, r *http.Request) {
@@ -41,6 +43,28 @@ func (h *AttemptsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Locale == "" {
 		req.Locale = "en"
+	}
+
+	// Validate invite token if provided
+	if req.InviteToken != "" {
+		invite, err := h.invites.GetByToken(r.Context(), req.InviteToken)
+		if err != nil {
+			logError(r, "Create.GetInvite", err)
+			writeError(w, http.StatusInternalServerError, "internal error", "INTERNAL")
+			return
+		}
+		if invite == nil {
+			writeError(w, http.StatusBadRequest, "invalid invite token", "INVALID_INVITE")
+			return
+		}
+		if invite.UsedBy != nil {
+			writeError(w, http.StatusBadRequest, "invite already used", "INVITE_USED")
+			return
+		}
+		if invite.ExpiresAt != nil && invite.ExpiresAt.Before(time.Now()) {
+			writeError(w, http.StatusBadRequest, "invite expired", "INVITE_EXPIRED")
+			return
+		}
 	}
 
 	var uid *uuid.UUID
@@ -64,10 +88,18 @@ func (h *AttemptsHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Mark invite as used
+	if req.InviteToken != "" && uid != nil {
+		if err := h.invites.MarkUsed(r.Context(), req.InviteToken, *uid); err != nil {
+			logError(r, "Create.MarkInviteUsed", err)
+		}
+	}
+
 	writeJSON(w, http.StatusCreated, attempt)
 }
 
 func (h *AttemptsHandler) GetByID(w http.ResponseWriter, r *http.Request) {
+	userID, _ := getUserID(r)
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid attempt id", "INVALID_ID")
@@ -81,6 +113,12 @@ func (h *AttemptsHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	}
 	if attempt == nil {
 		writeError(w, http.StatusNotFound, "attempt not found", "NOT_FOUND")
+		return
+	}
+
+	// Ownership check: candidates can only see their own attempts
+	if !isCommitteeOrAdmin(r) && (attempt.UserID == nil || *attempt.UserID != userID) {
+		writeError(w, http.StatusForbidden, "access denied", "FORBIDDEN")
 		return
 	}
 
@@ -98,6 +136,7 @@ func (h *AttemptsHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *AttemptsHandler) SubmitAnswers(w http.ResponseWriter, r *http.Request) {
+	userID, _ := getUserID(r)
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid attempt id", "INVALID_ID")
@@ -107,6 +146,12 @@ func (h *AttemptsHandler) SubmitAnswers(w http.ResponseWriter, r *http.Request) 
 	attempt, err := h.attempts.GetByID(r.Context(), id)
 	if err != nil || attempt == nil {
 		writeError(w, http.StatusNotFound, "attempt not found", "NOT_FOUND")
+		return
+	}
+
+	// Ownership check
+	if attempt.UserID == nil || *attempt.UserID != userID {
+		writeError(w, http.StatusForbidden, "access denied", "FORBIDDEN")
 		return
 	}
 
@@ -151,6 +196,7 @@ func (h *AttemptsHandler) SubmitAnswers(w http.ResponseWriter, r *http.Request) 
 }
 
 func (h *AttemptsHandler) Complete(w http.ResponseWriter, r *http.Request) {
+	userID, _ := getUserID(r)
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid attempt id", "INVALID_ID")
@@ -160,6 +206,12 @@ func (h *AttemptsHandler) Complete(w http.ResponseWriter, r *http.Request) {
 	attempt, err := h.attempts.GetByID(r.Context(), id)
 	if err != nil || attempt == nil {
 		writeError(w, http.StatusNotFound, "attempt not found", "NOT_FOUND")
+		return
+	}
+
+	// Ownership check
+	if attempt.UserID == nil || *attempt.UserID != userID {
+		writeError(w, http.StatusForbidden, "access denied", "FORBIDDEN")
 		return
 	}
 

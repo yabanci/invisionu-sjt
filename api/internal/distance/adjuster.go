@@ -2,9 +2,6 @@ package distance
 
 import "math"
 
-// AdjustmentCeiling is the maximum point boost at friction=1.0, score=0.
-const AdjustmentCeiling = 15.0
-
 // AdjustScores takes raw dimension scores (0–100) and applies the friction
 // multiplier to produce adjusted scores.
 //

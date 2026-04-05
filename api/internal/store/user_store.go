@@ -17,13 +17,17 @@ func NewUserStore(db *sql.DB) *UserStore {
 	return &UserStore{db: db}
 }
 
-func (s *UserStore) Create(ctx context.Context, email, password string, role model.Role) (*model.User, error) {
+func (s *UserStore) Create(ctx context.Context, email, password, name string, role model.Role) (*model.User, error) {
 	u := &model.User{}
+	var namePtr *string
+	if name != "" {
+		namePtr = &name
+	}
 	err := s.db.QueryRowContext(ctx,
-		`INSERT INTO users (email, password, role, locale) VALUES ($1, $2, $3, 'en')
-		 RETURNING id, email, role, locale, created_at`,
-		email, password, role,
-	).Scan(&u.ID, &u.Email, &u.Role, &u.Locale, &u.CreatedAt)
+		`INSERT INTO users (email, password, name, role, locale) VALUES ($1, $2, $3, $4, 'en')
+		 RETURNING id, email, name, role, locale, created_at`,
+		email, password, namePtr, role,
+	).Scan(&u.ID, &u.Email, &u.Name, &u.Role, &u.Locale, &u.CreatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("UserStore.Create: %w", err)
 	}
@@ -51,11 +55,15 @@ func (s *UserStore) GetByID(ctx context.Context, id uuid.UUID) (*model.User, err
 	err := s.db.QueryRowContext(ctx,
 		`SELECT id, email, telegram_id, role, locale, name,
 		        school_name, city, school_type, home_language, region_type,
-		        friction_score, profile_completed, created_at
+		        friction_score, profile_completed, created_at,
+		        candidate_status, status_note, status_changed_at,
+		        blind_mode, onboarding_seen
 		 FROM users WHERE id = $1`, id,
 	).Scan(&u.ID, &u.Email, &u.TelegramID, &u.Role, &u.Locale, &u.Name,
 		&u.SchoolName, &u.City, &u.SchoolType, &u.HomeLanguage, &u.RegionType,
-		&frictionScore, &u.ProfileCompleted, &u.CreatedAt)
+		&frictionScore, &u.ProfileCompleted, &u.CreatedAt,
+		&u.CandidateStatus, &u.StatusNote, &u.StatusChangedAt,
+		&u.BlindMode, &u.OnboardingSeen)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -74,11 +82,15 @@ func (s *UserStore) GetByTelegramID(ctx context.Context, telegramID int64) (*mod
 	err := s.db.QueryRowContext(ctx,
 		`SELECT id, email, telegram_id, role, locale, name,
 		        school_name, city, school_type, home_language, region_type,
-		        friction_score, profile_completed, created_at
+		        friction_score, profile_completed, created_at,
+		        candidate_status, status_note, status_changed_at,
+		        blind_mode, onboarding_seen
 		 FROM users WHERE telegram_id = $1`, telegramID,
 	).Scan(&u.ID, &u.Email, &u.TelegramID, &u.Role, &u.Locale, &u.Name,
 		&u.SchoolName, &u.City, &u.SchoolType, &u.HomeLanguage, &u.RegionType,
-		&frictionScore, &u.ProfileCompleted, &u.CreatedAt)
+		&frictionScore, &u.ProfileCompleted, &u.CreatedAt,
+		&u.CandidateStatus, &u.StatusNote, &u.StatusChangedAt,
+		&u.BlindMode, &u.OnboardingSeen)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -109,7 +121,8 @@ func (s *UserStore) ListCandidates(ctx context.Context) ([]*model.User, error) {
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT id, email, telegram_id, role, locale, name,
 		        school_name, city, school_type, home_language, region_type,
-		        friction_score, profile_completed, created_at
+		        friction_score, profile_completed, created_at,
+		        candidate_status, status_note, status_changed_at
 		 FROM users WHERE role = 'candidate' ORDER BY created_at DESC`)
 	if err != nil {
 		return nil, fmt.Errorf("UserStore.ListCandidates: %w", err)
@@ -122,7 +135,8 @@ func (s *UserStore) ListCandidates(ctx context.Context) ([]*model.User, error) {
 		var frictionScore sql.NullFloat64
 		if err := rows.Scan(&u.ID, &u.Email, &u.TelegramID, &u.Role, &u.Locale, &u.Name,
 			&u.SchoolName, &u.City, &u.SchoolType, &u.HomeLanguage, &u.RegionType,
-			&frictionScore, &u.ProfileCompleted, &u.CreatedAt); err != nil {
+			&frictionScore, &u.ProfileCompleted, &u.CreatedAt,
+			&u.CandidateStatus, &u.StatusNote, &u.StatusChangedAt); err != nil {
 			return nil, fmt.Errorf("UserStore.ListCandidates: scan: %w", err)
 		}
 		if frictionScore.Valid {
@@ -131,6 +145,59 @@ func (s *UserStore) ListCandidates(ctx context.Context) ([]*model.User, error) {
 		users = append(users, u)
 	}
 	return users, nil
+}
+
+// UpdateCandidateStatus changes a candidate's shortlist status.
+func (s *UserStore) UpdateCandidateStatus(ctx context.Context, userID, changedBy uuid.UUID, status, note string) error {
+	_, err := s.db.ExecContext(ctx,
+		`UPDATE users SET candidate_status = $2, status_note = $3, status_changed_at = NOW(), status_changed_by = $4
+		 WHERE id = $1`,
+		userID, status, note, changedBy,
+	)
+	if err != nil {
+		return fmt.Errorf("UserStore.UpdateCandidateStatus: %w", err)
+	}
+	return nil
+}
+
+// UpdatePreference updates a boolean user preference (blind_mode, onboarding_seen).
+func (s *UserStore) UpdatePreference(ctx context.Context, userID uuid.UUID, field string, value bool) error {
+	allowed := map[string]bool{"blind_mode": true, "onboarding_seen": true}
+	if !allowed[field] {
+		return fmt.Errorf("UserStore.UpdatePreference: invalid field: %s", field)
+	}
+	_, err := s.db.ExecContext(ctx,
+		fmt.Sprintf(`UPDATE users SET %s = $2 WHERE id = $1`, field),
+		userID, value,
+	)
+	if err != nil {
+		return fmt.Errorf("UserStore.UpdatePreference: %w", err)
+	}
+	return nil
+}
+
+// GetAggregateStats returns aggregate statistics for admin dashboard.
+func (s *UserStore) GetAggregateStats(ctx context.Context) (map[string]interface{}, error) {
+	stats := make(map[string]interface{})
+
+	// Status breakdown
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT candidate_status, COUNT(*) FROM users WHERE role = 'candidate' GROUP BY candidate_status`)
+	if err != nil {
+		return nil, fmt.Errorf("UserStore.GetAggregateStats: %w", err)
+	}
+	defer rows.Close()
+
+	statusCounts := make(map[string]int)
+	for rows.Next() {
+		var status string
+		var count int
+		rows.Scan(&status, &count)
+		statusCounts[status] = count
+	}
+	stats["status_breakdown"] = statusCounts
+
+	return stats, nil
 }
 
 // SaveProfile saves the candidate's background profile and computed friction score.

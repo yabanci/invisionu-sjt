@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"strings"
 
 	"invisionu-sjt/api/internal/distance"
 	"invisionu-sjt/api/internal/store"
@@ -33,6 +34,26 @@ func (h *ProfileHandler) PostProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := decode(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body", "INVALID_BODY")
+		return
+	}
+
+	req.SchoolName = strings.TrimSpace(req.SchoolName)
+	req.City = strings.TrimSpace(req.City)
+	req.HomeLanguage = strings.TrimSpace(req.HomeLanguage)
+
+	if req.SchoolName == "" || req.City == "" || req.HomeLanguage == "" {
+		writeError(w, http.StatusBadRequest, "school_name, city, and home_language required", "VALIDATION_ERROR")
+		return
+	}
+
+	if !validateStringLength(req.SchoolName, 500) || !validateStringLength(req.City, 200) || !validateStringLength(req.HomeLanguage, 50) {
+		writeError(w, http.StatusBadRequest, "input too long", "VALIDATION_ERROR")
+		return
+	}
+
+	validLanguages := map[string]bool{"kazakh_only": true, "russian_only": true, "bilingual": true, "trilingual": true}
+	if !validLanguages[req.HomeLanguage] {
+		writeError(w, http.StatusBadRequest, "invalid home_language", "VALIDATION_ERROR")
 		return
 	}
 

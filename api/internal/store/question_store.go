@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 
 	"github.com/google/uuid"
@@ -19,7 +20,7 @@ func NewQuestionStore(db *sql.DB) *QuestionStore {
 
 func (s *QuestionStore) List(ctx context.Context) ([]*model.Question, error) {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT id, number, technique, dimension, body, context, options, active, created_at
+		`SELECT id, number, technique, dimension, body, context, options, ideal_ranking, active, created_at
 		 FROM questions WHERE active = TRUE ORDER BY number`)
 	if err != nil {
 		return nil, fmt.Errorf("QuestionStore.List: %w", err)
@@ -30,7 +31,7 @@ func (s *QuestionStore) List(ctx context.Context) ([]*model.Question, error) {
 	for rows.Next() {
 		q := &model.Question{}
 		if err := rows.Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension,
-			&q.Body, &q.Context, &q.Options, &q.Active, &q.CreatedAt); err != nil {
+			&q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt); err != nil {
 			return nil, fmt.Errorf("QuestionStore.List: scan: %w", err)
 		}
 		questions = append(questions, q)
@@ -41,10 +42,10 @@ func (s *QuestionStore) List(ctx context.Context) ([]*model.Question, error) {
 func (s *QuestionStore) GetByID(ctx context.Context, id uuid.UUID) (*model.Question, error) {
 	q := &model.Question{}
 	err := s.db.QueryRowContext(ctx,
-		`SELECT id, number, technique, dimension, body, context, options, active, created_at
+		`SELECT id, number, technique, dimension, body, context, options, ideal_ranking, active, created_at
 		 FROM questions WHERE id = $1`, id,
 	).Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension,
-		&q.Body, &q.Context, &q.Options, &q.Active, &q.CreatedAt)
+		&q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -88,4 +89,94 @@ func (s *QuestionStore) BulkInsert(ctx context.Context, questions []model.Questi
 	}
 
 	return tx.Commit()
+}
+
+// Create inserts a single question and returns it.
+func (s *QuestionStore) Create(ctx context.Context, number int, technique string, dimension int, body string, context2 *string, options []byte) (*model.Question, error) {
+	q := &model.Question{}
+	err := s.db.QueryRowContext(ctx,
+		`INSERT INTO questions (number, technique, dimension, body, context, options)
+		 VALUES ($1, $2, $3, $4, $5, $6)
+		 RETURNING id, number, technique, dimension, body, context, options, active, created_at`,
+		number, technique, dimension, body, context2, options,
+	).Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension, &q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("QuestionStore.Create: %w", err)
+	}
+	return q, nil
+}
+
+// Update modifies question fields atomically (only non-nil values are updated).
+func (s *QuestionStore) Update(ctx context.Context, id uuid.UUID, body, context2 *string, options []map[string]string, active *bool, technique *string, dimension *int) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("QuestionStore.Update: begin: %w", err)
+	}
+	defer tx.Rollback() //nolint:errcheck
+
+	// Lock the row to prevent concurrent modifications
+	q := &model.Question{}
+	err = tx.QueryRowContext(ctx,
+		`SELECT id, number, technique, dimension, body, context, options, ideal_ranking, active, created_at
+		 FROM questions WHERE id = $1 FOR UPDATE`, id,
+	).Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension, &q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt)
+	if err != nil {
+		return fmt.Errorf("QuestionStore.Update: question not found")
+	}
+
+	newBody := q.Body
+	if body != nil {
+		newBody = *body
+	}
+	newContext := q.Context
+	if context2 != nil {
+		newContext = context2
+	}
+	newOptions := q.Options
+	if options != nil {
+		newOptions, _ = json.Marshal(options)
+	}
+	newActive := q.Active
+	if active != nil {
+		newActive = *active
+	}
+	newTechnique := q.Technique
+	if technique != nil {
+		newTechnique = *technique
+	}
+	newDimension := q.Dimension
+	if dimension != nil {
+		newDimension = *dimension
+	}
+
+	_, err = tx.ExecContext(ctx,
+		`UPDATE questions SET body=$2, context=$3, options=$4, active=$5, technique=$6, dimension=$7 WHERE id=$1`,
+		id, newBody, newContext, newOptions, newActive, newTechnique, newDimension,
+	)
+	if err != nil {
+		return fmt.Errorf("QuestionStore.Update: %w", err)
+	}
+	return tx.Commit()
+}
+
+// ListAll returns all questions including inactive ones (for builder).
+func (s *QuestionStore) ListAll(ctx context.Context) ([]*model.Question, error) {
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT id, number, technique, dimension, body, context, options, ideal_ranking, active, created_at
+		 FROM questions ORDER BY number`)
+	if err != nil {
+		return nil, fmt.Errorf("QuestionStore.ListAll: %w", err)
+	}
+	defer rows.Close()
+
+	var questions []*model.Question
+	for rows.Next() {
+		q := &model.Question{}
+		if err := rows.Scan(&q.ID, &q.Number, &q.Technique, &q.Dimension,
+			&q.Body, &q.Context, &q.Options, &q.IdealRanking, &q.Active, &q.CreatedAt); err != nil {
+			return nil, fmt.Errorf("QuestionStore.ListAll: scan: %w", err)
+		}
+		questions = append(questions, q)
+	}
+	return questions, nil
 }

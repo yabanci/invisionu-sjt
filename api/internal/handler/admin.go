@@ -21,10 +21,12 @@ type AdminHandler struct {
 	attempts  *store.AttemptStore
 	analysis  *store.AnalysisStore
 	questions *store.QuestionStore
+	cohorts   *store.CohortStore
+	audit     *store.AuditStore
 }
 
-func NewAdminHandler(invites *store.InviteStore, users *store.UserStore, attempts *store.AttemptStore, analysis *store.AnalysisStore, questions *store.QuestionStore) *AdminHandler {
-	return &AdminHandler{invites: invites, users: users, attempts: attempts, analysis: analysis, questions: questions}
+func NewAdminHandler(invites *store.InviteStore, users *store.UserStore, attempts *store.AttemptStore, analysis *store.AnalysisStore, questions *store.QuestionStore, cohorts *store.CohortStore, audit *store.AuditStore) *AdminHandler {
+	return &AdminHandler{invites: invites, users: users, attempts: attempts, analysis: analysis, questions: questions, cohorts: cohorts, audit: audit}
 }
 
 func (h *AdminHandler) CreateInvite(w http.ResponseWriter, r *http.Request) {
@@ -228,11 +230,159 @@ func (h *AdminHandler) Stats(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Completion count
+	completed := 0
+	pending := 0
+	statusBreakdown := map[string]int{
+		"pending":     0,
+		"shortlisted": 0,
+		"waitlisted":  0,
+		"rejected":    0,
+	}
+	// Dimension averages
+	dimTotals := make(map[string]int)
+	dimCounts := make(map[string]int)
+
+	for _, c := range candidates {
+		statusBreakdown[c.CandidateStatus]++
+		attempts, _ := h.attempts.ListByUserID(r.Context(), c.ID)
+		hasCompleted := false
+		for _, a := range attempts {
+			if a.CompletedAt != nil {
+				hasCompleted = true
+				an, err := h.analysis.GetByAttemptID(r.Context(), a.ID)
+				if err == nil && an != nil && an.DimensionScores != nil {
+					var scores map[string]int
+					if json.Unmarshal(an.DimensionScores, &scores) == nil {
+						for dim, score := range scores {
+							dimTotals[dim] += score
+							dimCounts[dim]++
+						}
+					}
+				}
+			}
+		}
+		if hasCompleted {
+			completed++
+		} else {
+			pending++
+		}
+	}
+
+	dimAverages := make(map[string]int)
+	for dim, total := range dimTotals {
+		if dimCounts[dim] > 0 {
+			dimAverages[dim] = total / dimCounts[dim]
+		}
+	}
+
+	// Automation metrics: calculate average processing time
+	var totalProcessingMs int64
+	var processedCount int
+	for _, c := range candidates {
+		attempts, _ := h.attempts.ListByUserID(r.Context(), c.ID)
+		for _, a := range attempts {
+			if a.CompletedAt != nil {
+				an, err := h.analysis.GetByAttemptID(r.Context(), a.ID)
+				if err == nil && an != nil && an.ProcessingStartedAt != nil && an.ProcessingFinishedAt != nil {
+					dur := an.ProcessingFinishedAt.Sub(*an.ProcessingStartedAt).Milliseconds()
+					totalProcessingMs += dur
+					processedCount++
+				}
+			}
+		}
+	}
+
+	avgProcessingMs := 0
+	if processedCount > 0 {
+		avgProcessingMs = int(totalProcessingMs / int64(processedCount))
+	}
+
+	manualMinutesPerCandidate := 40 // industry average
+	manualTotalHours := float64(len(candidates)*manualMinutesPerCandidate) / 60.0
+	aiTotalMinutes := float64(totalProcessingMs) / 60000.0
+
 	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"total_candidates": len(candidates),
-		"total_questions":  qCount,
-		"total_invites":    len(invites),
-		"used_invites":     usedInvites,
+		"total_candidates":   len(candidates),
+		"completed":          completed,
+		"pending":            pending,
+		"total_questions":    qCount,
+		"total_invites":      len(invites),
+		"used_invites":       usedInvites,
+		"status_breakdown":   statusBreakdown,
+		"dimension_averages": dimAverages,
+		"automation": map[string]interface{}{
+			"avg_processing_ms":           avgProcessingMs,
+			"total_processed":             processedCount,
+			"manual_hours_equivalent":     manualTotalHours,
+			"ai_minutes_total":            aiTotalMinutes,
+			"time_saved_percent":          fmt.Sprintf("%.1f", 100.0*(1.0-aiTotalMinutes/(manualTotalHours*60.0+0.001))),
+			"manual_minutes_per_candidate": manualMinutesPerCandidate,
+		},
+	})
+}
+
+// Cohort endpoints
+
+func (h *AdminHandler) CreateCohort(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Name        string     `json:"name"`
+		Description string     `json:"description"`
+		StartsAt    *time.Time `json:"starts_at"`
+		EndsAt      *time.Time `json:"ends_at"`
+	}
+	if err := decode(r, &req); err != nil || req.Name == "" {
+		writeError(w, http.StatusBadRequest, "name is required", "INVALID_BODY")
+		return
+	}
+
+	cohort, err := h.cohorts.Create(r.Context(), req.Name, req.Description, req.StartsAt, req.EndsAt)
+	if err != nil {
+		logError(r, "CreateCohort", err)
+		writeError(w, http.StatusInternalServerError, "failed to create cohort", "INTERNAL")
+		return
+	}
+
+	writeJSON(w, http.StatusCreated, cohort)
+}
+
+func (h *AdminHandler) ListCohorts(w http.ResponseWriter, r *http.Request) {
+	cohorts, err := h.cohorts.List(r.Context())
+	if err != nil {
+		logError(r, "ListCohorts", err)
+		writeError(w, http.StatusInternalServerError, "internal error", "INTERNAL")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"cohorts": cohorts,
+	})
+}
+
+func (h *AdminHandler) DeleteCohort(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid cohort id", "INVALID_ID")
+		return
+	}
+	if err := h.cohorts.Delete(r.Context(), id); err != nil {
+		logError(r, "DeleteCohort", err)
+		writeError(w, http.StatusInternalServerError, "internal error", "INTERNAL")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "deleted"})
+}
+
+// Audit log endpoint
+
+func (h *AdminHandler) AuditLog(w http.ResponseWriter, r *http.Request) {
+	entries, err := h.audit.List(r.Context(), 100, 0)
+	if err != nil {
+		logError(r, "AuditLog", err)
+		writeError(w, http.StatusInternalServerError, "internal error", "INTERNAL")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"entries": entries,
 	})
 }
 

@@ -75,6 +75,14 @@ func (p *openaiProvider) Complete(system, userMsg string, maxTokens int) (string
 
 	var out openaiResponse
 	if err := json.Unmarshal(raw, &out); err != nil {
+		// Gemini sometimes returns an array instead of an object
+		var arr []map[string]interface{}
+		if json.Unmarshal(raw, &arr) == nil && len(arr) > 0 {
+			if errObj, ok := arr[0]["error"].(map[string]interface{}); ok {
+				msg, _ := errObj["message"].(string)
+				return "", 0, fmt.Errorf("openai.Complete: api error: %s", msg)
+			}
+		}
 		return "", 0, fmt.Errorf("openai.Complete: unmarshal: %w", err)
 	}
 	if out.Error != nil {

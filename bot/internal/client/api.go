@@ -58,6 +58,10 @@ func (c *APIClient) GetQuestions(token string) ([]*Question, error) {
 	}
 	defer resp.Body.Close()
 
+	if resp.StatusCode >= 400 {
+		return nil, fmt.Errorf("GetQuestions: status %d", resp.StatusCode)
+	}
+
 	var result struct {
 		Questions []*Question `json:"questions"`
 	}
@@ -82,6 +86,10 @@ func (c *APIClient) CreateAttempt(token, locale string) (*Attempt, error) {
 		return nil, fmt.Errorf("CreateAttempt: %w", err)
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode >= 400 {
+		return nil, fmt.Errorf("CreateAttempt: status %d", resp.StatusCode)
+	}
 
 	var attempt Attempt
 	if err := json.NewDecoder(resp.Body).Decode(&attempt); err != nil {
@@ -146,6 +154,10 @@ func (c *APIClient) RegisterTelegramUser(telegramID int64, name, locale string) 
 		return "", fmt.Errorf("RegisterTelegramUser: %w", err)
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode >= 400 {
+		return "", fmt.Errorf("RegisterTelegramUser: status %d", resp.StatusCode)
+	}
 
 	var result struct {
 		Tokens struct {

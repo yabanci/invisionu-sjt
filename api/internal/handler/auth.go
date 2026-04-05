@@ -3,9 +3,12 @@ package handler
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"log"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
+	"unicode"
 
 	"invisionu-sjt/api/internal/auth"
 	"invisionu-sjt/api/internal/config"
@@ -13,6 +16,8 @@ import (
 	"invisionu-sjt/api/internal/store"
 	"golang.org/x/crypto/bcrypt"
 )
+
+var emailRegex = regexp.MustCompile(`^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$`)
 
 type AuthHandler struct {
 	users *store.UserStore
@@ -37,13 +42,25 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
+	req.Name = strings.TrimSpace(req.Name)
+
 	if req.Email == "" || req.Password == "" {
 		writeError(w, http.StatusBadRequest, "email and password required", "VALIDATION_ERROR")
 		return
 	}
 
-	if len(req.Password) < 8 {
-		writeError(w, http.StatusBadRequest, "password must be at least 8 characters", "VALIDATION_ERROR")
+	if !emailRegex.MatchString(req.Email) || len(req.Email) > 254 {
+		writeError(w, http.StatusBadRequest, "invalid email format", "VALIDATION_ERROR")
+		return
+	}
+
+	if len(req.Name) > 200 {
+		writeError(w, http.StatusBadRequest, "name too long", "VALIDATION_ERROR")
+		return
+	}
+
+	if msg := validatePassword(req.Password); msg != "" {
+		writeError(w, http.StatusBadRequest, msg, "VALIDATION_ERROR")
 		return
 	}
 
@@ -66,15 +83,11 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// All self-registrations are candidates; role elevation requires admin action
-	user, err := h.users.Create(r.Context(), req.Email, string(hash), model.RoleCandidate)
+	user, err := h.users.Create(r.Context(), req.Email, string(hash), req.Name, model.RoleCandidate)
 	if err != nil {
 		logError(r, "Register.Create", err)
 		writeError(w, http.StatusInternalServerError, "internal error", "INTERNAL")
 		return
-	}
-
-	if req.Name != "" {
-		user.Name = &req.Name
 	}
 
 	tokens, err := h.generateAndSaveTokens(r, user)
@@ -109,11 +122,13 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if user == nil || user.Password == nil {
+		log.Printf("SECURITY: failed login attempt for email=%s (user not found) from %s", req.Email, r.RemoteAddr)
 		writeError(w, http.StatusUnauthorized, "invalid credentials", "INVALID_CREDENTIALS")
 		return
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(*user.Password), []byte(req.Password)); err != nil {
+		log.Printf("SECURITY: failed login attempt for email=%s (wrong password) from %s", req.Email, r.RemoteAddr)
 		writeError(w, http.StatusUnauthorized, "invalid credentials", "INVALID_CREDENTIALS")
 		return
 	}
@@ -153,7 +168,7 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if user == nil {
-		writeError(w, http.StatusUnauthorized, "user not found", "USER_NOT_FOUND")
+		writeError(w, http.StatusUnauthorized, "invalid token", "INVALID_TOKEN")
 		return
 	}
 
@@ -165,6 +180,49 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"tokens": tokens,
+	})
+}
+
+type registerTelegramRequest struct {
+	TelegramID int64  `json:"telegram_id"`
+	Name       string `json:"name"`
+	Locale     string `json:"locale"`
+}
+
+func (h *AuthHandler) RegisterTelegram(w http.ResponseWriter, r *http.Request) {
+	var req registerTelegramRequest
+	if err := decode(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body", "INVALID_BODY")
+		return
+	}
+
+	if req.TelegramID == 0 {
+		writeError(w, http.StatusBadRequest, "telegram_id required", "VALIDATION_ERROR")
+		return
+	}
+
+	locale := req.Locale
+	if locale == "" {
+		locale = "en"
+	}
+
+	user, err := h.users.CreateTelegramUser(r.Context(), req.TelegramID, req.Name, locale)
+	if err != nil {
+		logError(r, "RegisterTelegram.CreateTelegramUser", err)
+		writeError(w, http.StatusInternalServerError, "internal error", "INTERNAL")
+		return
+	}
+
+	tokens, err := h.generateAndSaveTokens(r, user)
+	if err != nil {
+		logError(r, "RegisterTelegram.generateTokens", err)
+		writeError(w, http.StatusInternalServerError, "internal error", "INTERNAL")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"user":   user,
 		"tokens": tokens,
 	})
 }
@@ -207,4 +265,30 @@ func generateSecureToken() (string, error) {
 		return "", err
 	}
 	return hex.EncodeToString(b), nil
+}
+
+// validatePassword enforces password policy: min 8 chars, at least 1 uppercase, 1 digit.
+func validatePassword(pw string) string {
+	if len(pw) < 8 {
+		return "password must be at least 8 characters"
+	}
+	if len(pw) > 128 {
+		return "password too long"
+	}
+	var hasUpper, hasDigit bool
+	for _, c := range pw {
+		if unicode.IsUpper(c) {
+			hasUpper = true
+		}
+		if unicode.IsDigit(c) {
+			hasDigit = true
+		}
+	}
+	if !hasUpper {
+		return "password must contain at least one uppercase letter"
+	}
+	if !hasDigit {
+		return "password must contain at least one digit"
+	}
+	return ""
 }
